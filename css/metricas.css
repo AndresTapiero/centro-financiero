@@ -77,3 +77,5 @@
 .comparar-nota{font-size:11px;color:var(--text3);margin-top:8px}
 .comparar-hint{font-size:11px;color:var(--text2);margin-bottom:6px}
 @media(max-width:420px){.comparar-tabla th:first-child,.comparar-tabla td:first-child{max-width:130px}}
+
+.comparar-tabla .ico-cat{width:14px;height:14px;margin:0 4px -2px 0;color:var(--text2) !important}

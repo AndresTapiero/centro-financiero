@@ -9,6 +9,13 @@ function renderPendientes(){
   const list=document.getElementById('pendientes-list');
   if(!list)return;
   list.innerHTML=new PendienteListRenderer(pendientes, todayStr()).render();
+  // Resumen de un vistazo: cuántos vencidos y cuántos vencen en 3 días; sin pendientes, el formulario va abierto
+  const r=new PendienteListRenderer(pendientes, todayStr());
+  const venc=pendientes.filter(p=>r.estadoDe(p)==='vencido').length, prox=pendientes.filter(p=>r.estadoDe(p)==='proximo').length;
+  const resumen=document.getElementById('pend-resumen');
+  if(resumen)resumen.innerHTML=[venc?`<span class="chip-estado vencido">${venc} vencido${venc===1?'':'s'}</span>`:'',prox?`<span class="chip-estado proximo">${prox} próximo${prox===1?'':'s'}</span>`:''].join('');
+  const form=document.getElementById('nuevo-pendiente-card');
+  if(form&&pendientes.length===0)form.classList.remove('plegada');
   if(typeof actualizarBadgePendientes==='function') actualizarBadgePendientes();
 }
 

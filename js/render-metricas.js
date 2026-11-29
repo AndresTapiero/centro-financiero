@@ -149,7 +149,7 @@ function render(){
     const bc=over?'var(--danger)':near?'var(--warn)':col(cats[0]);
     const groupId=`budget-group-${llave.replace(/\s+/g,'')}`;
     const encabezado=`<div class="budget-row" style="padding-bottom:6px">
-      <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${groupId}')"><span class="budget-name" style="font-weight:700">${EMOJI_GRUPO[llave]||'📁'} ${llave} <span id="${groupId}-arrow" style="font-size:11px;color:var(--text3)">▾</span></span><span class="budget-nums" style="font-weight:700">${fmtCOP(spentTotal)} / ${fmtCOP(capTotal)}</span></div>
+      <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${groupId}')"><span class="budget-name" style="font-weight:700">${iconoCategoria(llave,'#fff')}${llave} <span id="${groupId}-arrow" style="font-size:11px;color:var(--text3)">▾</span></span><span class="budget-nums" style="font-weight:700">${fmtCOP(spentTotal)} / ${fmtCOP(capTotal)}</span></div>
       <div class="budget-track"><div class="budget-fill" style="width:${p}%;background:${bc}"></div></div>
     </div>`;
     const hijosHTML=`<div id="${groupId}" style="display:none">${cats.map(c=>renderFilaCategoria(c,idxGlobal++,true)).join('')}</div>`;
@@ -203,7 +203,7 @@ function render(){
     }).join('');
     sinTopeHTML=`<div class="budget-row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)">
       <div class="budget-name" style="font-weight:700">Sin tope asignado</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:2px">Gastos del ciclo en categorías que no tienen tope. Si alguno está mal clasificado, usa «Mover ▸».</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px">Gastos sin tope. ¿Mal clasificado? Usa «Mover».</div>
     </div>${filas}`;
   }
 
@@ -920,7 +920,7 @@ function renderComparacionCiclos(){
   const filasHTML=filas.map(f=>{
     const tieneSubs=f.cats.length>1||f.cats[0]!==f.grupo;
     const abierto=_gruposComparacionAbiertos.has(f.grupo);
-    const emoji=EMOJI_GRUPO[f.grupo]?EMOJI_GRUPO[f.grupo]+' ':'';
+    const emoji=EMOJI_GRUPO[f.grupo]?iconoCategoria(f.grupo,'#fff'):'';
     const fila=`<tr class="${tieneSubs?'grupo'+(abierto?' abierto':''):''}" ${tieneSubs?`data-grupo="${esc(f.grupo)}"`:''}>
       <td title="${esc(f.grupo)}">${emoji}${esc(f.grupo)}</td>${f.valores.map(celda).join('')}${delta(f.valores)}</tr>`;
     if(!tieneSubs||!abierto)return fila;
