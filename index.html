@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" sizes="120x120" href="icon.svg" />
 <link rel="manifest" href="manifest.json" />
 <title>Centro Financiero · Andrés</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase-js-2.119.2.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/layout.css">
@@ -656,7 +656,8 @@
           <span class="entries-title" id="entries-title">Movimientos del mes</span>
           <button class="btn-analyze" onclick="sendSummary()"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg> Copiar resumen para Claude</button>
         </div>
-        <div class="fbar">
+        <button type="button" class="filtros-toggle" id="filtros-toggle" aria-expanded="false" aria-controls="fbar-filtros" onclick="toggleFiltrosMovimientos()"><span>Filtros</span><span><span class="ft-estado" id="ft-estado"></span> ▾</span></button>
+        <div class="fbar" id="fbar-filtros">
           <button class="fchip fchip-alerta" id="fchip-sospechosos" style="display:none;align-self:flex-start" onclick="clickChipFiltro(event,'sospechosos')"></button>
           <div class="fgroup-label">Periodo</div>
           <div class="fchips" id="fchips-rango" onclick="clickChipFiltro(event,'rango')">

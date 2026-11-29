@@ -127,8 +127,7 @@ function activarModoDemo() {
 
   document.getElementById('demo-banner').style.display = 'flex';
   document.getElementById('demo-toggle-btn').textContent = 'Desactivar modo demo';
-  const fab = document.getElementById('fab-nuevo-movimiento');
-  if (fab) fab.style.bottom = '68px';
+  document.body.classList.add('modo-demo');
 
   const statusEl = document.getElementById('sync-status');
   statusEl.textContent = 'Modo demo activo — datos ficticios';
@@ -142,8 +141,7 @@ function desactivarModoDemo() {
   modoDemo = false;
   document.getElementById('demo-banner').style.display = 'none';
   document.getElementById('demo-toggle-btn').textContent = 'Modo demo';
-  const fab = document.getElementById('fab-nuevo-movimiento');
-  if (fab) fab.style.bottom = '';
+  document.body.classList.remove('modo-demo');
   document.getElementById('loading-gate').style.display = 'flex';
   loadData();
 }
