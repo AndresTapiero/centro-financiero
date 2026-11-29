@@ -318,15 +318,16 @@ function buscarEnHistorial(){
   renderSearchResults(matches,q);
 }
 
+const LIMITE_BUSQUEDA=100;
 function renderSearchResults(matches,q){
   const resultsEl=document.getElementById('search-results');
   if(matches.length===0){
-    resultsEl.innerHTML=`<div class="empty">Sin resultados${q?` para "${q}"`:''} con estos filtros</div>`;
+    resultsEl.innerHTML=`<div class="empty">Sin resultados${q?` para "${esc(q)}"`:''} con estos filtros</div>`;
     return;
   }
   const sorted=[...matches].sort((a,b)=>b.date.localeCompare(a.date));
-  resultsEl.innerHTML=`<div style="font-size:11px;color:var(--text3);margin-bottom:6px">${sorted.length} resultado(s) en todo tu historial</div>`+
-    sorted.map(e=>{
+  resultsEl.innerHTML=`<div style="font-size:11px;color:var(--text3);margin-bottom:6px">${sorted.length} resultado(s) en todo tu historial${sorted.length>LIMITE_BUSQUEDA?` · mostrando los ${LIMITE_BUSQUEDA} más recientes, afina la búsqueda para ver el resto`:''}</div>`+
+    sorted.slice(0,LIMITE_BUSQUEDA).map(e=>{
       const meta=ACCOUNTS_META[e.acc]||{label:'Cuenta eliminada',currency:'COP'};
       const c=col(e.cat);
       const montoStr=(e.currency||meta.currency)==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);

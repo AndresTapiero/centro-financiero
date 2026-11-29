@@ -62,3 +62,6 @@
 .fchip-alerta.active{background:#DC2626;color:#fff}
 .fvacio{font-size:11px;color:var(--text3);padding:8px 0}
 .filtro-sheet-lista{display:flex;flex-wrap:wrap;gap:8px;overflow-y:auto;padding-bottom:4px}
+
+.btn-mas-movimientos{display:block;width:calc(100% - 32px);margin:12px 16px;min-height:44px;font-family:inherit;font-size:13px;font-weight:600;color:var(--accent);background:var(--surface2);border:1px solid var(--border2);border-radius:8px;cursor:pointer}
+.btn-mas-movimientos:hover{background:var(--surface3)}
