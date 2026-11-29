@@ -908,13 +908,49 @@ function datosComparacion(ciclos){
   return {filas,porCiclo,totales:valores(cats)};
 }
 
+/** Cambio del último ciclo frente al anterior (positivo = gastaste más). */
+function cambioUltimoCiclo(valores){
+  if(valores.length<2)return 0;
+  return valores[valores.length-1]-valores[valores.length-2];
+}
+/** Mayor cambio (en valor absoluto) primero; a igualdad, el que más gastó este ciclo. */
+function ordenarPorCambio(filas){
+  return [...filas].sort((a,b)=>Math.abs(cambioUltimoCiclo(b.valores))-Math.abs(cambioUltimoCiclo(a.valores))||b.valores[b.valores.length-1]-a.valores[a.valores.length-1]);
+}
+/** Barritas con el gasto de cada ciclo (la última, resaltada). Solo presentación. */
+function miniBarras(valores){
+  const max=Math.max(...valores,1), w=Math.max(4,Math.floor(60/valores.length)-2);
+  return `<svg class="cmp-spark" viewBox="0 0 ${valores.length*(w+2)} 22" preserveAspectRatio="none" aria-hidden="true">${valores.map((v,i)=>{const h=Math.max(1,Math.round(v/max*20));return `<rect x="${i*(w+2)}" y="${22-h}" width="${w}" height="${h}" rx="1.5" class="${i===valores.length-1?'ult':''}"/>`;}).join('')}</svg>`;
+}
+
+/** Vista principal: una fila por categoría con el gasto de este ciclo y cuánto cambió frente al anterior. */
+function renderComparacionFilas(ciclos,filas,porCiclo,totales){
+  const cont=document.getElementById('comparar-filas');
+  if(!cont)return;
+  const deltaHTML=d=>Math.abs(d)<1?'<span class="cmp-delta igual">igual</span>':`<span class="cmp-delta ${d>0?'sube':'baja'}">${d>0?'▲':'▼'} ${fmtMillones(Math.abs(d))}</span>`;
+  const filaHTML=(nombre,icono,valores,extra,sub)=>`<div class="cmp-fila${sub?' sub':''}" ${extra}>
+      <span class="cmp-nombre">${icono}${nombre}</span>${miniBarras(valores)}
+      <span class="cmp-cifras"><strong>${fmtCOP(valores[valores.length-1])}</strong>${deltaHTML(cambioUltimoCiclo(valores))}</span></div>`;
+  const total=`<div class="cmp-total"><span>Total este ciclo</span><span class="cmp-cifras"><strong>${fmtCOP(totales[totales.length-1])}</strong>${deltaHTML(cambioUltimoCiclo(totales))}</span></div>`;
+  const cuerpo=ordenarPorCambio(filas).map(f=>{
+    const tieneSubs=f.cats.length>1||f.cats[0]!==f.grupo;
+    const abierto=_gruposComparacionAbiertos.has(f.grupo);
+    const icono=EMOJI_GRUPO[f.grupo]?iconoCategoria(f.grupo,'#fff'):'';
+    const fila=filaHTML(esc(f.grupo)+(tieneSubs?` <span class="cmp-flecha">${abierto?'▾':'▸'}</span>`:''),icono,f.valores,tieneSubs?`data-grupo="${esc(f.grupo)}"`:'',false);
+    if(!tieneSubs||!abierto)return fila;
+    return fila+f.cats.map(cat=>filaHTML(esc(scat(cat)),'',porCiclo.map(b=>b[cat]||0),'',true)).join('');
+  }).join('');
+  cont.innerHTML=total+cuerpo;
+}
+
 function renderComparacionCiclos(){
   const el=document.getElementById('comparar-tabla');
   if(!el||!currentMonth)return;
   const ciclos=[];
   for(let i=compararN-1;i>=0;i--)ciclos.push(restarCiclos(currentMonth,i));
   const {filas,porCiclo,totales}=datosComparacion(ciclos);
-  if(!filas.length){ el.innerHTML='<div class="empty">Sin gastos en estos ciclos</div>'; return; }
+  if(!filas.length){ el.innerHTML=''; const c=document.getElementById('comparar-filas'); if(c)c.innerHTML='<div class="empty">Sin gastos en estos ciclos</div>'; return; }
+  renderComparacionFilas(ciclos,filas,porCiclo,totales);
   const meses=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const cab=c=>{ const [y,m]=c.split('-'); return `${meses[m-1]} ${y.slice(2)}`; };
   const celda=v=>v?`<td>${fmtCOP(v)}</td>`:'<td class="cero">—</td>';
@@ -947,6 +983,18 @@ function renderComparacionCiclos(){
   if(nota)nota.style.display=el.scrollWidth>el.clientWidth+2?'block':'none';
 }
 
+document.getElementById('comparar-filas')?.addEventListener('click',ev=>{
+  const fila=ev.target.closest('[data-grupo]');
+  if(!fila)return;
+  const g=fila.dataset.grupo;
+  _gruposComparacionAbiertos.has(g)?_gruposComparacionAbiertos.delete(g):_gruposComparacionAbiertos.add(g);
+  renderComparacionCiclos();
+});
+// La tabla vive dentro de "Ver tabla": al abrirla se lleva al ciclo más reciente
+document.getElementById('comparar-details')?.addEventListener('toggle',ev=>{
+  const t=document.getElementById('comparar-tabla');
+  if(ev.target.open&&t){ t.scrollLeft=t.scrollWidth; const n=document.getElementById('comparar-hint'); if(n)n.style.display=t.scrollWidth>t.clientWidth+2?'block':'none'; }
+});
 document.getElementById('comparar-tabla')?.addEventListener('click',ev=>{
   const tr=ev.target.closest('tr[data-grupo]');
   if(!tr)return;

@@ -79,3 +79,22 @@
 @media(max-width:420px){.comparar-tabla th:first-child,.comparar-tabla td:first-child{max-width:130px}}
 
 .comparar-tabla .ico-cat{width:14px;height:14px;margin:0 4px -2px 0;color:var(--text2) !important}
+
+/* Comparar ciclos: una fila por categoría (nombre · barritas · gasto y cambio) */
+.cmp-fila,.cmp-total{display:grid;grid-template-columns:minmax(0,1fr) 60px auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.cmp-fila[data-grupo]{cursor:pointer}
+.cmp-fila.sub{padding-left:18px;font-size:12px;color:var(--text2)}
+.cmp-total{font-weight:700;border-bottom:2px solid var(--border2)}
+.cmp-nombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+.cmp-nombre .ico-cat{width:16px;height:16px;margin:0 6px -3px 0;color:var(--text2) !important}
+.cmp-flecha{color:var(--text3);font-size:11px}
+.cmp-spark{width:60px;height:22px}
+.cmp-spark rect{fill:var(--border2)}.cmp-spark rect.ult{fill:var(--brand)}
+.cmp-cifras{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:13px}
+.cmp-cifras strong{font-weight:700}
+.cmp-delta{font-size:11px;font-weight:600}
+.cmp-delta.sube{color:var(--danger)}.cmp-delta.baja{color:var(--safe)}.cmp-delta.igual{color:var(--text3)}
+.comparar-ver-tabla{margin-top:12px}
+.comparar-ver-tabla summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--brand);padding:6px 0;list-style:none}
+.comparar-ver-tabla summary::-webkit-details-marker{display:none}
+.comparar-ver-tabla[open] summary{margin-bottom:8px}

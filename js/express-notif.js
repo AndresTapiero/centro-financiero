@@ -121,6 +121,32 @@ async function addEntryExpress() {
 
 let _catPickerTargetId = null;
 
+/** Categorías más usadas en tus movimientos (las que existen en este selector), para la fila "Más usadas". */
+function categoriasMasUsadas(sel, max = 6) {
+  const validas = new Set([...sel.querySelectorAll('option')].map(o => o.value));
+  const cuenta = {};
+  for (const e of entries) {
+    if (!validas.has(e.cat) || e.cat === 'Transferencia' || e.cat === '[Ajuste de saldo]') continue;
+    cuenta[e.cat] = (cuenta[e.cat] || 0) + 1;
+  }
+  return Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a]).slice(0, max);
+}
+
+/** Etiqueta de grupo sin el emoji que traen los <optgroup>: queda el texto y, si hay, su ícono de línea. */
+function encabezadoGrupoCategoria(label) {
+  const texto = label.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  const familia = texto === 'Ingresos' ? 'Ingreso' : texto;
+  const icono = ICONO_CATEGORIA[familia] ? iconoCategoria(familia, '#fff') : '';
+  return `<div class="cp-grupo">${icono}${esc(texto)}</div>`;
+}
+
+function chipCategoria(valor, actual) {
+  const c = col(valor);
+  const activo = valor === actual;
+  return `<button type="button" class="cp-chip${activo ? ' activo' : ''}" data-val="${esc(valor)}" onclick="seleccionarCatPicker(this.dataset.val)" aria-pressed="${activo}">
+    <span class="cp-punto" style="background:${c}"></span>${esc(scat(valor))}${activo ? '<span class="cp-check">✓</span>' : ''}</button>`;
+}
+
 function abrirCatPicker(targetId) {
   _catPickerTargetId = targetId;
   const sel = document.getElementById(targetId);
@@ -128,22 +154,24 @@ function abrirCatPicker(targetId) {
   const currentVal = sel.value;
 
   let html = '';
+  const usadas = categoriasMasUsadas(sel);
+  if (usadas.length >= 3) {
+    html += '<div class="cp-grupo">Más usadas</div><div class="cp-chips">' + usadas.map(v => chipCategoria(v, currentVal)).join('') + '</div>';
+  }
   for (const group of sel.querySelectorAll('optgroup')) {
-    html += `<div style="font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin:14px 0 8px">${esc(group.label)}</div>`;
-    html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px">';
-    for (const opt of group.querySelectorAll('option')) {
-      const c = col(opt.value);
-      const active = opt.value === currentVal;
-      html += `<button data-val="${esc(opt.value)}" onclick="seleccionarCatPicker(this.dataset.val)"
-        style="background:${c}${active?'30':'15'};color:${c};border:1.5px solid ${c}${active?'':' transparent'};border-radius:99px;padding:5px 13px;font-size:11px;font-weight:600;cursor:pointer;line-height:1.3;transition:border-color .1s,background .1s">
-        ${active ? '✓ ' : ''}${esc(scat(opt.value))}</button>`;
-    }
+    html += encabezadoGrupoCategoria(group.label);
+    html += '<div class="cp-chips">';
+    for (const opt of group.querySelectorAll('option')) html += chipCategoria(opt.value, currentVal);
     html += '</div>';
   }
   document.getElementById('cat-picker-list').innerHTML = html;
   const titulo = document.getElementById('cat-picker-titulo');
   if (titulo) titulo.textContent = 'Categoría';
   document.getElementById('cat-picker-modal').style.display = 'flex';
+  // Abrir ya posicionado en la categoría elegida (si no, "Otro" quedaba al final de una lista larga)
+  const marcadas = document.querySelectorAll('#cat-picker-list .cp-chip.activo');
+  const marcada = marcadas[marcadas.length - 1];
+  if (marcada) marcada.scrollIntoView({ block: 'center' });
 }
 
 function seleccionarCatPicker(value) {
