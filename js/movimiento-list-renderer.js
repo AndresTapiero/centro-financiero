@@ -79,7 +79,7 @@ class MovimientoListRenderer {
       <div class="entry-row-swipe-bg" aria-hidden="true">Eliminar</div>
       <div class="entry-row-content" style="${borderStyle};cursor:pointer" onclick="openEditEntryModal('${e.id}')">
         <div class="entry-row-top">
-          <span class="avatar-square" style="background:${c};width:44px;height:44px;font-size:18px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center">${esc(e.name.charAt(0).toUpperCase())}</span>
+          <span class="avatar-square" style="background:${c};width:44px;height:44px;font-size:18px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center">${iconoCategoria(e.cat)}</span>
           <div style="flex:1;min-width:0">
             <div class="entry-name">${esAnomalia ? '⚠️ ' : ''}${esc(e.name)}</div>
             ${this.agruparPor === 'cuenta' ? `<span class="entry-date">${fmtDate(e.date)}</span> ` : ''}

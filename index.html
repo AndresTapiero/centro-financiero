@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" sizes="152x152" href="icon.svg" />
 <link rel="apple-touch-icon" sizes="120x120" href="icon.svg" />
 <link rel="manifest" href="manifest.json" />
+<script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero · Andrés</title>
 <script src="js/vendor/supabase-js-2.119.2.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -57,6 +58,21 @@
 <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12zM8 8h.01"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="c-comida" viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7M7 7h4M17 3c-2 2-3 4-3 7 0 2 1 3 3 3v8"/></symbol>
+<symbol id="c-bici" viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8H8M13 12l-3 4"/></symbol>
+<symbol id="c-carro" viewBox="0 0 24 24"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v3h-3v-1H7v1H4z"/></symbol>
+<symbol id="c-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5"/></symbol>
+<symbol id="c-avion" viewBox="0 0 24 24"><path d="M2 14l20-9-4 14-6-4-3 4v-5z"/></symbol>
+<symbol id="c-salud" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol>
+<symbol id="c-tecno" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/></symbol>
+<symbol id="c-ropa" viewBox="0 0 24 24"><path d="M8 4l-5 3 2 4 3-1v10h8V10l3 1 2-4-5-3a4 4 0 0 1-8 0z"/></symbol>
+<symbol id="c-cine" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M8 5v14M16 5v14"/></symbol>
+<symbol id="c-regalo" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16M12 9C9 9 8 5 10.5 5S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/></symbol>
+<symbol id="c-recibo" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+<symbol id="c-bus" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 20v-3M16 20v-3"/></symbol>
+<symbol id="c-camara" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="c-ingreso" viewBox="0 0 24 24"><path d="M12 4v14M6 13l6 6 6-6"/></symbol>
+<symbol id="c-brillo" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
 </defs>
 </svg>
 
@@ -435,7 +451,7 @@
         <button id="user-menu-btn" onclick="toggleUserMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Menú de cuenta" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brand),#7C3AED);color:#0B1020;border:none;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center" title="Cuenta"></button>
         <div id="user-menu" role="menu" aria-label="Menú de cuenta" style="display:none;position:absolute;top:38px;right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:6px;min-width:190px;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:500">
           <div id="user-menu-email" style="font-size:11px;color:var(--text2);padding:8px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
-          <button class="user-menu-item" onclick="toggleUserMenu();toggleDarkMode()"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg> Modo oscuro</button>
+          <button class="user-menu-item" id="tema-menu-item" onclick="toggleDarkMode()"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg> Tema: Automático</button>
           <button class="user-menu-item" onclick="toggleUserMenu();document.getElementById('opciones-modal').style.display='flex'"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg> Opciones</button>
           <button class="user-menu-item" onclick="toggleUserMenu();switchTab('diagnostico')"><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg> Diagnóstico</button>
           <button class="user-menu-item" id="demo-toggle-btn" onclick="toggleUserMenu();modoDemo?desactivarModoDemo():activarModoDemo()"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg> Modo demo</button>
@@ -1036,7 +1052,7 @@
     </div>
   </div>
 
-  <div class="hint"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg> Todo se guarda automáticamente en tu base de datos y persiste en cualquier dispositivo donde inicies sesión.<br>Selecciona la cuenta correcta en cada movimiento — el saldo se actualiza solo.<br>Desliza un movimiento hacia la izquierda para eliminarlo, o tócalo para editarlo.<br><span id="build-version" style="opacity:.5;font-size:11px;letter-spacing:0;margin-top:8px;display:block"></span></div>
+  <div class="hint"><span id="build-version" style="opacity:.5;font-size:11px;letter-spacing:0;display:block"></span></div>
 </div>
 <div id="demo-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#92400E;color:#FDE68A;z-index:950;align-items:center;justify-content:center;gap:8px 12px;flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font-size:12px;font-weight:600;text-align:center">
   Modo demo — los datos son ficticios, nada se guarda

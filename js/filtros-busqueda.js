@@ -335,7 +335,7 @@ function renderSearchResults(matches,q){
       return `<div class="entry-row" style="cursor:pointer" onclick="irAMes('${mes}')">
         <div class="entry-row-top">
           <span class="entry-date">${fmtDate(e.date)}</span>
-          <span class="avatar-square" style="background:${c};width:28px;height:28px;font-size:11px;border-radius:8px">${esc(e.name.charAt(0).toUpperCase())}</span>
+          <span class="avatar-square" style="background:${c};width:28px;height:28px;font-size:11px;border-radius:8px">${iconoCategoria(e.cat)}</span>
           <div class="entry-name">${esc(e.name)}</div>
           <span class="entry-amount">${montoStr}</span>
         </div>

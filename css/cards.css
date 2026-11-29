@@ -112,3 +112,6 @@
 .card-title{text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:var(--text)}
 .avatar-square{border-radius:12px}
 .currency-badge{border-radius:99px}
+
+/* Ícono de categoría dentro del avatar de cada movimiento */
+.avatar-square .ico-cat{width:22px;height:22px;margin:0;stroke-width:1.9}
