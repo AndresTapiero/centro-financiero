@@ -262,3 +262,27 @@ function colorYMensajeProgreso(pct){
   return{color:'var(--text2)',mensaje:'Recién empezando'};
 }
 
+
+
+// Ícono de línea por familia de categoría (la parte antes de " · "). Sustituye a la inicial del nombre
+// en el avatar de cada movimiento: la categoría se reconoce de un vistazo sin leer.
+const ICONO_CATEGORIA={
+  'Alimentación':'c-comida','Deportes':'c-bici','Vehículo':'c-carro','Hogar':'c-casa','Arriendo':'c-casa',
+  'Turismo':'c-avion','Salud':'c-salud','Tecnología':'c-tecno','Ropa':'c-ropa','Entretenimiento':'c-cine',
+  'Regalos':'c-regalo','Donación':'c-regalo','Servicios':'c-recibo','Suscripciones':'c-recibo','Transporte':'c-bus',
+  'Media':'c-camara','Ingreso':'c-ingreso','Cuidado personal':'c-brillo','Inversiones':'i-trend',
+  'Pago Deuda':'i-card','Intereses':'i-card','Comisión':'i-bank','Costos financieros':'i-bank',
+  'Transferencia':'i-repeat','[Ajuste de saldo]':'i-scale','Otro':'i-tag',
+};
+/** Blanco u oscuro según el fondo: sobre colores claros (menta, amarillo, rosa) un trazo blanco casi no se ve. */
+function colorSobre(hex){
+  const m=/^#([0-9a-f]{6})$/i.exec(hex||'');
+  if(!m)return '#fff';
+  const [r,g,b]=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));
+  return (.2126*r+.7152*g+.0722*b)>.4?'#0F172A':'#fff';
+}
+function iconoCategoria(cat,fondo){
+  const familia=String(cat||'').split(' · ')[0];
+  const id=ICONO_CATEGORIA[cat]||ICONO_CATEGORIA[familia]||'i-tag';
+  return `<svg class="ico ico-cat" aria-hidden="true" style="color:${colorSobre(fondo||col(cat))}"><use href="#${id}"/></svg>`;
+}

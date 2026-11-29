@@ -1,17 +1,39 @@
 let pendingAdjustment=null;
-let darkModeEnabled=localStorage.getItem('darkMode')==='true';
+// Tema: 'auto' (sigue al sistema), 'claro' u 'oscuro'. Se guarda en localStorage 'tema'.
+// Migración: quien ya había activado el modo oscuro a mano ('darkMode'='true') queda en 'oscuro';
+// el resto pasa a 'auto'.
+const TEMAS=['auto','claro','oscuro'];
+function leerTema(){
+  try{
+    const t=localStorage.getItem('tema');
+    if(TEMAS.includes(t))return t;
+    return localStorage.getItem('darkMode')==='true'?'oscuro':'auto';
+  }catch(e){ return 'auto'; }
+}
+let temaActual=leerTema();
+let darkModeEnabled=false; // refleja si el tema aplicado es oscuro (lo usan el menú y los gráficos)
+const mediaOscuro=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
 
-function initDarkMode(){
-  if(darkModeEnabled){
-    document.documentElement.classList.add('dark');
-  }
+function aplicarTema(){
+  darkModeEnabled=temaActual==='oscuro'||(temaActual==='auto'&&!!(mediaOscuro&&mediaOscuro.matches));
+  document.documentElement.classList.toggle('dark',darkModeEnabled);
+  const meta=document.querySelector('meta[name=theme-color]');
+  if(meta)meta.content=darkModeEnabled?'#0B1020':'#0B1B4D';
+  updateUserMenuButton();
 }
 
+function initDarkMode(){
+  aplicarTema();
+  // En automático, si el sistema cambia de tema (p. ej. al anochecer) la app lo sigue al instante
+  if(mediaOscuro&&mediaOscuro.addEventListener)mediaOscuro.addEventListener('change',()=>{ if(temaActual==='auto')aplicarTema(); });
+}
+
+const ETIQUETA_TEMA={auto:'Automático',claro:'Claro',oscuro:'Oscuro'};
 function toggleDarkMode(){
-  darkModeEnabled=!darkModeEnabled;
-  localStorage.setItem('darkMode',darkModeEnabled);
-  document.documentElement.classList.toggle('dark');
-  updateUserMenuButton();
+  temaActual=TEMAS[(TEMAS.indexOf(temaActual)+1)%TEMAS.length];
+  try{ localStorage.setItem('tema',temaActual); }catch(e){}
+  aplicarTema();
+  if(typeof render==='function'&&typeof entries!=='undefined')try{ render(); }catch(e){}
 }
 
 // El botón muestra la inicial de tu correo (lo pone poblarMenuUsuario al iniciar sesión).
@@ -20,7 +42,9 @@ function toggleDarkMode(){
 function updateUserMenuButton(){
   const btn=document.getElementById('user-menu-btn');
   if(!btn)return;
-  btn.title=darkModeEnabled?'Menú de cuenta · modo oscuro activo':'Menú de cuenta';
+  btn.title='Menú de cuenta · tema '+ETIQUETA_TEMA[temaActual].toLowerCase();
+  const item=document.getElementById('tema-menu-item');
+  if(item)item.lastChild.textContent=' Tema: '+ETIQUETA_TEMA[temaActual];
 }
 
 // Inicializar dark mode al cargar
