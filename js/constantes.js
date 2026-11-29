@@ -27,8 +27,8 @@ const COLORS={
   'Media · Audio':'#6366F1','Media · Accesorios':'#818CF8',
   // Servicios/Suscripciones/Otro: familia neutra (gastos de fondo, sin urgencia visual)
   'Servicios':'#64748B','Suscripciones':'#94A3B8','Otro':'#475569',
-  // Pauta: gastos que pagas por la empresa y te reembolsan — no son tuyos (familia violeta, aparte de todo lo demás)
-  'Pauta':'#7C3AED',
+  // TAM: gastos que pagas por la empresa y te reembolsan — no son tuyos (familia violeta, aparte de todo lo demás)
+  'TAM':'#7C3AED',
   'Hogar':'#EAB308',
 };
 
@@ -172,23 +172,23 @@ let currentMonth=null;
 /** Ícono de línea del sprite que vive al inicio del <body> (reemplaza a los emojis decorativos). */
 function ico(nombre){ return `<svg class="ico" aria-hidden="true"><use href="#i-${nombre}"/></svg>`; }
 
-/** Pauta: lo que pagas a nombre de la empresa y te reembolsan. Mueve el saldo de la cuenta, pero no es gasto ni ingreso tuyo. */
-function esPauta(e){ return e.cat==='Pauta'; }
+/** TAM: lo que pagas a nombre de la empresa y te reembolsan. Mueve el saldo de la cuenta, pero no es gasto ni ingreso tuyo. */
+function esTAM(e){ return e.cat==='TAM'; }
 
 function esGastoReal(e){
-  return e.txType!=='ingreso' && e.cat!=='Transferencia' && e.cat!=='[Ajuste de saldo]' && !esPauta(e);
+  return e.txType!=='ingreso' && e.cat!=='Transferencia' && e.cat!=='[Ajuste de saldo]' && !esTAM(e);
 }
 
-/** Pauta pendiente de reembolso: lo pagado menos lo ya reembolsado (un ingreso con categoría Pauta es el reembolso). */
-function pautaPorReembolsar(lista){
-  return lista.filter(esPauta).reduce((s,e)=>s+(e.txType==='ingreso'?-entryCOP(e):entryCOP(e)),0);
+/** TAM pendiente de reembolso: lo pagado menos lo ya reembolsado (un ingreso con categoría TAM es el reembolso). */
+function tamPorReembolsar(lista){
+  return lista.filter(esTAM).reduce((s,e)=>s+(e.txType==='ingreso'?-entryCOP(e):entryCOP(e)),0);
 }
 
 /** Ídem para ingresos: un ajuste de saldo hacia arriba no es plata que hayas recibido. */
 function esIngresoReal(e){
   // Una transferencia recibida (pata destino) es txType='ingreso' pero no es plata nueva —
   // ya venía de otra cuenta tuya. Sin esta exclusión, cada transferencia inflaría "Ingresos".
-  return e.txType==='ingreso' && e.cat!=='[Ajuste de saldo]' && e.cat!=='Transferencia' && !esPauta(e);
+  return e.txType==='ingreso' && e.cat!=='[Ajuste de saldo]' && e.cat!=='Transferencia' && !esTAM(e);
 }
 
 // ─── Ciclo de pago ──────────────────────────────────────────────────────────
@@ -282,7 +282,7 @@ const ICONO_CATEGORIA={
   'Regalos':'c-regalo','Donación':'c-regalo','Servicios':'c-recibo','Suscripciones':'c-recibo','Transporte':'c-bus',
   'Media':'c-camara','Ingreso':'c-ingreso','Cuidado personal':'c-brillo','Inversiones':'i-trend',
   'Pago Deuda':'i-card','Intereses':'i-card','Comisión':'i-bank','Costos financieros':'i-bank',
-  'Transferencia':'i-repeat','[Ajuste de saldo]':'i-scale','Otro':'i-tag','Pauta':'i-clipboard',
+  'Transferencia':'i-repeat','[Ajuste de saldo]':'i-scale','Otro':'i-tag','TAM':'i-clipboard',
 };
 /** Blanco u oscuro según el fondo: sobre colores claros (menta, amarillo, rosa) un trazo blanco casi no se ve. */
 function colorSobre(hex){

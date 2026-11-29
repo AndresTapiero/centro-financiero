@@ -32,7 +32,7 @@ class MovimientoListRenderer {
   /** Subtotal neto del grupo: gastos suman, ingresos restan, transferencias no cuentan */
   subtotalDelDia(itemsDelDia){
     return itemsDelDia.reduce((suma, e) => {
-      if(e.cat === 'Transferencia' || e.cat === 'Pauta') return suma;
+      if(e.cat === 'Transferencia' || e.cat === 'TAM') return suma;
       const cop = entryCOP(e);
       return suma + (e.txType === 'ingreso' ? -cop : cop);
     }, 0);
