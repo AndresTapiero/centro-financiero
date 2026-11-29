@@ -19,6 +19,9 @@ test('agrupa las subcategorías por familia', ()=>eq(filas.find(x=>x.grupo==='Al
 test('categorías sueltas quedan como su propio grupo', ()=>eq(filas.find(x=>x.grupo==='Ropa').valores,[0,30000]));
 test('transferencias e ingresos no cuentan como gasto', ()=>eq(totales,[100000,220000]));
 test('ordena de más a menos gasto', ()=>eq(filas.map(x=>x.grupo),['Alimentación','Ropa']));
+console.log('\nordenarPorCambio:');
+test('mayor cambio absoluto primero (sube o baja)', ()=>eq(src.ordenarPorCambio([{grupo:'A',valores:[10,12]},{grupo:'B',valores:[100,40]},{grupo:'C',valores:[5,5]}]).map(x=>x.grupo),['B','A','C']));
+test('cambio del último ciclo frente al anterior', ()=>eq(src.cambioUltimoCiclo([1,5,9]),4));
 console.log('\nfmtMillones:');
 test('formatos cortos', ()=>eq([src.fmtMillones(1521200000),src.fmtMillones(2500000),src.fmtMillones(850000),src.fmtMillones(-6100000)],['1.521M','2,5M','850k','-6,1M']));
 console.log(`\n  ${p} passed  |  ${f} failed`); if(f)process.exit(1);
