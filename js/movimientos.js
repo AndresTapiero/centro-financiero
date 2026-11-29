@@ -681,7 +681,14 @@ async function deleteEntry(id){
   return true;
 }
 
+function toggleFiltrosMovimientos(){
+  const h=document.querySelector('#tab-movimientos .entries-header');
+  const abierto=h.classList.toggle('filtros-abiertos');
+  document.getElementById('filtros-toggle').setAttribute('aria-expanded',abierto);
+}
+
 function switchTab(tab,btn){
+  document.body.dataset.tab=tab;
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(t=>t.classList.remove('active'));
   document.getElementById('tab-'+tab).classList.add('active');
