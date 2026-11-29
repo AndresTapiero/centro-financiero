@@ -2,31 +2,32 @@
    Todo lo que cambia entre modo claro/oscuro vive acá, en un solo lugar. */
 :root {
   color-scheme: light;
-  --bg:#F5F3EE; --surface:#FFFFFF; --surface2:#F5F3EE; --surface3:#EDEBE3;
-  --border:#E7E4DB; --border2:#D9D5C9;
-  --text:#17171F; --text2:#6B6F7D; --text3:#5F646E;
-  --accent:#0A7D57; --accent2:#086444;
-  --danger:#C81E1E; --warn:#A85B05; --blue:#2563EB; --purple:#7C3AED;
+  --bg:#F6F7FB; --surface:#FFFFFF; --surface2:#F6F7FB; --surface3:#ECEFF7;
+  --border:#E8EBF3; --border2:#D5DAE8;
+  --text:#0F172A; --text2:#566079; --text3:#5A6480;
+  --accent:#087A54; --accent2:#06603F; /* positivo / ingreso: siempre verde */
+  --brand:#2B59FF; --brand2:#1D44D6; --brand-fill:#2B59FF; /* --brand-fill: fondo de botones con texto blanco */ /* color de marca: interacción, selección, foco */
+  --coral:#FF6B57; /* acento secundario, solo para llamadas a la acción (botón +) y avisos suaves */
+  --danger:#D92D2D; --warn:#B45309; --blue:#2B59FF; --purple:#7C3AED;
   /* Verde fijo para semáforos financieros (Libre real, Saldo actual, Patrimonio neto...).
-     No cambia con el tema — a diferencia de --accent (verde en claro, azul en oscuro),
-     esto necesita ser un verde real siempre, porque es una señal de "estás bien". */
-  --safe:#087F58;
-  --mono:'JetBrains Mono',monospace; --sans:'Inter',sans-serif;
-  --r:14px; --rsm:9px;
-  /* La tarjeta de resumen (arriba del todo) se queda oscura a propósito, como acento — todo lo demás es claro */
-  --hero-bg:#14141F; --hero-text:#FFFFFF; --hero-text2:#9B9FA8;
+     No cambia con el tema ni con el acento: es la señal de "estás bien". */
+  --safe:#087A54;
+  --mono:'Inter',sans-serif; --sans:'Inter',sans-serif; /* las cifras usan Inter con números tabulares (ver body) */
+  --r:20px; --rsm:12px;
+  --sombra:0 8px 28px rgba(30,45,110,.07);
+  /* La tarjeta de resumen (arriba del todo) es el acento de la pantalla: degradado azul marino */
+  --hero-bg:linear-gradient(145deg,#0B1B4D 0%,#1B3BD1 100%); --hero-text:#FFFFFF; --hero-text2:#C3CCF5;
 }
 
 :root.dark {
   color-scheme: dark;
-  --bg:#0F1117; --surface:#1C1F26; --surface2:#14171F; --surface3:#2D333B;
-  --border:#30363D; --border2:#444C56;
-  --text:#E6EDF3; --text2:#8B949E; --text3:#98A1AC;
-  --accent:#589BFF; --accent2:#3D86F0;
-  --danger:#F27A72; --warn:#E09A44; --blue:#589BFF; --purple:#A78BFA; --safe:#2FBF8A;
-  /* Antes hero-bg era igual a --bg y la tarjeta de saldo se perdía contra el fondo negro.
-     Ahora es un tono elevado con borde y resplandor de acento para que siga siendo lo primero que se ve. */
-  --hero-bg:#161B26; --hero-text:#E6EDF3; --hero-text2:#8B949E;
+  --bg:#0B1020; --surface:#131A2E; --surface2:#0F1527; --surface3:#1E2742;
+  --border:#1E2742; --border2:#2E3A5E;
+  --text:#E8EDFB; --text2:#98A3C4; --text3:#A0AACB;
+  --accent:#2FBF8A; --accent2:#22A576; --brand:#7C9BFF; --brand2:#5E82FF; --brand-fill:#3F5FE8;
+  --danger:#F27A72; --warn:#E09A44; --blue:#7C9BFF; --purple:#A78BFA; --safe:#2FBF8A;
+  --sombra:none; --danger-fill:#C93636;
+  --hero-bg:linear-gradient(145deg,#12206B 0%,#2A3FBF 100%); --hero-text:#E8EDFB; --hero-text2:#B3BEE8;
 }
 /* Escala de diseño: tamaños de texto (mínimo 11 px), espaciado y estado.
    Los estilos nuevos usan estas variables; no se inventan tamaños sueltos. */
@@ -54,3 +55,13 @@ body{overflow-wrap:break-word;font-variant-numeric:tabular-nums;font-family:var(
   .btn-link-sm,.btn-del{min-width:var(--tap);justify-content:center}
   .btn-add.is-ghost{min-height:var(--tap)}
 }
+
+/* ── Look actual: formas suaves, sombra en vez de bordes, títulos en minúscula, botones con la fuente de la app ── */
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline-color:var(--brand)}
+@media (prefers-reduced-motion:no-preference){
+  .tab-content.active{animation:entra .22s ease-out}
+  .btn-add,.fchip,.nav-item,.fab{transition:transform .12s ease,background-color .15s,box-shadow .15s}
+  .btn-add:active,.fchip:active,.nav-item:active{transform:scale(.97)}
+}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

@@ -19,6 +19,15 @@ function calcularResumenMes(mes){
   return {gastos,bycat,total,today,pct,conteo:gastos.length};
 }
 
+const TANDA_MOVIMIENTOS=100;
+let limiteMovimientos=TANDA_MOVIMIENTOS;
+let firmaListaMovimientos='';
+
+function mostrarMasMovimientos(){
+  limiteMovimientos+=TANDA_MOVIMIENTOS;
+  render();
+}
+
 function render(){
   const monthEntries=movimientosVisibles(); // el ciclo seleccionado, o todo si "Todos los meses" está activo
   const {gastos,bycat}=calcularResumenMes(currentMonth); // misma fuente que la pestaña Métricas
@@ -28,6 +37,7 @@ function render(){
   if(filterCategory!=='todas')monthEntriesFiltradas=monthEntriesFiltradas.filter(e=>e.cat===filterCategory);
   renderFiltrosChips(monthEntries);
   if(typeof renderAlertaMontos==='function')renderAlertaMontos();
+  if(typeof actualizarUtilizacionTarjetas==='function')actualizarUtilizacionTarjetas();
   updateEntriesSummary();
   // El orden por cuenta sale de ACCOUNTS_META, no de una lista fija de 7 slugs: con una lista
   // fija, cualquier cuenta creada por el usuario daba undefined, la resta daba NaN y el
@@ -49,8 +59,15 @@ function render(){
   // Una sola plantilla de fila para los dos modos: antes el modo "cuenta" usaba una copia
   // inline con otro diseño (avatar de 28px, fecha y saldo), así que cambiar el orden
   // cambiaba también el aspecto de la lista.
+  // Paginación: con miles de movimientos pintar todo tarda segundos y pesa en teléfonos.
+  // Se muestran por tandas; el subtotal de cada encabezado sigue saliendo de todo el grupo.
+  const firma=[currentMonth,filterAccount,filterType,filterCategory,filterRange,filterAllMonths,sortMode].join('|');
+  if(firma!==firmaListaMovimientos){ firmaListaMovimientos=firma; limiteMovimientos=TANDA_MOVIMIENTOS; }
+  const corte=Math.min(limiteMovimientos,sorted.length);
+  const restantes=sorted.length-corte;
   document.getElementById('entries-list').innerHTML=
-    new MovimientoListRenderer(sorted, sortMode==='cuenta'?'cuenta':'fecha').render();
+    new MovimientoListRenderer(sorted.slice(0,corte), sortMode==='cuenta'?'cuenta':'fecha', restantes>0?sorted:null).render()
+    +(restantes>0?`<button type="button" class="btn-mas-movimientos" onclick="mostrarMasMovimientos()">Mostrar más · ${restantes} restantes</button>`:'');
 
 
   const CAPS_TOTAL=Object.values(CAPS).reduce((s,v)=>s+v,0);
@@ -81,7 +98,7 @@ function render(){
     const spent=bycat[cat]||0;const cap=CAPS[cat];
     const p=Math.min(Math.round(spent/cap*100),100);
     const over=spent>cap;const near=p>=75&&!over;
-    const bc=over?'#FF6B6B':near?'#FFB347':col(cat);
+    const bc=over?'var(--danger)':near?'var(--warn)':col(cat);
     const sc=over?'over':near?'warn':'ok';
     const st=over?'⚠ +'+fmtCOP(spent-cap)+' sobre tope':spent===0?'Sin consumo este mes':fmtCOP(cap-spent)+' disponible';
     const comprasCat=gastos.filter(e=>e.cat===cat).sort((a,b)=>b.date.localeCompare(a.date));
@@ -129,7 +146,7 @@ function render(){
     const spentTotal=cats.reduce((s,c)=>s+(bycat[c]||0),0);
     const p=Math.min(Math.round(spentTotal/capTotal*100),100);
     const over=spentTotal>capTotal;const near=p>=75&&!over;
-    const bc=over?'#FF6B6B':near?'#FFB347':col(cats[0]);
+    const bc=over?'var(--danger)':near?'var(--warn)':col(cats[0]);
     const groupId=`budget-group-${llave.replace(/\s+/g,'')}`;
     const encabezado=`<div class="budget-row" style="padding-bottom:6px">
       <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${groupId}')"><span class="budget-name" style="font-weight:700">${EMOJI_GRUPO[llave]||'📁'} ${llave} <span id="${groupId}-arrow" style="font-size:11px;color:var(--text3)">▾</span></span><span class="budget-nums" style="font-weight:700">${fmtCOP(spentTotal)} / ${fmtCOP(capTotal)}</span></div>
@@ -713,7 +730,7 @@ function renderMonthComparison(){
     const val=byMonth[m];
     const h=Math.max(6,Math.round(val/maxVal*120));
     const esMesActual=m===currentMonth;
-    const color=esMesActual?'var(--accent)':'#5B8DEF';
+    const color=esMesActual?'var(--accent)':'var(--brand)';
     return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
       <div style="font-size:11px;font-family:var(--mono);color:var(--text2)">${(val/1000000).toFixed(1)}M</div>
       <div style="width:100%;max-width:40px;height:${h}px;background:${color};border-radius:4px 4px 0 0;transition:height .5s"></div>

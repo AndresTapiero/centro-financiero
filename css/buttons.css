@@ -1,6 +1,6 @@
 /* buttons.css — el botón primario (.btn-add) y sus variantes de color (.is-*),
    más los botones pequeños de las filas de movimientos/pendientes. */
-.btn-add{height:42px;padding:0 18px;border-radius:var(--rsm);border:none;background:var(--blue);color:#fff;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s;margin-top:8px;width:100%}
+.btn-add{height:42px;padding:0 18px;border-radius:var(--rsm);border:none;background:var(--brand-fill);color:#fff;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s;margin-top:8px;width:100%}
 .btn-add:hover{background:#1d4ed8}.btn-add:active{transform:scale(.98)}
 
 /* Variantes reutilizables — evitan repetir background/color inline en cada botón.
@@ -12,10 +12,10 @@
 .btn-add.is-danger-outline{background:rgba(255,107,107,.1);color:var(--danger);border:1px solid rgba(255,107,107,.3)}
 .btn-add.is-danger-outline:hover{background:rgba(255,107,107,.18)}
 .btn-add.is-danger-bordered{background:var(--surface3);color:var(--danger);border:1px solid var(--danger)}
-.btn-add.is-accent-outline{background:var(--surface3);color:var(--accent);border:1px solid var(--accent)}
+.btn-add.is-accent-outline{background:var(--surface3);color:var(--brand);border:1px solid var(--brand)}
 .btn-add.is-blue-outline{background:var(--surface3);color:var(--blue);border:1px solid var(--blue)}
-.btn-add.is-accent{background:var(--accent)}
-.btn-add.is-accent:hover{background:var(--accent2)}
+.btn-add.is-accent{background:var(--brand-fill)}
+.btn-add.is-accent:hover{background:var(--brand2)}
 .btn-add.is-danger-subtle{background:none;color:var(--text3);border:1px solid var(--border2)}
 .btn-add.is-danger-subtle:hover{color:var(--danger);border-color:rgba(255,107,107,.35)}
 
@@ -26,15 +26,15 @@
 
 .entry-icon-btn{width:40px;height:40px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}
 .entry-icon-btn:hover{background:var(--surface3)}
-.entry-primary-btn{height:40px;min-width:44px;padding:0 16px;border-radius:8px;border:none;background:#0E9F6E;color:#fff;font-weight:700;font-size:12px;cursor:pointer;flex-shrink:0}
-.entry-primary-btn:hover{background:#0B8259}
+.entry-primary-btn{height:40px;min-width:44px;padding:0 16px;border-radius:8px;border:none;background:var(--brand-fill);color:#fff;font-weight:700;font-size:12px;cursor:pointer;flex-shrink:0}
+.entry-primary-btn:hover{background:var(--brand2)}
 .entry-del-btn{width:40px;height:40px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0;transition:all .15s}
 .entry-del-btn:hover{background:rgba(220,38,38,.08);color:var(--danger);border-color:rgba(220,38,38,.3)}
 .btn-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:0 2px;transition:color .15s}
 .btn-del:hover{color:var(--danger)}
 
-.fab{position:fixed;bottom:28px;right:24px;width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;box-shadow:0 4px 24px rgba(14,159,110,.45);z-index:900;display:flex;align-items:center;justify-content:center;transition:transform .15s,opacity .2s,box-shadow .15s}
-.fab:hover{transform:scale(1.09);box-shadow:0 6px 32px rgba(14,159,110,.6)}
+.fab{position:fixed;bottom:28px;right:24px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--coral),#FF8F5A);color:#fff;border:none;cursor:pointer;box-shadow:0 8px 24px rgba(255,107,87,.45);z-index:900;display:flex;align-items:center;justify-content:center;transition:transform .15s,opacity .2s,box-shadow .15s}
+.fab:hover{transform:scale(1.09);box-shadow:0 10px 32px rgba(255,107,87,.55)}
 .fab:active{transform:scale(.94)}
 .fab-hidden{opacity:0;pointer-events:none;transform:scale(.75)}
 
@@ -50,3 +50,8 @@
 
 /* Botón con texto largo: puede partirse en dos líneas en vez de salirse del componente */
 .btn-add.btn-wrap{white-space:normal;height:auto;min-height:42px;padding:10px 14px;line-height:1.3;max-width:100%}
+
+/* Look actual: botones con el color de marca y esquinas suaves */
+.btn-add{border-radius:14px}
+/* Botón de confirmar un borrado: rojo con texto blanco legible también en oscuro */
+#confirm-btn-yes{background:var(--danger-fill,var(--danger)) !important}

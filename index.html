@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="Tracker financiero personal — cuentas, movimientos, pendientes, presupuesto y metas" />
-<meta name="theme-color" content="#14141F" />
+<meta name="theme-color" content="#0B1B4D" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="C. Financiero" />
@@ -14,9 +14,10 @@
 <link rel="apple-touch-icon" sizes="152x152" href="icon.svg" />
 <link rel="apple-touch-icon" sizes="120x120" href="icon.svg" />
 <link rel="manifest" href="manifest.json" />
+<script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero · Andrés</title>
 <script src="js/vendor/supabase-js-2.119.2.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/hero.css">
@@ -57,24 +58,39 @@
 <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12zM8 8h.01"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="c-comida" viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7M7 7h4M17 3c-2 2-3 4-3 7 0 2 1 3 3 3v8"/></symbol>
+<symbol id="c-bici" viewBox="0 0 24 24"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8H8M13 12l-3 4"/></symbol>
+<symbol id="c-carro" viewBox="0 0 24 24"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v3h-3v-1H7v1H4z"/></symbol>
+<symbol id="c-casa" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5"/></symbol>
+<symbol id="c-avion" viewBox="0 0 24 24"><path d="M2 14l20-9-4 14-6-4-3 4v-5z"/></symbol>
+<symbol id="c-salud" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol>
+<symbol id="c-tecno" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18"/></symbol>
+<symbol id="c-ropa" viewBox="0 0 24 24"><path d="M8 4l-5 3 2 4 3-1v10h8V10l3 1 2-4-5-3a4 4 0 0 1-8 0z"/></symbol>
+<symbol id="c-cine" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M8 5v14M16 5v14"/></symbol>
+<symbol id="c-regalo" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M4 13h16M12 9C9 9 8 5 10.5 5S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/></symbol>
+<symbol id="c-recibo" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+<symbol id="c-bus" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="13" rx="2"/><path d="M5 11h14M8 20v-3M16 20v-3"/></symbol>
+<symbol id="c-camara" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="c-ingreso" viewBox="0 0 24 24"><path d="M12 4v14M6 13l6 6 6-6"/></symbol>
+<symbol id="c-brillo" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
 </defs>
 </svg>
 
-<div id="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title" style="position:fixed;inset:0;background:#0F1117;z-index:9999;display:flex;align-items:center;justify-content:center;padding:28px">
+<div id="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title" style="position:fixed;inset:0;background:#0B1020;z-index:9999;display:flex;align-items:center;justify-content:center;padding:28px">
   <div style="width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center">
-    <img src="icon.svg" alt="Centro Financiero" style="width:72px;height:72px;border-radius:18px;margin-bottom:22px;box-shadow:0 8px 32px rgba(14,159,110,.25)">
+    <img src="icon.svg" alt="Centro Financiero" style="width:72px;height:72px;border-radius:18px;margin-bottom:22px;box-shadow:0 8px 32px rgba(43,89,255,.25)">
     <div id="login-title" style="font-size:22px;font-weight:800;color:#E6EDF3;letter-spacing:-.3px;margin-bottom:6px;text-align:center">Centro Financiero</div>
     <div style="font-size:13px;color:#6E7681;margin-bottom:36px;text-align:center">Bienvenido de nuevo</div>
     <input id="login-email" aria-label="Correo electrónico" type="email" placeholder="Correo electrónico" autocomplete="email" style="width:100%;margin-bottom:10px;height:48px;padding:0 16px;border-radius:10px;border:1px solid #30363D;background:#161B22;color:#E6EDF3;font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#0E9F6E'" onblur="this.style.borderColor='#30363D'">
     <input id="login-password" aria-label="Contraseña" type="password" placeholder="Contraseña" autocomplete="current-password" style="width:100%;margin-bottom:20px;height:48px;padding:0 16px;border-radius:10px;border:1px solid #30363D;background:#161B22;color:#E6EDF3;font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#0E9F6E'" onblur="this.style.borderColor='#30363D'" onkeydown="if(event.key==='Enter')intentarLogin()">
-    <button id="login-btn" style="width:100%;height:48px;border-radius:10px;border:none;background:#0E9F6E;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.1px;transition:background .15s" onmouseover="this.style.background='#0B8259'" onmouseout="this.style.background='#0E9F6E'" onclick="intentarLogin()">Iniciar sesión</button>
+    <button id="login-btn" style="width:100%;height:48px;border-radius:14px;border:none;background:#2B59FF;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.1px;transition:background .15s" onmouseover="this.style.background='#0B8259'" onmouseout="this.style.background='#0E9F6E'" onclick="intentarLogin()">Iniciar sesión</button>
     <div id="login-error" role="alert" style="display:none;margin-top:14px;font-size:12px;color:#ff6b6b;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:8px;padding:10px 14px;width:100%;text-align:center;line-height:1.5"></div>
   </div>
 </div>
-<div id="loading-gate" role="status" aria-live="polite" style="display:none;position:fixed;inset:0;background:#0F1117;z-index:9998;align-items:center;justify-content:center;padding:20px">
+<div id="loading-gate" role="status" aria-live="polite" style="display:none;position:fixed;inset:0;background:#0B1020;z-index:9998;align-items:center;justify-content:center;padding:20px">
   <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
     <img src="icon.svg" alt="" style="width:64px;height:64px;border-radius:16px;margin-bottom:28px;opacity:.95">
-    <div style="width:28px;height:28px;border:2.5px solid rgba(14,159,110,.2);border-top-color:#0E9F6E;border-radius:50%;margin:0 auto 18px;animation:spin .8s linear infinite"></div>
+    <div style="width:28px;height:28px;border:2.5px solid rgba(43,89,255,.2);border-top-color:#2B59FF;border-radius:50%;margin:0 auto 18px;animation:spin .8s linear infinite"></div>
     <div style="font-size:12px;color:#6E7681;letter-spacing:.3px">Cargando tus datos…</div>
   </div>
 </div>
@@ -157,7 +173,7 @@
     <input class="inp inp-num" id="express-amount" type="text" inputmode="decimal" placeholder="0" data-currency="COP" oninput="formatearInputMonto(this)" style="font-size:30px;font-weight:800;height:60px;text-align:center;margin-bottom:6px;letter-spacing:-1px">
     <div id="express-currency-hint" style="display:none;text-align:center;font-size:11px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px"></div>
     <input class="inp" id="express-name" type="text" placeholder="¿En qué?" oninput="suggestCategoryExpress()" autocomplete="off" style="margin-bottom:6px">
-    <div id="express-suggest" style="display:none;font-size:11px;color:var(--accent);margin-bottom:8px;padding:5px 10px;background:rgba(168,224,99,.08);border-radius:6px;border:1px solid rgba(168,224,99,.2)">Categoría sugerida — cámbiala si no aplica</div>
+    <div id="express-suggest" style="display:none;font-size:11px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida — cámbiala si no aplica</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
       <select class="inp" id="express-account" style="height:38px;font-size:12px" onchange="onExpressAccountChange()">
         <optgroup label="Pesos (COP)"><option value="debito">Davivienda</option><option value="nequi">Nequi</option><option value="nu">Nu cajitas</option><option value="lulo">Lulo (Ahorro Vivienda)</option></optgroup>
@@ -192,7 +208,7 @@
           <input class="inp inp-num" id="inp-amount" type="text" inputmode="decimal" placeholder="Monto" data-currency="COP" oninput="formatearInputMonto(this)"/>
           <input class="inp inp-date" id="inp-date" type="date"/>
         </div>
-        <div id="suggest-badge" style="display:none;font-size:11px;color:var(--accent);margin-bottom:8px;padding:6px 10px;background:rgba(168,224,99,.08);border-radius:6px;border:1px solid rgba(168,224,99,.25)">Categoría sugerida — puedes cambiarla si no aplica</div>
+        <div id="suggest-badge" style="display:none;font-size:11px;color:var(--brand);margin-bottom:8px;padding:6px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.25)">Categoría sugerida — puedes cambiarla si no aplica</div>
         <div class="input-grid2" id="currency-override-row" style="display:none">
           <span class="acc-hint" style="align-self:center">Esta cuenta es USD por defecto — ¿en qué moneda fue realmente este gasto?</span>
           <select class="inp" id="inp-currency" onchange="onEntryCurrencyChange()">
@@ -432,10 +448,10 @@
     <div style="display:flex;align-items:center;gap:10px">
       <span class="nav-month" id="nav-month"></span>
       <div style="position:relative">
-        <button id="user-menu-btn" onclick="toggleUserMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Menú de cuenta" style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:#0F1117;border:none;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center" title="Cuenta"></button>
+        <button id="user-menu-btn" onclick="toggleUserMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Menú de cuenta" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brand),#7C3AED);color:#0B1020;border:none;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center" title="Cuenta"></button>
         <div id="user-menu" role="menu" aria-label="Menú de cuenta" style="display:none;position:absolute;top:38px;right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:6px;min-width:190px;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:500">
           <div id="user-menu-email" style="font-size:11px;color:var(--text2);padding:8px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
-          <button class="user-menu-item" onclick="toggleUserMenu();toggleDarkMode()"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg> Modo oscuro</button>
+          <button class="user-menu-item" id="tema-menu-item" onclick="toggleDarkMode()"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg> Tema: Automático</button>
           <button class="user-menu-item" onclick="toggleUserMenu();document.getElementById('opciones-modal').style.display='flex'"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg> Opciones</button>
           <button class="user-menu-item" onclick="toggleUserMenu();switchTab('diagnostico')"><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg> Diagnóstico</button>
           <button class="user-menu-item" id="demo-toggle-btn" onclick="toggleUserMenu();modoDemo?desactivarModoDemo():activarModoDemo()"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg> Modo demo</button>
@@ -515,7 +531,7 @@
   <div id="alerta-montos" class="alerta-montos" style="display:none"></div>
 
   <nav class="main-nav">
-    <button class="nav-item active" onclick="switchTab('cuentas',this)"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="m8 0 6.61 3h.89a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H15v7a.5.5 0 0 1 .485.38l.5 2a.498.498 0 0 1-.485.62H.5a.498.498 0 0 1-.485-.62l.5-2A.5.5 0 0 1 1 13V6H.5a.5.5 0 0 1-.5-.5v-2A.5.5 0 0 1 .5 3h.89zM3.777 3h8.447L8 1zM2 6v7h1V6zm2 0v7h2.5V6zm3.5 0v7h1V6zm2 0v7H12V6zM13 6v7h1V6zm2-1V4H1v1zm-.39 9H1.39l-.25 1h13.72z"/></svg></span><span>Cuentas</span></button>
+    <button class="nav-item active" aria-current="page" onclick="switchTab('cuentas',this)"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="m8 0 6.61 3h.89a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H15v7a.5.5 0 0 1 .485.38l.5 2a.498.498 0 0 1-.485.62H.5a.498.498 0 0 1-.485-.62l.5-2A.5.5 0 0 1 1 13V6H.5a.5.5 0 0 1-.5-.5v-2A.5.5 0 0 1 .5 3h.89zM3.777 3h8.447L8 1zM2 6v7h1V6zm2 0v7h2.5V6zm3.5 0v7h1V6zm2 0v7H12V6zM13 6v7h1V6zm2-1V4H1v1zm-.39 9H1.39l-.25 1h13.72z"/></svg></span><span>Cuentas</span></button>
     <button class="nav-item" onclick="switchTab('movimientos',this)"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/><path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/></svg></span><span>Movimientos</span></button>
     <button class="nav-item" onclick="switchTab('pendientes',this)" style="position:relative"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 15a.5.5 0 1 1 0-1h1v-1a4.5 4.5 0 0 1 2.557-4.06c.29-.139.443-.377.443-.59v-.7c0-.213-.154-.451-.443-.59A4.5 4.5 0 0 1 3.5 3V2h-1a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1h-1v1a4.5 4.5 0 0 1-2.557 4.06c-.29.139-.443.377-.443.59v.7c0 .213.154.451.443.59A4.5 4.5 0 0 1 12.5 13v1h1a.5.5 0 0 1 0 1zm2-13v1c0 .537.12 1.045.337 1.5h6.326c.216-.455.337-.963.337-1.5V2zm3 6.35c0 .701-.478 1.236-1.011 1.492A3.5 3.5 0 0 0 4.5 13s.866-1.299 3-1.48zm1 0v3.17c2.134.181 3 1.48 3 1.48a3.5 3.5 0 0 0-1.989-3.158C8.978 9.586 8.5 9.052 8.5 8.351z"/></svg></span><span>Pendientes</span><span id="pendientes-badge" style="display:none;position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--warn);border-radius:50%"></span></button>
     <button class="nav-item" onclick="switchTab('presupuesto',this)"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M8 13A5 5 0 1 1 8 3a5 5 0 0 1 0 10m0 1A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/><path d="M9.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/></svg></span><span>Presupuesto</span></button>
@@ -713,7 +729,7 @@
       </div>
       <input class="inp inp-num" id="pend-amount" type="text" inputmode="decimal" placeholder="0" data-currency="COP" oninput="formatearInputMonto(this)" style="font-size:30px;font-weight:800;height:60px;text-align:center;margin-bottom:12px;letter-spacing:-1px">
       <input class="inp" id="pend-name" type="text" placeholder="¿Qué pendiente?" oninput="suggestCategoryPend()" autocomplete="off" style="margin-bottom:6px">
-      <div id="pend-suggest" style="display:none;font-size:11px;color:var(--accent);margin-bottom:8px;padding:5px 10px;background:rgba(168,224,99,.08);border-radius:6px;border:1px solid rgba(168,224,99,.2)">Categoría sugerida — cámbiala si no aplica</div>
+      <div id="pend-suggest" style="display:none;font-size:11px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida — cámbiala si no aplica</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
         <select class="inp" id="pend-account" onchange="onPendAccountChange()" style="height:38px;font-size:12px">
           <optgroup label="Cuentas en pesos (COP)">
@@ -955,27 +971,28 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Gasto hormiga y suscripciones</span></div>
+      <div class="card-title colapsable" data-colapsable="m-gastohormiga" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Gasto hormiga y suscripciones</span></div>
       <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Compras pequeñas que repites mes a mes, proyectadas a un año. El arriendo, la EPS o los aportes no salen aquí: se repiten, pero no son plata que se te escape.</div>
       <div id="gasto-hormiga-list"></div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>Tendencia por categoría — últimos 6 meses</span></div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Solo tus categorías con más gasto en este período — cada barra es un mes, de izquierda (más viejo) a derecha (más reciente).</div>
+      <div class="card-title colapsable" data-colapsable="m-tendenciapor" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>Tendencia por categoría — últimos 6 meses</span></div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Cada barra es un mes, del más viejo al más reciente.</div>
       <div id="category-trend-chart"></div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Crecimiento del fondo de emergencia</span></div>
+      <div class="card-title colapsable" data-colapsable="m-crecimientod" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Crecimiento del fondo de emergencia</span></div>
       <div id="emergency-growth" style="font-size:13px;line-height:2"></div>
     </div>
   </div>
 
   <div id="tab-metas" class="tab-content">
     <div id="metas-resumen"></div>
-    <div class="input-section">
-      <div class="input-label"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Nueva meta</div>
+    <div id="goals-list"></div>
+    <div class="card input-section" id="nueva-meta-card">
+      <div class="card-title colapsable" data-colapsable="nueva-meta" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Nueva meta</span></div>
       <div class="input-grid2" style="margin-bottom:8px">
         <input class="inp" id="goal-name" type="text" placeholder="Nombre (ej: Vivienda, Cripto)"/>
         <select class="inp" id="goal-type" onchange="onGoalTypeChange()">
@@ -1010,7 +1027,6 @@
       </div>
       <button class="btn-add" id="goal-add-btn" onclick="addGoal()">Crear meta</button>
     </div>
-    <div id="goals-list"></div>
   </div>
 
   <div id="tab-diagnostico" class="tab-content">
@@ -1036,7 +1052,7 @@
     </div>
   </div>
 
-  <div class="hint"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg> Todo se guarda automáticamente en tu base de datos y persiste en cualquier dispositivo donde inicies sesión.<br>Selecciona la cuenta correcta en cada movimiento — el saldo se actualiza solo.<br>Desliza un movimiento hacia la izquierda para eliminarlo, o tócalo para editarlo.<br><span id="build-version" style="opacity:.5;font-size:11px;letter-spacing:0;margin-top:8px;display:block"></span></div>
+  <div class="hint"><span id="build-version" style="opacity:.5;font-size:11px;letter-spacing:0;display:block"></span></div>
 </div>
 <div id="demo-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#92400E;color:#FDE68A;z-index:950;align-items:center;justify-content:center;gap:8px 12px;flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font-size:12px;font-weight:600;text-align:center">
   Modo demo — los datos son ficticios, nada se guarda
@@ -1058,6 +1074,7 @@
 <script src="js/movimiento-list-renderer.js"></script>
 <script src="js/pendiente-list-renderer.js"></script>
 <script src="js/swipe-delete.js"></script>
+<script src="js/accesibilidad.js"></script>
 <script src="js/respaldo.js"></script>
 <script src="js/verificacion-sync.js"></script>
 <script src="js/offline-sync.js"></script>

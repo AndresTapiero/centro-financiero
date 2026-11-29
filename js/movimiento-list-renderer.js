@@ -10,9 +10,12 @@ class MovimientoListRenderer {
    * @param {Array} entries - movimientos ya filtrados y ordenados
    * @param {'fecha'|'cuenta'} agruparPor - de qué va el encabezado de cada grupo
    */
-  constructor(entries, agruparPor = 'fecha'){
+  constructor(entries, agruparPor = 'fecha', todos = null){
     this.entries = entries;
     this.agruparPor = agruparPor;
+    // Con paginación se pintan solo algunas filas, pero el subtotal de cada encabezado debe
+    // salir de TODAS las del grupo, no solo de las visibles.
+    this.todos = todos;
   }
 
   /** Agrupa por fecha o por cuenta, preservando el orden de entrada */
@@ -43,7 +46,10 @@ class MovimientoListRenderer {
   }
 
   renderEncabezadoGrupo(clave, itemsDelGrupo){
-    const subtotal = this.subtotalDelDia(itemsDelGrupo);
+    const completos = this.todos
+      ? this.todos.filter(e => (this.agruparPor === 'cuenta' ? e.acc : e.date) === clave)
+      : itemsDelGrupo;
+    const subtotal = this.subtotalDelDia(completos);
     const colorSubtotal = subtotal > 0 ? 'var(--text2)' : subtotal < 0 ? 'var(--accent)' : 'var(--text3)';
     const titulo = this.agruparPor === 'cuenta'
       ? esc((ACCOUNTS_META[clave] || {}).label || 'Cuenta eliminada')
@@ -73,7 +79,7 @@ class MovimientoListRenderer {
       <div class="entry-row-swipe-bg" aria-hidden="true">Eliminar</div>
       <div class="entry-row-content" style="${borderStyle};cursor:pointer" onclick="openEditEntryModal('${e.id}')">
         <div class="entry-row-top">
-          <span class="avatar-square" style="background:${c};width:44px;height:44px;font-size:18px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center">${esc(e.name.charAt(0).toUpperCase())}</span>
+          <span class="avatar-square" style="background:${c};width:44px;height:44px;font-size:18px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center">${iconoCategoria(e.cat)}</span>
           <div style="flex:1;min-width:0">
             <div class="entry-name">${esAnomalia ? '⚠️ ' : ''}${esc(e.name)}</div>
             ${this.agruparPor === 'cuenta' ? `<span class="entry-date">${fmtDate(e.date)}</span> ` : ''}
