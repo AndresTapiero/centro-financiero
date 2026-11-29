@@ -134,6 +134,14 @@ function render(){
     (spentTotal>0?gruposActivos:gruposSinConsumo).push(llave);
   });
 
+  // Primero lo que ya se pasó del tope, luego lo que está cerca (>=75 %); el resto conserva su orden de siempre.
+  const urgencia=llave=>{
+    const cats=grupos[llave];
+    const gastado=cats.reduce((t,c)=>t+(bycat[c]||0),0), tope=cats.reduce((t,c)=>t+CAPS[c],0);
+    return gastado>tope?0:(tope>0&&gastado/tope>=0.75)?1:2;
+  };
+  gruposActivos.sort((a,b)=>urgencia(a)-urgencia(b)); // Array.sort es estable: dentro de cada nivel no cambia el orden
+
   let idxGlobal=0;
   const listaActivaHTML=gruposActivos.map(llave=>{
     const cats=grupos[llave];
