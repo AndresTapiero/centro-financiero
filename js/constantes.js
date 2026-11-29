@@ -258,7 +258,7 @@ function colorYMensajeProgreso(pct){
   if(pct>=100)return{color:'var(--safe)',mensaje:'Meta cumplida'};
   if(pct>=75)return{color:'var(--safe)',mensaje:'Falta poco'};
   if(pct>=50)return{color:'var(--safe)',mensaje:'Más de la mitad'};
-  if(pct>=25)return{color:'var(--warn)',mensaje:'En progreso'};
+  if(pct>=25)return{color:'var(--brand)',mensaje:'En progreso'};
   return{color:'var(--text2)',mensaje:'Recién empezando'};
 }
 
