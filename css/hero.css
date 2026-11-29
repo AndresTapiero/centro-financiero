@@ -27,3 +27,8 @@
 /* Las cifras del resumen no se parten (nowrap): si no caben tres en fila, bajan de línea en vez de salirse de la tarjeta */
 .ats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:16px}
 .ats-grid>*{min-width:0}
+
+/* Look actual: sobre el degradado azul, el verde de ingresos se aclara y el resumen no lleva fórmula ni mayúsculas */
+.ats-card{--accent:#5FE0B0;border:none;box-shadow:0 16px 40px rgba(27,59,209,.30)}
+.ats-label{text-transform:none;letter-spacing:.2px;font-size:12px}
+@media(max-width:640px){.ats-card{border-radius:24px}}

@@ -67,7 +67,7 @@
 .abono-sheet{animation:abono-sube .22s ease-out}
 @media (prefers-reduced-motion:reduce){.abono-sheet{animation:none}}
 
-.btn-link-sm{background:none;border:none;padding:0;font:inherit;font-size:11px;font-weight:600;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.btn-link-sm{background:none;border:none;padding:0;font:inherit;font-size:11px;font-weight:600;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .btn-link-sm:hover{opacity:.8}
 .empty-estado{text-align:center;color:var(--text2);font-size:13px;line-height:1.6;padding:12px 8px}
 .empty-estado span{color:var(--text3);font-size:12px}
@@ -89,7 +89,7 @@
 .metas-resumen-linea{font-size:var(--fs-sm);color:var(--text2);margin-top:var(--sp-3);line-height:1.5}
 .metas-resumen-vacio{font-size:var(--fs-sm);color:var(--text2);line-height:1.5}
 .meta-chip{display:inline-flex;align-items:center;font-size:var(--fs-xs);font-weight:600;padding:3px 10px;border-radius:99px;background:var(--surface3);color:var(--text2)}
-.meta-chip.ok{background:rgba(14,159,110,.14);color:var(--safe)}
+.meta-chip.ok{background:rgba(43,89,255,.14);color:var(--safe)}
 .metas-resumen.completo{border-color:var(--safe)}
 /* Avance de la meta dentro de la tarjeta de cuenta */
 .acc-meta{margin-top:var(--sp-3)}
@@ -104,3 +104,11 @@
 .meta-consejo-cifra{font-family:var(--mono);font-size:var(--fs-lg);font-weight:700;color:var(--text);display:block;margin:2px 0}
 .meta-fecha{font-size:var(--fs-xs);color:var(--text3);margin-top:var(--sp-2)}
 .hint-gesto{font-size:11px;color:var(--text3);margin:-4px 0 10px}
+
+/* Look actual: sombra suave en vez de borde, títulos en minúscula legibles */
+.card,.acc-card,.input-section,.entries-wrap{border-color:transparent;box-shadow:var(--sombra)}
+:root.dark .card,:root.dark .acc-card,:root.dark .input-section,:root.dark .entries-wrap{border-color:var(--border)}
+.acc-card:hover{box-shadow:0 12px 32px rgba(30,45,110,.12)}
+.card-title{text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:var(--text)}
+.avatar-square{border-radius:12px}
+.currency-badge{border-radius:99px}

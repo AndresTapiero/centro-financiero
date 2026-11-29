@@ -5,8 +5,8 @@
   "start_url": "/centro-financiero/",
   "scope": "/centro-financiero/",
   "display": "standalone",
-  "background_color": "#14141F",
-  "theme_color": "#14141F",
+  "background_color": "#0B1020",
+  "theme_color": "#0B1B4D",
   "orientation": "portrait-primary",
   "categories": ["finance"],
   "icons": [
