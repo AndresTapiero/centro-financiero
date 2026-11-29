@@ -258,7 +258,7 @@ function avisarGuardado(msg){
   if(!el)return;
   clearTimeout(el._hideTimer);
   el.textContent=msg;
-  el.style.cssText='display:block;opacity:1;background:rgba(14,159,110,.12);color:var(--safe);border:1px solid rgba(14,159,110,.35)';
+  el.style.cssText='display:block;opacity:1;background:rgba(11,138,95,.12);color:var(--safe);border:1px solid rgba(11,138,95,.35)';
   el._hideTimer=setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>{ el.style.display='none'; },300); },2000);
 }
 

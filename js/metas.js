@@ -194,9 +194,9 @@ function showSaveToast(state){
     el.style.opacity='1';
   }else if(state==='saved'){
     el.textContent='✓ Guardado';
-    el.style.background='rgba(168,224,99,.15)';
+    el.style.background='rgba(11,138,95,.15)';
     el.style.color='var(--accent)';
-    el.style.border='1px solid rgba(168,224,99,.4)';
+    el.style.border='1px solid rgba(11,138,95,.4)';
     el.style.display='block';
     el.style.opacity='1';
     el._hideTimer=setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.style.display='none',300); },1200);
