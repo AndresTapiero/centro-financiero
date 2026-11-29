@@ -394,6 +394,8 @@ function actualizarBotonLimpiarFiltros(){
   if(!btn)return;
   const hayFiltros=filterAccount!=='todas'||filterType!=='todos'||filterCategory!=='todas'||filterAllMonths||filterRange!=='ciclo'||filterSospechosos;
   btn.style.display=hayFiltros?'block':'none';
+  const estado=document.getElementById('ft-estado');
+  if(estado)estado.textContent=hayFiltros?'activos':'';
 }
 
 function updateFilterBalanceBanner(){

@@ -1,6 +1,6 @@
 /* layout.css — armazón de la página: contenedor, barra superior, tabs y textos de estado
    que no pertenecen a un componente específico. */
-.app{max-width:1400px;margin:0 auto;padding:1.5rem 2rem 4rem}
+.app{max-width:1040px;margin:0 auto;padding:1.5rem 2rem 4rem}
 @media(max-width:640px){.app{padding:1.5rem 1rem 4rem}}
 
 .nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:.5rem}
@@ -32,4 +32,27 @@
 html,body{overflow-x:clip}
 @media(max-width:640px){
   .entries-header>div:first-child .btn-analyze{flex:1 1 auto;white-space:normal;text-align:center}
+}
+
+/* ── Móvil: barra de navegación fija abajo (las 6 pestañas siempre a la vista) ── */
+@media(max-width:640px){
+  .app{padding-bottom:calc(6rem + env(safe-area-inset-bottom))}
+  .main-nav{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;border-radius:0;padding:4px 2px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;overflow:visible;box-shadow:0 -2px 14px rgba(23,23,31,.10);border-top:1px solid var(--border)}
+  .nav-item{flex-direction:column;justify-content:center;gap:2px;padding:6px 0;min-height:52px;min-width:0;font-family:inherit;font-size:10px;letter-spacing:-.2px}
+  .nav-item .nav-icon svg{width:20px;height:20px}
+  .fab{bottom:calc(72px + env(safe-area-inset-bottom))}
+  body.modo-demo .fab{bottom:calc(116px + env(safe-area-inset-bottom))}
+  #demo-banner{bottom:calc(58px + env(safe-area-inset-bottom)) !important;padding-bottom:8px !important}
+  /* Hero compacto: fuera de Cuentas solo se deja "Pendientes / Libre real" */
+  .ats-sub{display:none}
+  body:not([data-tab="cuentas"]) #ats-breakdown>:not(:last-child){display:none}
+  body:not([data-tab="cuentas"]) .ats-card{padding:1rem}
+}
+
+/* Filtros de Movimientos: en móvil van plegados detrás de un botón */
+.filtros-toggle{display:none}
+@media(max-width:640px){
+  .filtros-toggle{font-family:inherit;display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
+  .filtros-toggle .ft-estado{color:var(--accent);font-weight:500}
+  .entries-header:not(.filtros-abiertos) .fbar{display:none}
 }
