@@ -123,7 +123,8 @@ async function guardarConVerificacion(){
   document.querySelectorAll('.card-title.colapsable').forEach(t=>{
     const card=t.closest('.card'),k='cf_plegada_'+t.dataset.colapsable;
     const aplicar=p=>{ card.classList.toggle('plegada',p); t.setAttribute('aria-expanded',String(!p)); };
-    try{ aplicar(localStorage.getItem(k)==='1'); }catch(e){ aplicar(false); }
+    const porDefecto=t.dataset.plegada==='1';
+    try{ const g=localStorage.getItem(k); aplicar(g===null?porDefecto:g==='1'); }catch(e){ aplicar(porDefecto); }
     const alternar=()=>{ const p=!card.classList.contains('plegada'); aplicar(p); try{ localStorage.setItem(k,p?'1':'0'); }catch(e){} };
     t.addEventListener('click',alternar);
     t.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); alternar(); } });

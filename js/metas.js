@@ -606,9 +606,32 @@ function actualizarProgresoCuentas(){
   });
 }
 
+/** Anillo SVG de progreso (0–100 %). Solo presentación: el % sale de datosMeta, igual que antes. */
+function anilloProgreso(pct,color){
+  const p=Math.max(0,Math.min(100,pct)),r=26,c=2*Math.PI*r;
+  return `<svg class="anillo" viewBox="0 0 64 64" role="img" aria-label="${p}% de la meta"><circle cx="32" cy="32" r="${r}" class="anillo-fondo"/><circle cx="32" cy="32" r="${r}" class="anillo-valor" style="stroke:${color};stroke-dasharray:${(c*p/100).toFixed(1)} ${c.toFixed(1)}"/><text x="32" y="37" text-anchor="middle" class="anillo-texto">${p}%</text></svg>`;
+}
+
+/** Barra de utilización del cupo en cada tarjeta de crédito de Cuentas (mismo cálculo y semáforo que Métricas). */
+function actualizarUtilizacionTarjetas(){
+  Object.keys(CREDIT_LIMITS).forEach(acc=>{
+    const card=document.querySelector(`[data-abono="${acc}"]`);
+    if(!card)return;
+    const cupo=CREDIT_LIMITS[acc]||0;
+    if(cupo<=0)return;
+    const pct=Math.min(100,Math.round((accounts[acc]||0)/cupo*100));
+    const color=pct>70?'var(--danger)':pct>30?'var(--warn)':'var(--safe)';
+    let box=card.querySelector('.acc-util');
+    if(!box){ box=document.createElement('div'); box.className='acc-util'; card.appendChild(box); }
+    box.innerHTML=`<div class="debt-track"><div class="debt-fill" style="width:${pct}%;background:${color}"></div></div><div class="acc-meta-texto"><span>Cupo usado</span><span style="color:${color};font-weight:600">${pct} %</span></div>`;
+  });
+}
+
 function renderGoals(){
   renderResumenMetas();
   actualizarProgresoCuentas();
+  const formMeta=document.getElementById('nueva-meta-card');
+  if(formMeta&&goals.length===0)formMeta.classList.remove('plegada'); // sin metas, el formulario va abierto
   reubicarTarjetasDinamicas();
   const list=document.getElementById('goals-list');
   if(!list)return;
@@ -646,11 +669,14 @@ function renderGoals(){
 
     return `<div class="card">
       <div class="card-title"><span class="ct-main">${ico(cumplida?'check':g.type==='cuenta'?'wallet':'tag')}${esc(g.name)}${cumplida?'<span class="meta-chip ok" style="margin-left:8px">Cumplida</span>':''}</span> <button class="btn-del" onclick="deleteGoal('${g.id}')" style="float:right">×</button></div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-        <span style="font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent)">${actualStr}</span>
-        <span style="font-size:11px;color:var(--text3)">${g.target?`meta: ${fmtCOP(g.target)}`:'sin meta fija'} · <button type="button" class="btn-link-sm" onclick="abrirAjusteMeta('${g.id}')">Ajustar</button></span>
+      <div class="meta-fila">
+        ${pct!==null?anilloProgreso(pct,colorMeta):''}
+        <div class="meta-datos">
+          <span class="meta-actual">${actualStr}</span>
+          <span class="meta-objetivo">${g.target?`de ${fmtCOP(g.target)}`:'sin meta fija'} · <button type="button" class="btn-link-sm" onclick="abrirAjusteMeta('${g.id}')">Ajustar</button></span>
+          ${pct!==null?`<span class="meta-estado" style="color:${colorMeta}">${mensajeMeta}</span>`:''}
+        </div>
       </div>
-      ${pct!==null?`<div class="debt-track"><div class="debt-fill" style="width:${pct}%;background:${colorMeta}"></div></div><div style="font-size:11px;margin-top:4px;display:flex;justify-content:space-between"><span style="color:${colorMeta};font-weight:600">${mensajeMeta}</span><span style="color:var(--text3)">${pct}%</span></div>`:''}
       <div style="font-size:11px;color:var(--text3);margin-top:8px">${g.type==='cuenta'?'Vinculada a: '+esc((ACCOUNTS_META[g.acc]||{}).label||'Cuenta eliminada'):'Acumula movimientos categorizados como "'+esc(g.name)+'"'}</div>
       ${g.deadline&&g.target?htmlConsejoMeta(g):proyeccionHTML}
     </div>`;

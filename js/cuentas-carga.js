@@ -301,7 +301,7 @@ function updateDueDates(){
     const pagado=estadoPagoMinimo(acc).hecho;
     if(pagado){
       // Ya se pagó este mes, esperar al siguiente
-      el.textContent='✓ Pago mínimo registrado · mantén presionado para abonar a capital';
+      el.textContent='✓ Pago mínimo registrado';
       el.style.color='var(--accent)';
     }else{
       // Aún no se ha pagado
