@@ -37,6 +37,7 @@ function render(){
   if(filterCategory!=='todas')monthEntriesFiltradas=monthEntriesFiltradas.filter(e=>e.cat===filterCategory);
   renderFiltrosChips(monthEntries);
   if(typeof renderAlertaMontos==='function')renderAlertaMontos();
+  if(typeof actualizarUtilizacionTarjetas==='function')actualizarUtilizacionTarjetas();
   updateEntriesSummary();
   // El orden por cuenta sale de ACCOUNTS_META, no de una lista fija de 7 slugs: con una lista
   // fija, cualquier cuenta creada por el usuario daba undefined, la resta daba NaN y el

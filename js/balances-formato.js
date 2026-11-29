@@ -481,16 +481,6 @@ function renderEstadoMes(){
     :`<span class="networth-label">Ritmo de gasto variable</span><span class="networth-value" style="color:${colorRitmo}">${sem.pronto?'Muy pronto para medir':ritmoPct+'% del ritmo esperado'}</span>`;
 
   body.innerHTML=`
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:12px">
-      <div class="metric-box" style="padding:12px;min-width:0">
-        <div class="metric-label">Ingresos del mes</div>
-        <div class="metric-value green" style="font-size:18px">${fmtCOP(ingresos)}</div>
-      </div>
-      <div class="metric-box" style="padding:12px">
-        <div class="metric-label">Gastos del mes</div>
-        <div class="metric-value red" style="font-size:18px">${fmtCOP(gastos)}</div>
-      </div>
-    </div>
     <div class="networth-row"><span class="networth-label">Balance neto del mes</span><span class="networth-value" style="color:${balanceNeto>=0?'var(--safe)':'var(--danger)'}">${balanceNeto>=0?'+':''}${fmtCOP(balanceNeto)}</span></div>
     <div class="networth-row"><span class="networth-label">% del ingreso ya comprometido</span><span class="networth-value"${pctComprometido===null?' style="color:var(--warn)"':''}>${pctComprometido===null?'— aún sin ingresos en este ciclo':pctComprometido+'%'}</span></div>
     <div class="networth-row">${filaRitmo}</div>
