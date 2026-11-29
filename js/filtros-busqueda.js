@@ -427,8 +427,8 @@ function updateEntriesSummary(){
   if(filterCategory!=='todas')filtrado=filtrado.filter(e=>e.cat===filterCategory);
 
   const totalMovimientos=filtrado.length;
-  const ingresos=filtrado.filter(e=>e.txType==='ingreso').reduce((s,e)=>s+entryCOP(e),0);
-  const gastos=filtrado.filter(e=>e.txType!=='ingreso'&&e.cat!=='Transferencia').reduce((s,e)=>s+entryCOP(e),0);
+  const ingresos=filtrado.filter(esIngresoReal).reduce((s,e)=>s+entryCOP(e),0);
+  const gastos=filtrado.filter(esGastoReal).reduce((s,e)=>s+entryCOP(e),0);
   const balance=ingresos-gastos;
 
   // Solo mostrar si hay movimientos
@@ -450,6 +450,11 @@ const CLAVE_RECURRENTES_LOCAL='cf_recurrentes_montos';
 function montoRecurrente(r){
   const v=recurrentesMontos[r.name];
   return (typeof v==='number'&&v>0)?v:r.amount;
+}
+/** Día del ciclo en que se siembra un recurrente: el que fijaste a mano o el de fábrica. Se guarda junto a los montos con la clave '__dia__<nombre>'. */
+function diaRecurrente(r){
+  const v=recurrentesMontos['__dia__'+r.name];
+  return (typeof v==='number'&&v>=1&&v<=31)?v:r.day;
 }
 const RECURRENTES=[
   {name:'Salario',amount:2675,acc:'ontop',cat:'Ingreso · Salario',day:26,isIncome:true},

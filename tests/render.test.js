@@ -129,7 +129,7 @@ const PENDS = [
 ];
 
 test('marca los vencidos', () => {
-  contiene(new PendienteListRenderer(PENDS, HOY).render(), 'VENCIDO');
+  contiene(new PendienteListRenderer(PENDS, HOY).render(), 'Vencido');
 });
 
 test('los pendientes sin fecha van a su propio grupo', () => {

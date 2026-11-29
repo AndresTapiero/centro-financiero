@@ -476,14 +476,16 @@ function renderEstadoMes(){
   semaforoEl.innerHTML=`<span class="dot dot-${sem.estado}"></span>${esc(sem.texto)}`;
   const usadoPct=topeControlable()>0?Math.round(gastoVariable/topeControlable()*100):0;
   const colorRitmo=sem.pronto?'var(--text3)':ritmoPct>130?'var(--danger)':ritmoPct>105?'var(--warn)':'var(--safe)';
+  const tamPendiente=tamPorReembolsar(entries); // todo el historial: lo que aún te deben, sin importar el ciclo
   const filaRitmo=cerrado
     ?`<span class="networth-label">Presupuesto variable usado</span><span class="networth-value" style="color:${usadoPct>100?'var(--danger)':'var(--safe)'}">${usadoPct}%</span>`
-    :`<span class="networth-label">Ritmo de gasto variable</span><span class="networth-value" style="color:${colorRitmo}">${sem.pronto?'Muy pronto para medir':ritmoPct+'% del ritmo esperado'}</span>`;
+    :`<span class="networth-label">Ritmo de gasto variable</span><span class="networth-value networth-texto" style="color:${colorRitmo}">${sem.pronto?'Muy pronto para medir':ritmoPct+'% del ritmo esperado'}</span>`;
 
   body.innerHTML=`
     <div class="networth-row"><span class="networth-label">Balance neto del mes</span><span class="networth-value" style="color:${balanceNeto>=0?'var(--safe)':'var(--danger)'}">${balanceNeto>=0?'+':''}${fmtCOP(balanceNeto)}</span></div>
     <div class="networth-row"><span class="networth-label">% del ingreso ya comprometido</span><span class="networth-value"${pctComprometido===null?' style="color:var(--warn)"':''}>${pctComprometido===null?'— aún sin ingresos en este ciclo':pctComprometido+'%'}</span></div>
     <div class="networth-row">${filaRitmo}</div>
+    ${tamPendiente>0?`<div class="networth-row"><span class="networth-label">TAM por reembolsar</span><span class="networth-value" style="color:var(--brand)">${fmtCOP(tamPendiente)}</span></div>`:''}
     <div style="font-size:11px;color:var(--text3);margin-top:6px">Día ${diaActual} de ${diasEnMes} del ciclo (${etiquetaCiclo(currentMonth).split(' · ')[1]}) · ${fmtCOP(gastoVariable)} gastado en categorías variables</div>
   `;
 }

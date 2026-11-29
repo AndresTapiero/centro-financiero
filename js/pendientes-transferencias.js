@@ -20,6 +20,26 @@ function renderPendientes(){
 }
 
 // Suma n meses a una fecha YYYY-MM-DD; si el día no existe en el mes destino (31 → feb) usa el último día.
+/** Fecha de un pendiente hermano tras editar el día: se queda en su propio ciclo (o se mueve `desfase` ciclos) y cambia solo el día. */
+function fechaHermano(fechaISO,dia,desfase){
+  const ciclo=desfase?sumarMesesCiclo(cicloDe(fechaISO),desfase):cicloDe(fechaISO);
+  return conDiaDelMes(fechaEnCiclo(ciclo,dia),dia);
+}
+// Meses (ciclos) entre dos ciclos 'YYYY-MM'
+function mesesEntreCiclos(a,b){
+  const [ya,ma]=a.split('-').map(Number),[yb,mb]=b.split('-').map(Number);
+  return (yb-ya)*12+(mb-ma);
+}
+function sumarMesesCiclo(ciclo,n){
+  const [y,m]=ciclo.split('-').map(Number), idx=(m-1)+n;
+  return `${y+Math.floor(idx/12)}-${String(((idx%12)+12)%12+1).padStart(2,'0')}`;
+}
+// Misma fecha pero con otro día del mes (31 en un mes de 30 días cae en el último día).
+function conDiaDelMes(iso,dia){
+  const [y,m]=iso.split('-').map(Number);
+  const ultimo=new Date(Date.UTC(y,m,0)).getUTCDate();
+  return `${y}-${String(m).padStart(2,'0')}-${String(Math.min(dia,ultimo)).padStart(2,'0')}`;
+}
 function sumarMesesFecha(iso,n){
   const [y,m,d]=iso.split('-').map(Number);
   const idx=(m-1)+n, yy=y+Math.floor(idx/12), mm=((idx%12)+12)%12;
@@ -142,16 +162,21 @@ function editPendiente(id){
   }
   // Si es un pago que se repite cada ciclo, se puede dejar el monto nuevo para los próximos meses
   // (antes cada ciclo volvía a llegar con el valor fijo de fábrica, aunque el pago cambie).
+  // Fecha, y una sola casilla para "aplicar a los meses siguientes" (monto + día): sirve tanto para
+  // pagos fijos de fábrica (se siembran cada ciclo) como para una serie creada con "Repetir".
+  document.getElementById('edit-pendiente-fecha').value=p.date||'';
+  const siguientes=pendientesSiguientes(p);
   const rec=RECURRENTES.find(r=>r.name===p.name);
-  const filaRec=document.getElementById('edit-pendiente-recordar-fila');
-  if(rec){
-    const tiene=typeof recurrentesMontos[rec.name]==='number';
-    document.getElementById('edit-pendiente-recordar').checked=tiene;
-    const fmtR=meta.currency==='USD'?fmtUSD:fmtCOP;
-    document.getElementById('edit-pendiente-recordar-texto').textContent=
-      `Usar este monto también en los próximos meses${tiene?` (ahora: ${fmtR(recurrentesMontos[rec.name])})`:` (de fábrica: ${fmtR(rec.amount)})`}`;
-    filaRec.style.display='flex';
-  }else filaRec.style.display='none';
+  const fila=document.getElementById('edit-pendiente-recordar-fila');
+  if(rec||siguientes.length){
+    const tieneMonto=!!rec&&typeof recurrentesMontos[rec.name]==='number';
+    const tieneDia=!!rec&&typeof recurrentesMontos['__dia__'+rec.name]==='number';
+    document.getElementById('edit-pendiente-recordar').checked=tieneMonto||tieneDia;
+    document.getElementById('edit-pendiente-recordar-texto').textContent=siguientes.length&&!rec
+      ?`Aplicar también a los ${siguientes.length} ${siguientes.length===1?'mes siguiente':'meses siguientes'}`
+      :'Aplicar también a los meses siguientes';
+    fila.style.display='flex';
+  }else fila.style.display='none';
   document.getElementById('edit-pendiente-modal').style.display='flex';
 }
 
@@ -172,27 +197,49 @@ async function resolverEditPendienteModal(confirmado){
   const amtInp=document.getElementById('edit-pendiente-amount');
   const nuevoMonto=redondear3(parseMontoFormateado(amtInp.value));
   if(isNaN(nuevoMonto)||nuevoMonto<=0){ toastError('⚠ El monto debe ser mayor a 0'); marcarInvalido(amtInp); return; }
+  const fechaInp=document.getElementById('edit-pendiente-fecha');
+  const nuevaFecha=fechaInp.value; // vacío = sin fecha (los pendientes sin fecha existen y se agrupan aparte)
   const rec=RECURRENTES.find(r=>r.name===p.name);
-  const recordar=!!(rec&&document.getElementById('edit-pendiente-recordar').checked);
+  const aplicar=document.getElementById('edit-pendiente-recordar').checked&&(!!rec||pendientesSiguientes(p).length>0);
+  // Los de la misma serie se buscan ANTES de mover la fecha de este
+  const hermanos=aplicar?pendientesSiguientes(p):[];
+  const fechaAntes=p.date;
+  const dia=nuevaFecha?Number(nuevaFecha.slice(8,10)):null;
+  const desfaseCiclos=(nuevaFecha&&fechaAntes)?mesesEntreCiclos(cicloDe(fechaAntes),cicloDe(nuevaFecha)):0;
+  const respaldo=[p,...hermanos].map(x=>({x,amount:x.amount,date:x.date}));
   cerrar();
-  p.amount=nuevoMonto;
+  p.amount=nuevoMonto; p.date=nuevaFecha||null;
+  // Cada hermano se queda en SU ciclo (si cambió de ciclo, se mueve los mismos ciclos); solo cambia el día
+  hermanos.forEach(h=>{ h.amount=nuevoMonto; if(dia)h.date=fechaHermano(h.date,dia,desfaseCiclos); });
   renderPendientes();
   updateNetWorth();
   try{
-    const {error}=await sb.from('fin_pendientes').update({monto:nuevoMonto}).eq('id',id);
-    if(error)throw error;
-  }catch(e){ registrarErrorDiagnostico('fin_pendientes (editar monto)',e); }
-  // Para los ciclos que vienen: dejar este monto, o volver al de fábrica si desmarcaste la casilla
+    const resultados=await Promise.all([p,...hermanos].map(x=>sb.from('fin_pendientes').update({monto:x.amount,fecha:x.date||null}).eq('id',x.id)));
+    const fallo=resultados.find(r=>r.error);
+    if(fallo)throw fallo.error;
+    if(hermanos.length)avisarGuardado(`✓ Actualizados ${hermanos.length+1} pendientes`);
+  }catch(e){
+    // Nada a medias: se devuelve todo a como estaba y se avisa
+    respaldo.forEach(({x,amount,date})=>{ x.amount=amount; x.date=date; });
+    renderPendientes(); updateNetWorth();
+    registrarErrorDiagnostico('fin_pendientes (editar)',e);
+    toastError('No se pudo guardar el cambio — quedó como estaba');
+    return;
+  }
+  // Para los ciclos que vienen: dejar este monto y día, o volver a los de fábrica si desmarcaste la casilla
   if(rec){
-    const habia=typeof recurrentesMontos[rec.name]==='number';
-    if(recordar&&recurrentesMontos[rec.name]!==nuevoMonto){
-      recurrentesMontos[rec.name]=nuevoMonto;
-    }else if(!recordar&&habia){
-      delete recurrentesMontos[rec.name];
+    const kM=rec.name, kD='__dia__'+rec.name;
+    const habia=typeof recurrentesMontos[kM]==='number'||typeof recurrentesMontos[kD]==='number';
+    if(aplicar){
+      recurrentesMontos[kM]=nuevoMonto;
+      // El día solo se fija si lo cambiaste en esta edición (si no, un día de fábrica quedaría congelado sin querer)
+      if(dia&&fechaAntes&&dia!==Number(fechaAntes.slice(8,10)))recurrentesMontos[kD]=dia;
+    }else if(habia){
+      delete recurrentesMontos[kM]; delete recurrentesMontos[kD];
     }else return;
     const enNube=await guardarRecurrentesMontos();
     const fmtR=ACCOUNTS_META[p.acc]&&ACCOUNTS_META[p.acc].currency==='USD'?fmtUSD:fmtCOP;
-    if(enNube)avisarGuardado(recordar?`✓ Los próximos meses llegarán con ${fmtR(nuevoMonto)}`:'✓ Los próximos meses vuelven al monto de fábrica');
+    if(enNube)avisarGuardado(aplicar?`✓ Los próximos meses: ${fmtR(nuevoMonto)}${dia?`, día ${dia}`:''}`:'✓ Los próximos meses vuelven a lo de fábrica');
     else toastError('⚠ Guardado solo en este dispositivo — falta correr sql/recurrentes-montos.sql en Supabase');
   }
 }

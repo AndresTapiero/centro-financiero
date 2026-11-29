@@ -40,8 +40,10 @@ html,body{overflow-x:clip}
   .main-nav{position:fixed;left:0;right:0;bottom:0;z-index:1000;margin:0;border-radius:0;padding:4px 2px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;overflow:visible;box-shadow:0 -2px 14px rgba(23,23,31,.10);border-top:1px solid var(--border)}
   .nav-item{flex-direction:column;justify-content:center;gap:2px;padding:6px 0;min-height:52px;min-width:0;font-family:inherit;font-size:10px;letter-spacing:-.2px}
   .nav-item .nav-icon svg{width:20px;height:20px}
-  .fab{bottom:calc(72px + env(safe-area-inset-bottom))}
-  body.modo-demo .fab{bottom:calc(116px + env(safe-area-inset-bottom))}
+  /* "body .fab": buttons.css se carga después y su .fab{bottom:28px} ganaba por orden con la misma especificidad */
+  body .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
+  body.modo-demo .fab{bottom:calc(124px + env(safe-area-inset-bottom))}
+  #adjust-banner{bottom:calc(72px + env(safe-area-inset-bottom)) !important}
   #demo-banner{bottom:calc(58px + env(safe-area-inset-bottom)) !important;padding-bottom:8px !important}
   /* Hero compacto: fuera de Cuentas solo se deja "Pendientes / Libre real" */
   .ats-sub{display:none}
@@ -70,3 +72,7 @@ html,body{overflow-x:clip}
 .main-nav{border:none;box-shadow:var(--sombra);border-radius:18px}
 .nav-item.active{box-shadow:0 6px 16px rgba(27,59,209,.30)}
 @media(max-width:640px){.main-nav{border-radius:0;border-top:1px solid var(--border)}}
+
+/* Cabecera: el selector de ciclo del resumen ya dice el mes, así que el chip se oculta y solo queda el menú a la derecha */
+.nav-month{display:none}
+.nav{justify-content:flex-end}
