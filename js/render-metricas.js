@@ -19,6 +19,15 @@ function calcularResumenMes(mes){
   return {gastos,bycat,total,today,pct,conteo:gastos.length};
 }
 
+const TANDA_MOVIMIENTOS=100;
+let limiteMovimientos=TANDA_MOVIMIENTOS;
+let firmaListaMovimientos='';
+
+function mostrarMasMovimientos(){
+  limiteMovimientos+=TANDA_MOVIMIENTOS;
+  render();
+}
+
 function render(){
   const monthEntries=movimientosVisibles(); // el ciclo seleccionado, o todo si "Todos los meses" está activo
   const {gastos,bycat}=calcularResumenMes(currentMonth); // misma fuente que la pestaña Métricas
@@ -49,8 +58,15 @@ function render(){
   // Una sola plantilla de fila para los dos modos: antes el modo "cuenta" usaba una copia
   // inline con otro diseño (avatar de 28px, fecha y saldo), así que cambiar el orden
   // cambiaba también el aspecto de la lista.
+  // Paginación: con miles de movimientos pintar todo tarda segundos y pesa en teléfonos.
+  // Se muestran por tandas; el subtotal de cada encabezado sigue saliendo de todo el grupo.
+  const firma=[currentMonth,filterAccount,filterType,filterCategory,filterRange,filterAllMonths,sortMode].join('|');
+  if(firma!==firmaListaMovimientos){ firmaListaMovimientos=firma; limiteMovimientos=TANDA_MOVIMIENTOS; }
+  const corte=Math.min(limiteMovimientos,sorted.length);
+  const restantes=sorted.length-corte;
   document.getElementById('entries-list').innerHTML=
-    new MovimientoListRenderer(sorted, sortMode==='cuenta'?'cuenta':'fecha').render();
+    new MovimientoListRenderer(sorted.slice(0,corte), sortMode==='cuenta'?'cuenta':'fecha', restantes>0?sorted:null).render()
+    +(restantes>0?`<button type="button" class="btn-mas-movimientos" onclick="mostrarMasMovimientos()">Mostrar más · ${restantes} restantes</button>`:'');
 
 
   const CAPS_TOTAL=Object.values(CAPS).reduce((s,v)=>s+v,0);

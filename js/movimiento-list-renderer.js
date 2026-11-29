@@ -10,9 +10,12 @@ class MovimientoListRenderer {
    * @param {Array} entries - movimientos ya filtrados y ordenados
    * @param {'fecha'|'cuenta'} agruparPor - de qué va el encabezado de cada grupo
    */
-  constructor(entries, agruparPor = 'fecha'){
+  constructor(entries, agruparPor = 'fecha', todos = null){
     this.entries = entries;
     this.agruparPor = agruparPor;
+    // Con paginación se pintan solo algunas filas, pero el subtotal de cada encabezado debe
+    // salir de TODAS las del grupo, no solo de las visibles.
+    this.todos = todos;
   }
 
   /** Agrupa por fecha o por cuenta, preservando el orden de entrada */
@@ -43,7 +46,10 @@ class MovimientoListRenderer {
   }
 
   renderEncabezadoGrupo(clave, itemsDelGrupo){
-    const subtotal = this.subtotalDelDia(itemsDelGrupo);
+    const completos = this.todos
+      ? this.todos.filter(e => (this.agruparPor === 'cuenta' ? e.acc : e.date) === clave)
+      : itemsDelGrupo;
+    const subtotal = this.subtotalDelDia(completos);
     const colorSubtotal = subtotal > 0 ? 'var(--text2)' : subtotal < 0 ? 'var(--accent)' : 'var(--text3)';
     const titulo = this.agruparPor === 'cuenta'
       ? esc((ACCOUNTS_META[clave] || {}).label || 'Cuenta eliminada')

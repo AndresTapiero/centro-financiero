@@ -30,6 +30,7 @@ document.getElementById('inp-type').addEventListener('change',onAccountChange);
 onTransferAccChange();
 iniciarGestoAbono();
 iniciarGestoRenombrar();
+  iniciarAccesibilidad();
 onGoalTypeChange();
 document.getElementById('sort-fecha')?.classList.add('active');
 onAccountChange();
