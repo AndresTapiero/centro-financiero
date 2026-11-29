@@ -63,7 +63,7 @@ class PendienteListRenderer {
     // El estado va en una clase, no en un style inline: el inline pisaba el fondo opaco de
     // .entry-row-content y dejaba ver la capa de swipe (azul/rojo) detrás de la fila.
     const claseEstado = estado === 'vencido' ? ' is-vencido' : estado === 'proximo' ? ' is-proximo' : '';
-    const prefijoNombre = estado === 'vencido' ? 'VENCIDO — ' : estado === 'proximo' ? 'PRONTO — ' : p.isIncome ? '' : '';
+    const prefijoNombre = estado === 'vencido' ? '<span class="tag-estado vencido">Vencido</span>' : estado === 'proximo' ? '<span class="tag-estado proximo">Pronto</span>' : '';
     const colorPunto = estado === 'vencido' ? 'var(--danger)' : estado === 'proximo' ? 'var(--warn)' : c;
     const colorMonto = p.isIncome ? 'var(--accent)' : estado === 'vencido' ? 'var(--danger)' : estado === 'proximo' ? 'var(--warn)' : 'var(--text)';
 

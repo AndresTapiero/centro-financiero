@@ -75,3 +75,8 @@
 .chip-estado{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}
 .chip-estado.vencido{background:rgba(217,45,45,.12);color:var(--danger)}
 .chip-estado.proximo{background:rgba(180,83,9,.12);color:var(--warn)}
+
+/* Etiqueta pequeña de estado antes del nombre de un pendiente (antes iba en MAYÚSCULAS dentro del nombre) */
+.tag-estado{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:6px;vertical-align:1px}
+.tag-estado.vencido{background:rgba(217,45,45,.14);color:var(--danger)}
+.tag-estado.proximo{background:rgba(180,83,9,.14);color:var(--warn)}

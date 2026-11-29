@@ -127,3 +127,7 @@
 .anillo-valor{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .6s ease}
 .anillo-texto{transform:rotate(90deg);transform-origin:32px 32px;font-size:15px;font-weight:700;fill:var(--text)}
 .acc-util{margin-top:var(--sp-3)}
+
+/* Valores que son frase y no cifra (p. ej. "Muy pronto para medir"): más pequeños para no competir con los números */
+.networth-texto{font-size:13px;font-weight:600;text-align:right}
+#estado-mes-semaforo{font-size:12px;font-weight:600;color:var(--text2)}

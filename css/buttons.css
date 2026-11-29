@@ -33,7 +33,7 @@
 .btn-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:0 2px;transition:color .15s}
 .btn-del:hover{color:var(--danger)}
 
-.fab{position:fixed;bottom:28px;right:24px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--coral),#FF8F5A);color:#fff;border:none;cursor:pointer;box-shadow:0 8px 24px rgba(255,107,87,.45);z-index:900;display:flex;align-items:center;justify-content:center;transition:transform .15s,opacity .2s,box-shadow .15s}
+.fab{position:fixed;bottom:28px;right:24px;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--coral),#FF8F5A);color:#fff;border:none;cursor:pointer;box-shadow:0 8px 24px rgba(255,107,87,.45);z-index:1001;display:flex;align-items:center;justify-content:center;transition:transform .15s,opacity .2s,box-shadow .15s}
 .fab:hover{transform:scale(1.09);box-shadow:0 10px 32px rgba(255,107,87,.55)}
 .fab:active{transform:scale(.94)}
 .fab-hidden{opacity:0;pointer-events:none;transform:scale(.75)}

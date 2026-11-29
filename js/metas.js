@@ -526,7 +526,7 @@ function htmlConsejoMeta(g){
   if(c.alDia)return fecha+`<div class="meta-consejo ok"><strong>Cuota de este ciclo cubierta.</strong> Aportaste ${fmtCOP(c.aportado)} de ${fmtCOP(c.cuota)}.${ritmo}</div>`;
   return fecha+`<div class="meta-consejo${c.ritmoAlcanza===false?' alerta':''}">Para llegar a tiempo, este ciclo aporta
     <span class="meta-consejo-cifra">${fmtCOP(c.porAportar)}</span>
-    Cuota por ciclo: ${fmtCOP(c.cuota)}${c.aportado>0?` · ya aportaste ${fmtCOP(c.aportado)}`:''}.${ritmo}</div>`;
+    ${c.aportado>0?`Cuota ${fmtCOP(c.cuota)} · ya aportaste ${fmtCOP(c.aportado)}.`:''}${ritmo}</div>`;
 }
 
 /** Totales de todas las metas: cuánto suman los objetivos, cuánto llevas y cuántas están cumplidas. */
@@ -772,13 +772,18 @@ function aplicarNombreCuentaEnPantalla(slug){
 }
 
 let _renombrarSlug=null;
+let _saldoInicialTexto='';
 function abrirRenombrarCuenta(slug){
   const meta=ACCOUNTS_META[slug];
   if(!meta||meta.type==='credito')return;
   _renombrarSlug=slug;
-  document.getElementById('renombrar-cuenta-title').textContent=`Renombrar «${meta.label}»`;
+  document.getElementById('renombrar-cuenta-title').textContent='Editar cuenta';
   const inp=document.getElementById('renombrar-cuenta-nombre');
   inp.value=meta.label;
+  const saldoInp=document.getElementById('renombrar-cuenta-saldo');
+  saldoInp.dataset.currency=meta.currency;
+  saldoInp.value=(document.getElementById('acc-'+slug)||{}).value||'';
+  _saldoInicialTexto=saldoInp.value;
   document.getElementById('renombrar-cuenta-modal').style.display='flex';
   setTimeout(()=>{ inp.focus(); inp.select(); },80);
 }
@@ -802,7 +807,16 @@ async function resolverRenombrarCuenta(confirmado){
   if(!meta){ cerrar(); return; }
   const err=errorNombreCuenta(slug,nombre);
   if(err){ toastError('⚠ '+err); marcarInvalido(inp); return; }
+  const saldoInp=document.getElementById('renombrar-cuenta-saldo');
+  const saldoTexto=saldoInp.value;
+  const nuevoSaldo=redondear3(parseNum(saldoTexto));
+  const cambioSaldo=saldoTexto.trim()!==''&&saldoTexto!==_saldoInicialTexto&&!isNaN(nuevoSaldo)&&nuevoSaldo!==accounts[slug];
   cerrar();
+  // El saldo pasa por el mismo aviso de ajuste que al editarlo en la tarjeta: queda un movimiento que lo explica
+  if(cambioSaldo){
+    const campo=document.getElementById('acc-'+slug);
+    if(campo){ campo.value=saldoTexto; handleAccountFieldBlur(slug); }
+  }
   const anterior=meta.label;
   if(nombre===anterior)return;
 
