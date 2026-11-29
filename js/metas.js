@@ -600,7 +600,7 @@ function actualizarProgresoCuentas(){
     const d=datosMeta(g);
     let box=card.querySelector('.acc-meta');
     if(!box){ box=document.createElement('div'); box.className='acc-meta'; box.dataset.acc=acc; card.appendChild(box); }
-    const color=d.cumplida?'var(--safe)':d.pct>=50?'var(--safe)':d.pct>=25?'var(--warn)':'var(--text2)';
+    const color=d.cumplida?'var(--safe)':d.pct>=50?'var(--safe)':d.pct>=25?'var(--brand)':'var(--text2)';
     box.innerHTML=`<div class="debt-track"><div class="debt-fill" style="width:${d.pct}%;background:${color}"></div></div>
       <div class="acc-meta-texto"><span>${d.cumplida?'Meta cumplida':esc(g.name)}</span><span>${d.pct} % de ${fmtCOP(d.targetCOP)}</span></div>`;
   });

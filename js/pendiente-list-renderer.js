@@ -48,7 +48,7 @@ class PendienteListRenderer {
     const subtotal = this.subtotalDelDia(itemsDelDia);
     return `<div class="date-group-header">
       <span>${MovimientoListRenderer.fechaLarga(fechaISO)}</span>
-      <span>${fmtCOP(subtotal)}</span>
+      <span>${subtotal < 0 ? '+' + fmtCOP(-subtotal) : fmtCOP(subtotal)}</span>
     </div>`;
   }
 

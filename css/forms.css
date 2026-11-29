@@ -1,8 +1,8 @@
 /* forms.css — inputs, selects y el layout de formularios (nuevo movimiento,
    nuevo pendiente, transferencias, metas). */
 .input-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem;margin-bottom:1rem}
-.input-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:10px}
-.filtro-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);display:block;margin-bottom:4px}
+.input-label{font-size:12px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--text3);margin-bottom:10px}
+.filtro-label{font-size:12px;text-transform:none;letter-spacing:0;color:var(--text3);display:block;margin-bottom:4px}
 
 .input-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:8px}
 .input-grid2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
