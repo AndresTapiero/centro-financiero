@@ -722,7 +722,12 @@
   </div>
 
   <div id="tab-pendientes" class="tab-content">
-    <div class="input-section">
+    <div class="entries-wrap">
+      <div class="entries-header" style="flex-direction:row;justify-content:space-between;align-items:center"><span class="entries-title">Pendientes por pagar</span><span id="pend-resumen" class="pend-resumen"></span></div>
+      <div class="entries-list" id="pendientes-list" style="max-height:none"></div>
+    </div>
+    <div class="card input-section" id="nuevo-pendiente-card">
+      <div class="card-title colapsable" data-colapsable="nuevo-pendiente" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Agregar pendiente</span></div>
       <div style="display:flex;gap:6px;margin-bottom:14px">
         <button type="button" id="pend-tab-gasto" class="tipo-tab tipo-tab-gasto active" onclick="setTipoPend('gasto')"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg> Gasto</button>
         <button type="button" id="pend-tab-ingreso" class="tipo-tab tipo-tab-ingreso" onclick="setTipoPend('ingreso')"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Ingreso</button>
@@ -824,10 +829,6 @@
         </optgroup>
       </select>
       <button class="btn-add" style="width:100%;margin:0" onclick="addPendiente()">Agregar pendiente</button>
-    </div>
-    <div class="entries-wrap">
-      <div class="entries-header"><span class="entries-title">Pendientes por pagar</span></div>
-      <div class="entries-list" id="pendientes-list" style="max-height:none"></div>
     </div>
   </div>
 

@@ -69,3 +69,9 @@
 /* Botones de orden (Fecha / Cuenta) */
 .tab{font-family:inherit;font-size:11px;font-weight:600;border:1px solid var(--border2);background:var(--surface);color:var(--text2);border-radius:99px;cursor:pointer;padding:4px 12px}
 .tab.active{background:var(--brand-fill);border-color:var(--brand-fill);color:#fff}
+
+/* Resumen de estado en la lista de pendientes */
+.pend-resumen{display:flex;gap:6px}
+.chip-estado{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px}
+.chip-estado.vencido{background:rgba(217,45,45,.12);color:var(--danger)}
+.chip-estado.proximo{background:rgba(180,83,9,.12);color:var(--warn)}

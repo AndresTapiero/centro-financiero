@@ -76,7 +76,7 @@
 .card-title.colapsable::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--text3);border-bottom:2px solid var(--text3);transform:rotate(225deg);transition:transform .2s;flex:none;margin-top:4px}
 .card.plegada .card-title.colapsable::after{transform:rotate(45deg);margin-top:-4px}
 .card.plegada .card-title.colapsable{margin-bottom:0}
-.card.plegada .card-title.colapsable ~ *{display:none}
+.card.plegada .card-title.colapsable ~ *{display:none !important}
 .ct-main{display:inline-flex;align-items:center}
 .ct-main .ico{margin-right:8px}
 
