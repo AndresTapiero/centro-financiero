@@ -192,7 +192,7 @@ async function autoSeedRecurrentes(){
     if(yaExisten.has(r.name)||yaGastados.has(r.name))return;
     // fechaEnCiclo, no `${mesActual}-${dd}`: un recurrente del día 26 pertenece al mes
     // ANTERIOR al que da nombre al ciclo.
-    nuevos.push({name:r.name,amount:montoRecurrente(r),date:conDiaDelMes(fechaEnCiclo(mesActual,diaRecurrente(r)),diaRecurrente(r)),acc:r.acc,cat:r.cat,isIncome:r.isIncome||false});
+    nuevos.push({name:r.name,amount:montoRecurrente(r),date:conDiaDelMes(fechaEnCiclo(mesActual,diaRecurrente(r)),diaRecurrente(r)),acc:cuentaRecurrente(r),cat:r.cat,isIncome:r.isIncome||false});
   });
   seeded.push(mesActual);
   let agregados=0;
