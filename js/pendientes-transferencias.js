@@ -165,6 +165,10 @@ function editPendiente(id){
   // Fecha, y una sola casilla para "aplicar a los meses siguientes" (monto + día): sirve tanto para
   // pagos fijos de fábrica (se siembran cada ciclo) como para una serie creada con "Repetir".
   document.getElementById('edit-pendiente-fecha').value=p.date||'';
+  // Las opciones se copian del selector de "Nuevo pendiente" (ya trae las cuentas que creaste tú)
+  const selCta=document.getElementById('edit-pendiente-cuenta');
+  selCta.innerHTML=document.getElementById('pend-account').innerHTML;
+  selCta.value=p.acc;
   const siguientes=pendientesSiguientes(p);
   const rec=RECURRENTES.find(r=>r.name===p.name);
   const fila=document.getElementById('edit-pendiente-recordar-fila');
@@ -199,28 +203,30 @@ async function resolverEditPendienteModal(confirmado){
   if(isNaN(nuevoMonto)||nuevoMonto<=0){ toastError('⚠ El monto debe ser mayor a 0'); marcarInvalido(amtInp); return; }
   const fechaInp=document.getElementById('edit-pendiente-fecha');
   const nuevaFecha=fechaInp.value; // vacío = sin fecha (los pendientes sin fecha existen y se agrupan aparte)
+  const nuevaCuenta=document.getElementById('edit-pendiente-cuenta').value||p.acc;
   const rec=RECURRENTES.find(r=>r.name===p.name);
   const aplicar=document.getElementById('edit-pendiente-recordar').checked&&(!!rec||pendientesSiguientes(p).length>0);
   // Los de la misma serie se buscan ANTES de mover la fecha de este
   const hermanos=aplicar?pendientesSiguientes(p):[];
   const fechaAntes=p.date;
+  const cuentaAntes=p.acc;
   const dia=nuevaFecha?Number(nuevaFecha.slice(8,10)):null;
   const desfaseCiclos=(nuevaFecha&&fechaAntes)?mesesEntreCiclos(cicloDe(fechaAntes),cicloDe(nuevaFecha)):0;
-  const respaldo=[p,...hermanos].map(x=>({x,amount:x.amount,date:x.date}));
+  const respaldo=[p,...hermanos].map(x=>({x,amount:x.amount,date:x.date,acc:x.acc}));
   cerrar();
-  p.amount=nuevoMonto; p.date=nuevaFecha||null;
+  p.amount=nuevoMonto; p.date=nuevaFecha||null; p.acc=nuevaCuenta;
   // Cada hermano se queda en SU ciclo (si cambió de ciclo, se mueve los mismos ciclos); solo cambia el día
-  hermanos.forEach(h=>{ h.amount=nuevoMonto; if(dia)h.date=fechaHermano(h.date,dia,desfaseCiclos); });
+  hermanos.forEach(h=>{ h.amount=nuevoMonto; h.acc=nuevaCuenta; if(dia)h.date=fechaHermano(h.date,dia,desfaseCiclos); });
   renderPendientes();
   updateNetWorth();
   try{
-    const resultados=await Promise.all([p,...hermanos].map(x=>sb.from('fin_pendientes').update({monto:x.amount,fecha:x.date||null}).eq('id',x.id)));
+    const resultados=await Promise.all([p,...hermanos].map(x=>sb.from('fin_pendientes').update({monto:x.amount,fecha:x.date||null,account_id:accountIdBySlug[x.acc]}).eq('id',x.id)));
     const fallo=resultados.find(r=>r.error);
     if(fallo)throw fallo.error;
     if(hermanos.length)avisarGuardado(`✓ Actualizados ${hermanos.length+1} pendientes`);
   }catch(e){
     // Nada a medias: se devuelve todo a como estaba y se avisa
-    respaldo.forEach(({x,amount,date})=>{ x.amount=amount; x.date=date; });
+    respaldo.forEach(({x,amount,date,acc})=>{ x.amount=amount; x.date=date; x.acc=acc; });
     renderPendientes(); updateNetWorth();
     registrarErrorDiagnostico('fin_pendientes (editar)',e);
     toastError('No se pudo guardar el cambio — quedó como estaba');
@@ -229,13 +235,16 @@ async function resolverEditPendienteModal(confirmado){
   // Para los ciclos que vienen: dejar este monto y día, o volver a los de fábrica si desmarcaste la casilla
   if(rec){
     const kM=rec.name, kD='__dia__'+rec.name;
-    const habia=typeof recurrentesMontos[kM]==='number'||typeof recurrentesMontos[kD]==='number';
+    const kA='__acc__'+rec.name;
+    const habia=typeof recurrentesMontos[kM]==='number'||typeof recurrentesMontos[kD]==='number'||typeof recurrentesMontos[kA]==='string';
     if(aplicar){
       recurrentesMontos[kM]=nuevoMonto;
       // El día solo se fija si lo cambiaste en esta edición (si no, un día de fábrica quedaría congelado sin querer)
       if(dia&&fechaAntes&&dia!==Number(fechaAntes.slice(8,10)))recurrentesMontos[kD]=dia;
+      // Igual con la cuenta: solo si la cambiaste respecto a la que tenía este pendiente
+      if(nuevaCuenta!==cuentaAntes)recurrentesMontos[kA]=nuevaCuenta;
     }else if(habia){
-      delete recurrentesMontos[kM]; delete recurrentesMontos[kD];
+      delete recurrentesMontos[kM]; delete recurrentesMontos[kD]; delete recurrentesMontos[kA];
     }else return;
     const enNube=await guardarRecurrentesMontos();
     const fmtR=ACCOUNTS_META[p.acc]&&ACCOUNTS_META[p.acc].currency==='USD'?fmtUSD:fmtCOP;

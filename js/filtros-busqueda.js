@@ -456,6 +456,11 @@ function diaRecurrente(r){
   const v=recurrentesMontos['__dia__'+r.name];
   return (typeof v==='number'&&v>=1&&v<=31)?v:r.day;
 }
+/** Cuenta con la que se siembra un recurrente: la que fijaste a mano ('__acc__<nombre>', solo si aún existe) o la de fábrica. */
+function cuentaRecurrente(r){
+  const v=recurrentesMontos['__acc__'+r.name];
+  return (typeof v==='string'&&ACCOUNTS_META[v])?v:r.acc;
+}
 const RECURRENTES=[
   {name:'Salario',amount:2675,acc:'ontop',cat:'Ingreso · Salario',day:26,isIncome:true},
   {name:'Arriendo',amount:1630000,acc:'debito',cat:'Otro',day:3},
