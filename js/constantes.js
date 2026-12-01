@@ -296,3 +296,25 @@ function iconoCategoria(cat,fondo){
   const id=ICONO_CATEGORIA[cat]||ICONO_CATEGORIA[familia]||'i-tag';
   return `<svg class="ico ico-cat" aria-hidden="true" style="color:${colorSobre(fondo||col(cat))}"><use href="#${id}"/></svg>`;
 }
+
+/** Umbrales de alerta por tope: 1 = cerca (≥80%), 2 = pasado (≥100%). */
+const UMBRAL_CERCA=0.8;
+function nivelUmbral(gastado,tope){
+  if(!(tope>0))return 0;
+  const r=gastado/tope;
+  return r>=1?2:r>=UMBRAL_CERCA?1:0;
+}
+/**
+ * Compara el consumo de cada categoría contra el último nivel avisado.
+ * Devuelve las alertas nuevas (el nivel solo sube) y el estado actualizado: si subes un tope y
+ * el nivel baja, se guarda el más bajo para poder avisarte de nuevo más adelante.
+ */
+function calcularAlertasUmbral(bycat,caps,previo){
+  const alertas=[],nuevo={};
+  Object.keys(caps).forEach(cat=>{
+    const nivel=nivelUmbral(bycat[cat]||0,caps[cat]);
+    nuevo[cat]=nivel;
+    if(nivel>(previo[cat]||0))alertas.push({cat,nivel,gastado:bycat[cat]||0,tope:caps[cat]});
+  });
+  return {alertas,nuevo};
+}

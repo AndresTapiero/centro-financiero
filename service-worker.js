@@ -4,7 +4,7 @@
 // renombrados o borrados) — un CACHE_NAME distinto fuerza a borrar el cache viejo en
 // el evento 'activate', que es lo único que garantiza que un cliente con la app ya
 // instalada como PWA deje de servir archivos que ya no existen (ej. styles.css).
-const CACHE_NAME = 'centro-financiero-cache-v40';
+const CACHE_NAME = 'centro-financiero-cache-v41';
 const CRITICAL_FILES = [
   '/centro-financiero/index.html',
   '/centro-financiero/manifest.json',
@@ -122,5 +122,16 @@ self.addEventListener('fetch', event => {
           });
         });
       })
+  );
+});
+
+// Al tocar una notificación se abre (o enfoca) la app
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(lista => {
+      const abierta = lista.find(c => 'focus' in c);
+      return abierta ? abierta.focus() : self.clients.openWindow('./');
+    })
   );
 });
