@@ -226,6 +226,49 @@ function actualizarBtnNotif() {
   }
 }
 
+// ─── Alertas de tope por categoría ───────────────────────────────────────────
+// Avisa cuando una categoría llega al 80% de su tope y cuando lo pasa. Solo avisa al SUBIR de
+// nivel (una vez por ciclo y categoría), así no se repite con cada movimiento. Corre cuando la app
+// está abierta o al registrar algo; con la app cerrada no puede avisar (haría falta un servidor).
+const CLAVE_UMBRALES = 'cf_umbrales';
+function _leerUmbrales() {
+  try { const o = JSON.parse(localStorage.getItem(CLAVE_UMBRALES) || '{}'); return o && typeof o === 'object' ? o : {}; }
+  catch (e) { return {}; }
+}
+/** inicializar=true: guarda el estado de hoy sin avisar (primera vez del ciclo en este dispositivo). */
+function revisarUmbrales(inicializar = false) {
+  try {
+    const ciclo = cicloActual();
+    const todo = _leerUmbrales();
+    const previo = todo[ciclo];
+    if (!previo && !inicializar) return;
+    const { bycat } = calcularResumenMes(ciclo);
+    const { alertas, nuevo } = calcularAlertasUmbral(bycat, CAPS, previo || {});
+    // Solo se conserva el ciclo actual: el resto ya no sirve
+    localStorage.setItem(CLAVE_UMBRALES, JSON.stringify({ [ciclo]: nuevo }));
+    if (!previo) return; // primera vez: solo registrar, no avisar de lo que ya estaba
+    alertas.forEach(a => {
+      const pasado = a.nivel === 2;
+      const nombre = a.cat.split(' · ').pop();
+      const texto = pasado
+        ? `Te pasaste del tope de ${nombre} por ${fmtCOP(a.gastado - a.tope)}`
+        : `${nombre}: vas en ${Math.round(a.gastado / a.tope * 100)}% del tope (te quedan ${fmtCOP(a.tope - a.gastado)})`;
+      avisarTope(texto, pasado);
+    });
+  } catch (e) { /* un aviso nunca debe romper el registro */ }
+}
+async function avisarTope(texto, pasado) {
+  if (pasado) toastError('⚠ ' + texto); else avisarGuardado('⚠ ' + texto);
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const opciones = { body: texto, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'tope-' + texto.slice(0, 24) };
+  try {
+    // En el celular (app instalada) las notificaciones deben salir por el service worker
+    const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.ready : null;
+    if (reg && reg.showNotification) await reg.showNotification(pasado ? 'Te pasaste de un tope' : 'Cerca de un tope', opciones);
+    else new Notification('Centro Financiero', opciones);
+  } catch (e) { /* sin permiso real: ya se vio el aviso dentro de la app */ }
+}
+
 async function pedirPermisoNotificaciones() {
   if (!('Notification' in window)) { alert('Tu navegador no soporta notificaciones.'); return; }
   const permiso = await Notification.requestPermission();

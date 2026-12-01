@@ -162,6 +162,7 @@ async function loadData(){
   if(typeof mostrarNotificacionPendientes==='function') mostrarNotificacionPendientes();
   if(typeof actualizarBtnNotif==='function') actualizarBtnNotif();
   document.getElementById('loading-gate').style.display='none';
+  revisarUmbrales(true); // deja registrado el estado de hoy sin avisar de lo que ya estaba
 }
 
 async function autoSeedRecurrentes(){

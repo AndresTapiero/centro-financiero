@@ -29,6 +29,10 @@ function mostrarMasMovimientos(){
 }
 
 function render(){
+  if(typeof revisarUmbrales==='function')revisarUmbrales(); // avisa si algún tope cambió de nivel (no hace nada hasta que se inicializa tras la carga)
+  return _render();
+}
+function _render(){
   const monthEntries=movimientosVisibles(); // el ciclo seleccionado, o todo si "Todos los meses" está activo
   const {gastos,bycat}=calcularResumenMes(currentMonth); // misma fuente que la pestaña Métricas
 
