@@ -268,7 +268,7 @@ const UMBRAL_COP_SOSPECHOSO=50000000;   // 50 millones en un solo movimiento
 
 /** Un movimiento cuyo monto en pesos es absurdo para esta app (casi siempre: pesos guardados como dólares). */
 function montoSospechoso(e){
-  if(e.cat==='[Ajuste de saldo]')return false;
+  if(e.cat==='[Ajuste de saldo]'||esPrestamo(e))return false; // un préstamo grande en dólares es legítimo
   const meta=ACCOUNTS_META[e.acc];
   if(!meta)return false;
   if((e.currency||meta.currency)==='USD')return e.amount>=UMBRAL_USD_SOSPECHOSO;
@@ -291,6 +291,7 @@ function montoNativo(e,meta){
 async function fixCurrency(id){
   const e=entries.find(x=>x.id===id);
   if(!e)return;
+  if(esPrestamo(e)&&prestamoDeMovimiento(e)){ await avisarMovimientoDePrestamo(); return; }
   const meta=ACCOUNTS_META[e.acc];
   if(!meta)return;
   const antes=montoNativo(e,meta);
@@ -396,6 +397,7 @@ let _editEntryId=null;
 function openEditEntryModal(id){
   const e=entries.find(x=>x.id===id);
   if(!e)return;
+  if(esPrestamo(e)&&prestamoDeMovimiento(e)){ avisarMovimientoDePrestamo(); return; }
   _editEntryId=id;
   const meta=ACCOUNTS_META[e.acc];
   const curDisplay=e.currency||meta.currency;
@@ -571,6 +573,7 @@ let _moverCatId=null;
 function abrirMoverCategoria(id){
   const e=entries.find(x=>x.id===id);
   if(!e)return;
+  if(esPrestamo(e)&&prestamoDeMovimiento(e)){ avisarMovimientoDePrestamo(); return; }
   _moverCatId=id;
   const sel=document.getElementById('mover-cat-select');
   sel.innerHTML=document.getElementById('inp-cat').innerHTML;
@@ -645,6 +648,7 @@ function _revertirSaldoDeEntry(e){
 async function deleteEntry(id){
   const e=entries.find(x=>x.id===id);
   if(!e)return false;
+  if(esPrestamo(e)&&typeof prestamoDeMovimiento==='function'&&prestamoDeMovimiento(e)){ await avisarMovimientoDePrestamo(); return false; }
   const meta=ACCOUNTS_META[e.acc];
   const montoStr=(e.currency||meta.currency)==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);
 

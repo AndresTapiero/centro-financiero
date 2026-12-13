@@ -47,6 +47,7 @@ async function renderDiagnostico(){
       {tabla:'fin_pendientes',etiqueta:'Pendientes',local:pendientes.length},
       {tabla:'fin_metas',etiqueta:'Metas',local:goals.length},
       {tabla:'fin_presupuesto_topes',etiqueta:'Topes de presupuesto',local:Object.keys(CAPS).length},
+      {tabla:'fin_prestamos',etiqueta:'Préstamos',local:prestamos.length},
     ];
     const filas=await Promise.all(tablas.map(async t=>{
       try{

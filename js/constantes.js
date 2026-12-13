@@ -29,6 +29,8 @@ const COLORS={
   'Servicios':'#64748B','Suscripciones':'#94A3B8','Otro':'#475569',
   // TAM: gastos que pagas por la empresa y te reembolsan — no son tuyos (familia violeta, aparte de todo lo demás)
   'TAM':'#7C3AED',
+  // Préstamo: plata que prestas y luego cobras — mueve saldos, pero no es gasto ni ingreso tuyo
+  'Préstamo':'#0EA5E9',
   'Hogar':'#EAB308',
 };
 
@@ -175,8 +177,12 @@ function ico(nombre){ return `<svg class="ico" aria-hidden="true"><use href="#i-
 /** TAM: lo que pagas a nombre de la empresa y te reembolsan. Mueve el saldo de la cuenta, pero no es gasto ni ingreso tuyo. */
 function esTAM(e){ return e.cat==='TAM'; }
 
+/** Préstamo: lo que prestas sale de una cuenta y lo que te pagan vuelve a ella. Mueve saldos, pero no es gasto ni ingreso. */
+const CAT_PRESTAMO='Préstamo';
+function esPrestamo(e){ return e.cat===CAT_PRESTAMO; }
+
 function esGastoReal(e){
-  return e.txType!=='ingreso' && e.cat!=='Transferencia' && e.cat!=='[Ajuste de saldo]' && !esTAM(e);
+  return e.txType!=='ingreso' && e.cat!=='Transferencia' && e.cat!=='[Ajuste de saldo]' && !esTAM(e) && !esPrestamo(e);
 }
 
 /** TAM pendiente de reembolso: lo pagado menos lo ya reembolsado (un ingreso con categoría TAM es el reembolso). */
@@ -188,7 +194,7 @@ function tamPorReembolsar(lista){
 function esIngresoReal(e){
   // Una transferencia recibida (pata destino) es txType='ingreso' pero no es plata nueva —
   // ya venía de otra cuenta tuya. Sin esta exclusión, cada transferencia inflaría "Ingresos".
-  return e.txType==='ingreso' && e.cat!=='[Ajuste de saldo]' && e.cat!=='Transferencia' && !esTAM(e);
+  return e.txType==='ingreso' && e.cat!=='[Ajuste de saldo]' && e.cat!=='Transferencia' && !esTAM(e) && !esPrestamo(e);
 }
 
 // ─── Ciclo de pago ──────────────────────────────────────────────────────────
@@ -282,7 +288,7 @@ const ICONO_CATEGORIA={
   'Regalos':'c-regalo','Donación':'c-regalo','Servicios':'c-recibo','Suscripciones':'c-recibo','Transporte':'c-bus',
   'Media':'c-camara','Ingreso':'c-ingreso','Cuidado personal':'c-brillo','Inversiones':'i-trend',
   'Pago Deuda':'i-card','Intereses':'i-card','Comisión':'i-bank','Costos financieros':'i-bank',
-  'Transferencia':'i-repeat','[Ajuste de saldo]':'i-scale','Otro':'i-tag','TAM':'i-clipboard',
+  'Transferencia':'i-repeat','[Ajuste de saldo]':'i-scale','Otro':'i-tag','TAM':'i-clipboard','Préstamo':'i-coins',
 };
 /** Blanco u oscuro según el fondo: sobre colores claros (menta, amarillo, rosa) un trazo blanco casi no se ve. */
 function colorSobre(hex){
@@ -317,4 +323,31 @@ function calcularAlertasUmbral(bycat,caps,previo){
     if(nivel>(previo[cat]||0))alertas.push({cat,nivel,gastado:bycat[cat]||0,tope:caps[cat]});
   });
   return {alertas,nuevo};
+}
+
+// ─── Préstamos (Por cobrar) ─────────────────────────────────────────────────
+// La deuda se lleva en la moneda en que prestaste (prestas 200 USD → te deben 200 USD), aunque
+// te paguen en pesos. Cada cobro guarda dos números: lo que llegó a tu cuenta y cuánto de la
+// deuda cancela. Con la TRM de hoy es solo una sugerencia: si cobraste a otra tasa, la editas.
+const _redondeo2=n=>Math.round(n*100)/100;
+
+/** Cuánto de la deuda cancela un pago: igual si es la misma moneda; si no, se convierte con la TRM. */
+function aplicadoSugerido({recibido,monedaPrestamo,monedaDestino,trm}){
+  if(!(recibido>0))return 0;
+  if(monedaPrestamo===monedaDestino)return _redondeo2(recibido);
+  if(!(trm>0))return 0;
+  return _redondeo2(monedaPrestamo==='USD'?recibido/trm:recibido*trm);
+}
+/** Lo que aún te deben, en la moneda del préstamo. */
+function saldoPrestamo(p){
+  const aplicado=(p.abonos||[]).reduce((s,a)=>s+(Number(a.aplicado)||0),0);
+  return Math.max(0,_redondeo2(p.monto-aplicado));
+}
+/** Saldado: lo marcaste a mano, o lo que queda es menos que la unidad más pequeña (resto de redondeo). */
+function prestamoSaldado(p){
+  return !!p.saldado||saldoPrestamo(p)<(p.moneda==='USD'?0.01:1);
+}
+/** Total por cobrar en pesos (los préstamos en dólares se convierten con la TRM de referencia). */
+function totalPorCobrarCOP(lista,trm){
+  return lista.filter(p=>!prestamoSaldado(p)).reduce((s,p)=>s+(p.moneda==='USD'?saldoPrestamo(p)*trm:saldoPrestamo(p)),0);
 }

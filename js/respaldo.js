@@ -39,7 +39,7 @@ if(typeof onPendAccountChange==='function') onPendAccountChange();
 async function exportarRespaldo(){
   const respaldo={
     fecha_exportacion:new Date().toISOString(),
-    entries,accounts,pendientes,goals,dynamicAccounts,vehiculos,
+    entries,accounts,pendientes,goals,dynamicAccounts,vehiculos,prestamos,
     caps_overrides:Object.fromEntries(Object.keys(CAPS).filter(c=>CAPS[c]!==CAPS_DEFAULT[c]).map(c=>[c,CAPS[c]]))
   };
   const jsonTexto=JSON.stringify(respaldo,null,2);
