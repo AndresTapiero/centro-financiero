@@ -358,6 +358,47 @@
     <button class="btn-add" style="margin:0" onclick="cerrarExportFallback()">Cerrar</button>
   </div>
 </div>
+<div id="transfer-modal" role="dialog" aria-modal="true" aria-labelledby="transfer-titulo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
+  <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:360px;width:92%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div id="transfer-titulo" style="font-size:13px;margin-bottom:12px"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> <strong>Transferir entre cuentas</strong></div>
+      <div class="input-grid2" style="margin-bottom:8px">
+        <select class="inp" id="tr-origen" onchange="onTransferAccChange()">
+          <optgroup label="Cuentas en pesos (COP)">
+            <option value="debito">Davivienda</option>
+            <option value="nequi">Nequi</option>
+            <option value="nu">Nu cajitas</option>
+            <option value="lulo">Lulo (Ahorro Vivienda)</option>
+          </optgroup>
+          <optgroup label="Dólares (USD)">
+            <option value="arq">ARQ</option>
+            <option value="ontop">Ontop</option>
+          </optgroup>
+        </select>
+        <select class="inp" id="tr-destino" onchange="onTransferAccChange()">
+          <optgroup label="Cuentas en pesos (COP)">
+            <option value="debito">Davivienda</option>
+            <option value="nequi">Nequi</option>
+            <option value="nu">Nu cajitas</option>
+            <option value="lulo">Lulo (Ahorro Vivienda)</option>
+          </optgroup>
+          <optgroup label="Dólares (USD)">
+            <option value="arq">ARQ</option>
+            <option value="ontop">Ontop</option>
+          </optgroup>
+        </select>
+        <input class="inp inp-num" id="tr-monto" type="text" inputmode="decimal" autocomplete="off" oninput="formatearCampoTransferencia(this)" placeholder="Monto origen">
+      </div>
+      <div class="input-grid2" id="tr-row2">
+        <input class="inp inp-num" id="tr-trm" type="text" inputmode="decimal" autocomplete="off" data-decimales="1" oninput="formatearCampoTransferencia(this)" placeholder="TRM del envío">
+        <input class="inp inp-num" id="tr-recibido" type="text" inputmode="decimal" autocomplete="off" oninput="formatearCampoTransferencia(this)" placeholder="Monto recibido (si hay comisión)">
+      </div>
+    <div class="acc-hint" id="tr-hint">Si dejas "Monto recibido" vacío, se calcula automático con la TRM.</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn-add" style="margin:0" onclick="doTransfer()">Transferir</button>
+      <button class="btn-add is-ghost" style="margin:0" onclick="cerrarTransferModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
 <div id="prestar-modal" role="dialog" aria-modal="true" aria-labelledby="prestar-titulo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="prestar-titulo" style="font-size:13px;margin-bottom:12px"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg> <strong>Prestar dinero</strong></div>
@@ -639,41 +680,12 @@
       <button class="btn-add is-ghost btn-wrap" style="margin:10px 0 0;width:100%" onclick="abrirPrestarModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Prestar dinero</button>
     </div>
     <div class="card" id="transfer-card">
-      <div class="card-title colapsable" data-colapsable="transferir" role="button" tabindex="0" aria-expanded="true"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg>Transferir entre cuentas</span></div>
-      <button class="btn-add is-ghost btn-wrap" style="margin-bottom:10px;width:100%" onclick="abrirNuevaCuentaModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Crear cuenta nueva (segundo salario, bolsillo, etc.)</button>
-      <div class="input-grid2" style="margin-bottom:8px">
-        <select class="inp" id="tr-origen" onchange="onTransferAccChange()">
-          <optgroup label="Cuentas en pesos (COP)">
-            <option value="debito">Davivienda</option>
-            <option value="nequi">Nequi</option>
-            <option value="nu">Nu cajitas</option>
-            <option value="lulo">Lulo (Ahorro Vivienda)</option>
-          </optgroup>
-          <optgroup label="Dólares (USD)">
-            <option value="arq">ARQ</option>
-            <option value="ontop">Ontop</option>
-          </optgroup>
-        </select>
-        <select class="inp" id="tr-destino" onchange="onTransferAccChange()">
-          <optgroup label="Cuentas en pesos (COP)">
-            <option value="debito">Davivienda</option>
-            <option value="nequi">Nequi</option>
-            <option value="nu">Nu cajitas</option>
-            <option value="lulo">Lulo (Ahorro Vivienda)</option>
-          </optgroup>
-          <optgroup label="Dólares (USD)">
-            <option value="arq">ARQ</option>
-            <option value="ontop">Ontop</option>
-          </optgroup>
-        </select>
-        <input class="inp inp-num" id="tr-monto" type="text" inputmode="decimal" autocomplete="off" oninput="formatearCampoTransferencia(this)" placeholder="Monto origen">
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg>Transferir entre cuentas</span></div>
+      <div class="acc-hint" style="margin-bottom:10px">Mueve plata entre tus cuentas, también entre pesos y dólares con TRM.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-add is-ghost btn-wrap" style="margin:0;flex:1" onclick="abrirTransferModal()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Transferir</button>
+        <button class="btn-add is-ghost btn-wrap" style="margin:0;flex:1" onclick="abrirNuevaCuentaModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Crear cuenta</button>
       </div>
-      <div class="input-grid2" id="tr-row2">
-        <input class="inp inp-num" id="tr-trm" type="text" inputmode="decimal" autocomplete="off" data-decimales="1" oninput="formatearCampoTransferencia(this)" placeholder="TRM del envío">
-        <input class="inp inp-num" id="tr-recibido" type="text" inputmode="decimal" autocomplete="off" oninput="formatearCampoTransferencia(this)" placeholder="Monto recibido (si hay comisión)">
-        <button class="btn-add" style="margin-top:0" onclick="doTransfer()">Transferir</button>
-      </div>
-      <div class="acc-hint" id="tr-hint">Si dejas "Monto recibido" vacío, se calcula automático con la TRM.</div>
     </div>
     <div class="card">
       <div class="card-title colapsable" data-colapsable="patrimonial" role="button" tabindex="0" aria-expanded="true"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Resumen patrimonial</span></div>
