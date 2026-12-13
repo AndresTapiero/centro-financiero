@@ -57,6 +57,9 @@ const MODALES = {
   'abono-modal':            ()=>resolverAbono(false),
   'edit-meta-modal':        ()=>resolverAjusteMeta(false),
   'renombrar-cuenta-modal': ()=>resolverRenombrarCuenta(false),
+  'prestar-modal':          ()=>_cerrarModalPrestamo('prestar-modal'),
+  'cobrar-modal':           ()=>_cerrarModalPrestamo('cobrar-modal'),
+  'prestamo-detalle-modal': ()=>_cerrarModalPrestamo('prestamo-detalle-modal'),
   'export-fallback-modal':  ()=>cerrarExportFallback(),
 };
 

@@ -1,0 +1,342 @@
+// ─── Préstamos · Por cobrar ──────────────────────────────────────────────────
+// Plata que prestas y luego cobras. Prestar saca el dinero de una cuenta; cada cobro lo devuelve
+// a la cuenta que elijas (puede ser en otra moneda: prestas dólares y te pagan en pesos).
+// Los dos movimientos usan la categoría reservada «Préstamo», que mueve saldos pero no cuenta
+// como gasto ni ingreso. La lógica de montos vive en constantes.js (aplicadoSugerido, saldoPrestamo…).
+
+let prestamos=[];
+let _prestamoCobrarId=null;
+let _aplicadoManual=false;
+let _prestamoDetalleId=null;
+
+const _fmtMonto=(monto,moneda)=>moneda==='USD'?fmtUSD(monto):fmtCOP(monto);
+const _mismoId=(a,b)=>a!=null&&b!=null&&String(a)===String(b);
+
+/** Cuentas desde/hacia las que se puede mover un préstamo: todas menos las tarjetas de crédito. */
+function _opcionesCuentaPrestamo(sel,preferida){
+  sel.innerHTML='';
+  Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito').forEach(k=>{
+    const o=document.createElement('option');
+    o.value=k; o.textContent=`${ACCOUNTS_META[k].label} · ${ACCOUNTS_META[k].currency}`;
+    sel.appendChild(o);
+  });
+  if(preferida&&ACCOUNTS_META[preferida])sel.value=preferida;
+}
+
+function _movDelPrestamo(movId){ return entries.find(e=>_mismoId(e.id,movId))||null; }
+
+/** El préstamo al que pertenece un movimiento (el desembolso o uno de sus cobros). */
+function prestamoDeMovimiento(e){
+  if(!e||!esPrestamo(e))return null;
+  return prestamos.find(p=>_mismoId(p.movId,e.id)||(p.abonos||[]).some(a=>_mismoId(a.mov_id,e.id)))||null;
+}
+
+function _cerrarModalPrestamo(id){ document.getElementById(id).style.display='none'; }
+
+// ─── Lista en Cuentas ───────────────────────────────────────────────────────
+
+function renderPrestamos(){
+  const lista=document.getElementById('prestamos-lista');
+  if(!lista)return;
+  const activos=prestamos.filter(p=>!prestamoSaldado(p));
+  const saldados=prestamos.filter(prestamoSaldado);
+  const total=totalPorCobrarCOP(prestamos,accounts.trm);
+  const totalEl=document.getElementById('prestamos-total');
+  if(totalEl)totalEl.textContent=activos.length?fmtCOP(total):'';
+  const fila=p=>{
+    const saldo=saldoPrestamo(p), pagado=p.monto>0?Math.min(100,Math.round((p.monto-saldo)/p.monto*100)):0;
+    const hecho=prestamoSaldado(p);
+    return `<div class="prest-row${hecho?' prest-saldado':''}" role="button" tabindex="0" onclick="abrirDetallePrestamo('${p.id}')" onkeydown="if(event.key==='Enter')abrirDetallePrestamo('${p.id}')">
+      <span class="avatar-square prest-avatar">${esc((p.persona||'?').trim().charAt(0).toUpperCase())}</span>
+      <div class="prest-main">
+        <div class="prest-top"><span class="prest-nombre">${esc(p.persona)}</span><span class="prest-saldo">${hecho?'Saldado':_fmtMonto(saldo,p.moneda)}</span></div>
+        <div class="prest-sub"><span>${hecho?'Prestaste '+_fmtMonto(p.monto,p.moneda):'de '+_fmtMonto(p.monto,p.moneda)+' · '+pagado+'% cobrado'}</span>${hecho?'':`<button type="button" class="prest-cobrar" onclick="event.stopPropagation();abrirCobrarPrestamo('${p.id}')">Cobrar</button>`}</div>
+        ${hecho?'':`<div class="budget-track prest-track"><div class="budget-fill" style="width:${pagado}%;background:var(--brand)"></div></div>`}
+      </div>
+    </div>`;
+  };
+  lista.innerHTML=
+    (activos.length?activos.map(fila).join(''):'<div class="prest-vacio">Nadie te debe nada ahora.</div>')+
+    (saldados.length?`<details class="prest-saldados"><summary>Saldados (${saldados.length})</summary>${saldados.map(fila).join('')}</details>`:'');
+  // Resumen patrimonial: aparte de la liquidez, porque aún no es plata disponible
+  const nwRow=document.getElementById('nw-porcobrar-row');
+  if(nwRow){
+    nwRow.style.display=activos.length?'flex':'none';
+    document.getElementById('nw-porcobrar').textContent=fmtCOP(total);
+  }
+}
+
+// ─── Prestar ────────────────────────────────────────────────────────────────
+
+function abrirPrestarModal(){
+  const sel=document.getElementById('prestar-cuenta');
+  _opcionesCuentaPrestamo(sel,'debito');
+  document.getElementById('prestar-persona').value='';
+  document.getElementById('prestar-monto').value='';
+  document.getElementById('prestar-nota').value='';
+  document.getElementById('prestar-fecha').value=todayStr();
+  const dl=document.getElementById('prestar-personas');
+  dl.innerHTML=[...new Set(prestamos.map(p=>p.persona))].map(n=>`<option value="${esc(n)}">`).join('');
+  onPrestarCuentaChange();
+  document.getElementById('prestar-modal').style.display='flex';
+  document.getElementById('prestar-persona').focus();
+}
+function onPrestarCuentaChange(){
+  const meta=ACCOUNTS_META[document.getElementById('prestar-cuenta').value];
+  const inp=document.getElementById('prestar-monto');
+  inp.dataset.currency=meta.currency;
+  inp.placeholder=meta.currency==='USD'?'Monto en dólares':'Monto en pesos';
+  formatearInputMonto(inp);
+}
+
+async function confirmarPrestar(){
+  const persona=document.getElementById('prestar-persona').value.trim();
+  const acc=document.getElementById('prestar-cuenta').value;
+  const meta=ACCOUNTS_META[acc];
+  const montoInp=document.getElementById('prestar-monto');
+  const monto=redondear3(parseMontoFormateado(montoInp.value));
+  const fecha=document.getElementById('prestar-fecha').value||todayStr();
+  const nota=document.getElementById('prestar-nota').value.trim();
+  if(!persona){ toastError('⚠ ¿A quién le prestas?'); marcarInvalido(document.getElementById('prestar-persona')); return; }
+  if(isNaN(monto)||monto<=0){ toastError('⚠ El monto debe ser mayor a 0'); marcarInvalido(montoInp); return; }
+  if(!meta){ toastError('⚠ Elige la cuenta de la que sale el dinero'); return; }
+  if(monto>(accounts[acc]||0)){
+    const seguir=await customConfirm(`${meta.label} tiene ${_fmtMonto(accounts[acc]||0,meta.currency)} y vas a prestar ${_fmtMonto(monto,meta.currency)}. Quedaría en negativo. ¿Registrar de todos modos?`,{textoSi:'Sí, registrar'});
+    if(!seguir)return;
+  }
+  _cerrarModalPrestamo('prestar-modal');
+  // 1) El registro del préstamo primero: si falta la tabla (sql/prestamos.sql) falla ANTES de mover plata
+  let fila;
+  try{
+    const {data,error}=await sb.from('fin_prestamos').insert({user_id:currentUserId,persona,moneda:meta.currency,monto,fecha,nota:nota||null}).select().single();
+    if(error)throw error;
+    fila=data;
+  }catch(e){
+    registrarErrorDiagnostico('fin_prestamos (crear)',e);
+    toastError('No se pudo guardar el préstamo — ¿ya corriste sql/prestamos.sql en Supabase? No se movió ningún saldo.');
+    return;
+  }
+  // 2) El movimiento que saca la plata de la cuenta
+  let mov;
+  try{
+    const {data,error}=await sb.from('fin_movimientos').insert({
+      user_id:currentUserId,fecha,nombre:`Préstamo a ${persona}`,monto,categoria:CAT_PRESTAMO,
+      account_id:accountIdBySlug[acc],tx_type:'gasto',
+    }).select().single();
+    if(error)throw error;
+    mov=data;
+    // 3) Enlazar el movimiento con el préstamo
+    const {error:e2}=await sb.from('fin_prestamos').update({mov_id:String(mov.id)}).eq('id',fila.id);
+    if(e2)throw e2;
+  }catch(e){
+    registrarErrorDiagnostico('fin_prestamos (desembolso)',e);
+    // Todo o nada: se deshace lo que alcanzó a guardarse
+    try{ if(mov)await sb.from('fin_movimientos').delete().eq('id',mov.id); }catch(_){}
+    try{ await sb.from('fin_prestamos').delete().eq('id',fila.id); }catch(_){}
+    toastError('No se pudo registrar el préstamo — no se movió ningún saldo');
+    return;
+  }
+  accounts[acc]=redondear3(accounts[acc]-monto);
+  entries.unshift({id:mov.id,date:fecha,name:`Préstamo a ${persona}`,amount:monto,cat:CAT_PRESTAMO,acc,txType:'gasto'});
+  prestamos.unshift({id:fila.id,persona,moneda:meta.currency,monto,fecha,nota:nota||'',movId:String(mov.id),abonos:[],saldado:false});
+  fillAccountInputs(); populateMonthSelector(); render();
+  avisarGuardado(`✓ Prestaste ${_fmtMonto(monto,meta.currency)} a ${persona}`);
+  await saveAccountsData();
+}
+
+// ─── Cobrar ─────────────────────────────────────────────────────────────────
+
+function abrirCobrarPrestamo(id){
+  const p=prestamos.find(x=>_mismoId(x.id,id));
+  if(!p)return;
+  _prestamoCobrarId=p.id; _aplicadoManual=false;
+  _cerrarModalPrestamo('prestamo-detalle-modal');
+  const sel=document.getElementById('cobrar-cuenta');
+  // Por defecto, una cuenta en la moneda del préstamo (casi siempre de la que salió)
+  const origen=_movDelPrestamo(p.movId);
+  _opcionesCuentaPrestamo(sel,origen&&origen.acc);
+  document.getElementById('cobrar-titulo').textContent=`Cobrar a ${p.persona}`;
+  document.getElementById('cobrar-pendiente').textContent=`Te debe ${_fmtMonto(saldoPrestamo(p),p.moneda)}`;
+  document.getElementById('cobrar-recibido').value='';
+  document.getElementById('cobrar-aplicado').value='';
+  document.getElementById('cobrar-saldar').checked=false;
+  document.getElementById('cobrar-fecha').value=todayStr();
+  onCobrarCuentaChange();
+  document.getElementById('cobrar-modal').style.display='flex';
+  document.getElementById('cobrar-recibido').focus();
+}
+
+function onCobrarCuentaChange(){
+  const p=prestamos.find(x=>_mismoId(x.id,_prestamoCobrarId));
+  if(!p)return;
+  const meta=ACCOUNTS_META[document.getElementById('cobrar-cuenta').value];
+  const rec=document.getElementById('cobrar-recibido'), apl=document.getElementById('cobrar-aplicado');
+  rec.dataset.currency=meta.currency; apl.dataset.currency=p.moneda;
+  rec.placeholder=meta.currency==='USD'?'Monto que recibes (USD)':'Monto que recibes (pesos)';
+  formatearInputMonto(rec);
+  actualizarCobrarAplicado();
+}
+
+function actualizarCobrarAplicado(desdeUsuario){
+  const p=prestamos.find(x=>_mismoId(x.id,_prestamoCobrarId));
+  if(!p)return;
+  const meta=ACCOUNTS_META[document.getElementById('cobrar-cuenta').value];
+  const mismaMoneda=meta.currency===p.moneda;
+  document.getElementById('cobrar-aplicado-fila').style.display=mismaMoneda?'none':'block';
+  document.getElementById('cobrar-aplicado-label').textContent=`Descuenta de la deuda (${p.moneda==='USD'?'dólares':'pesos'})`;
+  const apl=document.getElementById('cobrar-aplicado');
+  if(desdeUsuario){ _aplicadoManual=true; formatearInputMonto(apl); }
+  const recibido=parseMontoFormateado(document.getElementById('cobrar-recibido').value)||0;
+  if(!mismaMoneda&&!_aplicadoManual){
+    const sug=aplicadoSugerido({recibido,monedaPrestamo:p.moneda,monedaDestino:meta.currency,trm:accounts.trm});
+    apl.value=sug?(p.moneda==='USD'?sug.toLocaleString('en-US',{maximumFractionDigits:2}):Math.round(sug).toLocaleString('es-CO')):'';
+  }
+  const hint=document.getElementById('cobrar-hint');
+  hint.textContent=mismaMoneda?'':`Con la TRM de referencia ($${Number(accounts.trm).toLocaleString('es-CO')}). Si cobraste a otra tasa, cambia el monto que descuenta.`;
+}
+
+async function confirmarCobrar(){
+  const p=prestamos.find(x=>_mismoId(x.id,_prestamoCobrarId));
+  if(!p)return;
+  const acc=document.getElementById('cobrar-cuenta').value;
+  const meta=ACCOUNTS_META[acc];
+  const recInp=document.getElementById('cobrar-recibido');
+  const recibido=redondear3(parseMontoFormateado(recInp.value));
+  const saldar=document.getElementById('cobrar-saldar').checked;
+  const fecha=document.getElementById('cobrar-fecha').value||todayStr();
+  if(isNaN(recibido)||recibido<=0){ toastError('⚠ Escribe cuánto recibiste'); marcarInvalido(recInp); return; }
+  const mismaMoneda=meta.currency===p.moneda;
+  let aplicado=mismaMoneda?recibido:redondear3(parseMontoFormateado(document.getElementById('cobrar-aplicado').value));
+  if(isNaN(aplicado)||aplicado<=0){ toastError('⚠ Indica cuánto de la deuda cancela este pago'); marcarInvalido(document.getElementById('cobrar-aplicado')); return; }
+  const pendiente=saldoPrestamo(p);
+  if(aplicado>pendiente+(p.moneda==='USD'?0.01:1)){
+    toastError(`⚠ Eso es más de lo que te deben (${_fmtMonto(pendiente,p.moneda)}). Ajusta el monto que descuenta.`);
+    marcarInvalido(document.getElementById(mismaMoneda?'cobrar-recibido':'cobrar-aplicado')); return;
+  }
+  _cerrarModalPrestamo('cobrar-modal');
+  const nombre=`Cobro de ${p.persona}`;
+  let mov;
+  try{
+    const {data,error}=await sb.from('fin_movimientos').insert({
+      user_id:currentUserId,fecha,nombre,monto:recibido,categoria:CAT_PRESTAMO,
+      account_id:accountIdBySlug[acc],tx_type:'ingreso',
+    }).select().single();
+    if(error)throw error;
+    mov=data;
+    const abonos=[...(p.abonos||[]),{mov_id:String(mov.id),acc,recibido,aplicado,fecha}];
+    const {error:e2}=await sb.from('fin_prestamos').update({abonos,saldado:saldar||p.saldado}).eq('id',p.id);
+    if(e2)throw e2;
+    p.abonos=abonos; p.saldado=saldar||p.saldado;
+  }catch(e){
+    registrarErrorDiagnostico('fin_prestamos (cobrar)',e);
+    try{ if(mov)await sb.from('fin_movimientos').delete().eq('id',mov.id); }catch(_){}
+    toastError('No se pudo registrar el cobro — no se movió ningún saldo');
+    return;
+  }
+  accounts[acc]=redondear3(accounts[acc]+recibido);
+  entries.unshift({id:mov.id,date:fecha,name:nombre,amount:recibido,cat:CAT_PRESTAMO,acc,txType:'ingreso'});
+  fillAccountInputs(); populateMonthSelector(); render();
+  avisarGuardado(prestamoSaldado(p)?`✓ ${p.persona} te pagó todo`:`✓ Cobraste ${_fmtMonto(recibido,meta.currency)} · te quedan debiendo ${_fmtMonto(saldoPrestamo(p),p.moneda)}`);
+  await saveAccountsData();
+}
+
+// ─── Detalle, deshacer cobros, eliminar ─────────────────────────────────────
+
+function abrirDetallePrestamo(id){
+  const p=prestamos.find(x=>_mismoId(x.id,id));
+  if(!p)return;
+  _prestamoDetalleId=p.id;
+  const hecho=prestamoSaldado(p);
+  const fmtF=f=>fmtDate(f);
+  const abonos=(p.abonos||[]).map((a,i)=>{
+    const mC=ACCOUNTS_META[a.acc]?ACCOUNTS_META[a.acc].currency:p.moneda;
+    const extra=mC!==p.moneda?` · cancela ${_fmtMonto(a.aplicado,p.moneda)}`:'';
+    return `<div class="prest-evento"><span class="prest-ev-fecha">${fmtF(a.fecha)}</span><span class="prest-ev-txt">Cobro · ${_fmtMonto(a.recibido,mC)}${extra}</span><button type="button" class="prest-ev-x" aria-label="Deshacer este cobro" onclick="deshacerCobro('${p.id}',${i})">✕</button></div>`;
+  }).join('');
+  document.getElementById('prestamo-detalle-cuerpo').innerHTML=`
+    <div class="prest-det-titulo"><strong>${esc(p.persona)}</strong><span>${hecho?'Saldado':'Te debe '+_fmtMonto(saldoPrestamo(p),p.moneda)}</span></div>
+    ${p.nota?`<div class="prest-det-nota">${esc(p.nota)}</div>`:''}
+    <div class="prest-evento"><span class="prest-ev-fecha">${fmtF(p.fecha)}</span><span class="prest-ev-txt">Prestaste ${_fmtMonto(p.monto,p.moneda)}${(_movDelPrestamo(p.movId)&&ACCOUNTS_META[_movDelPrestamo(p.movId).acc])?' · desde '+esc(ACCOUNTS_META[_movDelPrestamo(p.movId).acc].label):''}</span></div>
+    ${abonos}`;
+  document.getElementById('prestamo-detalle-acciones').innerHTML=
+    (hecho?(p.saldado&&saldoPrestamo(p)>=(p.moneda==='USD'?0.01:1)?`<button class="btn-add is-ghost" style="margin:0 0 8px" onclick="reabrirPrestamo('${p.id}')">Reabrir (aún te deben)</button>`:'')
+          :`<button class="btn-add" style="margin:0 0 8px" onclick="abrirCobrarPrestamo('${p.id}')">Registrar cobro</button><button class="btn-add is-ghost" style="margin:0 0 8px" onclick="darPorSaldado('${p.id}')">Dar por saldado</button>`)+
+    `<button class="btn-add is-ghost" style="margin:0 0 8px;color:var(--danger)" onclick="eliminarPrestamo('${p.id}')">Eliminar préstamo</button>`+
+    `<button class="btn-add is-ghost" style="margin:0" onclick="_cerrarModalPrestamo('prestamo-detalle-modal')">Cerrar</button>`;
+  document.getElementById('prestamo-detalle-modal').style.display='flex';
+}
+
+async function _guardarEstadoPrestamo(p,cambios){
+  const {error}=await sb.from('fin_prestamos').update(cambios).eq('id',p.id);
+  if(error)throw error;
+}
+
+async function darPorSaldado(id){
+  const p=prestamos.find(x=>_mismoId(x.id,id));
+  if(!p)return;
+  const resto=saldoPrestamo(p);
+  const ok=await customConfirm(resto>0?`¿Dar por saldado el préstamo de ${p.persona}? Quedan ${_fmtMonto(resto,p.moneda)} sin cobrar, que dejarás de contar como por cobrar.`:`¿Dar por saldado el préstamo de ${p.persona}?`,{textoSi:'Sí, saldado'});
+  if(!ok)return;
+  try{ await _guardarEstadoPrestamo(p,{saldado:true}); p.saldado=true; }
+  catch(e){ registrarErrorDiagnostico('fin_prestamos (saldar)',e); toastError('No se pudo guardar el cambio'); return; }
+  _cerrarModalPrestamo('prestamo-detalle-modal'); renderPrestamos(); updateNetWorth();
+}
+async function reabrirPrestamo(id){
+  const p=prestamos.find(x=>_mismoId(x.id,id));
+  if(!p)return;
+  try{ await _guardarEstadoPrestamo(p,{saldado:false}); p.saldado=false; }
+  catch(e){ registrarErrorDiagnostico('fin_prestamos (reabrir)',e); toastError('No se pudo guardar el cambio'); return; }
+  _cerrarModalPrestamo('prestamo-detalle-modal'); renderPrestamos(); updateNetWorth();
+}
+
+/** Quita un movimiento ligado al préstamo (en la nube y en pantalla) y devuelve el saldo a como estaba. */
+async function _quitarMovimientoPrestamo(movId){
+  const e=_movDelPrestamo(movId);
+  if(!e)return;
+  _revertirSaldoDeEntry(e);
+  entries=entries.filter(x=>x!==e);
+  try{ const {error}=await sb.from('fin_movimientos').delete().eq('id',e.id); if(error)throw error; }
+  catch(err){ registrarErrorDiagnostico('fin_movimientos (quitar préstamo)',err); }
+}
+
+async function deshacerCobro(id,idx){
+  const p=prestamos.find(x=>_mismoId(x.id,id));
+  const a=p&&(p.abonos||[])[idx];
+  if(!a)return;
+  const mC=ACCOUNTS_META[a.acc]?ACCOUNTS_META[a.acc].currency:p.moneda;
+  const ok=await customConfirm(`¿Deshacer el cobro de ${_fmtMonto(a.recibido,mC)} del ${fmtDate(a.fecha)}?\n\nSe devuelve ese dinero fuera de ${ACCOUNTS_META[a.acc]?ACCOUNTS_META[a.acc].label:'la cuenta'} y vuelve a quedar por cobrar.`,{textoSi:'Sí, deshacer'});
+  if(!ok)return;
+  const abonos=p.abonos.filter((_,i)=>i!==idx);
+  try{ await _guardarEstadoPrestamo(p,{abonos,saldado:false}); }
+  catch(e){ registrarErrorDiagnostico('fin_prestamos (deshacer cobro)',e); toastError('No se pudo deshacer — no se cambió nada'); return; }
+  p.abonos=abonos; p.saldado=false;
+  await _quitarMovimientoPrestamo(a.mov_id);
+  fillAccountInputs(); render();
+  _cerrarModalPrestamo('prestamo-detalle-modal');
+  await saveAccountsData();
+}
+
+async function eliminarPrestamo(id){
+  const p=prestamos.find(x=>_mismoId(x.id,id));
+  if(!p)return;
+  const ok=await customConfirm(`¿Eliminar el préstamo de ${p.persona}?\n\nSe borran el préstamo y sus ${(p.abonos||[]).length} cobro(s), y los saldos de las cuentas vuelven a como estaban antes de prestar.`);
+  if(!ok)return;
+  try{ const {error}=await sb.from('fin_prestamos').delete().eq('id',p.id); if(error)throw error; }
+  catch(e){ registrarErrorDiagnostico('fin_prestamos (eliminar)',e); toastError('No se pudo eliminar — no se cambió nada'); return; }
+  for(const a of (p.abonos||[]))await _quitarMovimientoPrestamo(a.mov_id);
+  await _quitarMovimientoPrestamo(p.movId);
+  prestamos=prestamos.filter(x=>x!==p);
+  fillAccountInputs(); render();
+  _cerrarModalPrestamo('prestamo-detalle-modal');
+  await saveAccountsData();
+}
+
+/** Los movimientos de un préstamo se manejan desde «Por cobrar», no desde la lista de movimientos. */
+function avisarMovimientoDePrestamo(){
+  return customConfirm('Este movimiento pertenece a un préstamo. Para cambiarlo o deshacerlo, ábrelo en «Por cobrar» (tarjeta en la pestaña Cuentas).',{soloOk:true});
+}
+
+/** Convierte una fila de fin_prestamos al formato interno. */
+function prestamoDesdeFila(r){
+  return {id:r.id,persona:r.persona,moneda:r.moneda,monto:Number(r.monto),fecha:r.fecha,nota:r.nota||'',movId:r.mov_id,abonos:Array.isArray(r.abonos)?r.abonos.map(a=>({...a,recibido:Number(a.recibido),aplicado:Number(a.aplicado)})):[],saldado:!!r.saldado};
+}

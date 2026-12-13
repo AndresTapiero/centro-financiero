@@ -358,6 +358,53 @@
     <button class="btn-add" style="margin:0" onclick="cerrarExportFallback()">Cerrar</button>
   </div>
 </div>
+<div id="prestar-modal" role="dialog" aria-modal="true" aria-labelledby="prestar-titulo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
+  <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div id="prestar-titulo" style="font-size:13px;margin-bottom:12px"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg> <strong>Prestar dinero</strong></div>
+    <label for="prestar-persona" class="prest-label">¿A quién?</label>
+    <input class="inp" id="prestar-persona" type="text" list="prestar-personas" autocomplete="off" style="width:100%;margin-bottom:10px">
+    <datalist id="prestar-personas"></datalist>
+    <label for="prestar-cuenta" class="prest-label">Sale de</label>
+    <select class="inp" id="prestar-cuenta" onchange="onPrestarCuentaChange()" style="width:100%;height:38px;font-size:12px;margin-bottom:10px"></select>
+    <label for="prestar-monto" class="prest-label">Monto</label>
+    <input class="inp inp-num" id="prestar-monto" type="text" inputmode="decimal" data-currency="COP" oninput="formatearInputMonto(this)" style="width:100%;margin-bottom:10px">
+    <label for="prestar-fecha" class="prest-label">Fecha</label>
+    <input class="inp" id="prestar-fecha" type="date" style="width:100%;margin-bottom:10px">
+    <input class="inp" id="prestar-nota" type="text" placeholder="Nota (opcional)" aria-label="Nota" maxlength="120" style="width:100%;margin-bottom:14px">
+    <div style="display:flex;gap:8px">
+      <button class="btn-add" style="margin:0" onclick="confirmarPrestar()">Prestar</button>
+      <button class="btn-add is-ghost" style="margin:0" onclick="_cerrarModalPrestamo('prestar-modal')">Cancelar</button>
+    </div>
+  </div>
+</div>
+<div id="cobrar-modal" role="dialog" aria-modal="true" aria-labelledby="cobrar-titulo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
+  <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div id="cobrar-titulo" style="font-size:13px;margin-bottom:4px"><strong>Cobrar</strong></div>
+    <div id="cobrar-pendiente" style="font-size:12px;color:var(--text3);margin-bottom:12px"></div>
+    <label for="cobrar-cuenta" class="prest-label">Llega a</label>
+    <select class="inp" id="cobrar-cuenta" onchange="onCobrarCuentaChange()" style="width:100%;height:38px;font-size:12px;margin-bottom:10px"></select>
+    <label for="cobrar-recibido" class="prest-label">Recibes</label>
+    <input class="inp inp-num" id="cobrar-recibido" type="text" inputmode="decimal" data-currency="COP" oninput="formatearInputMonto(this);actualizarCobrarAplicado()" style="width:100%;margin-bottom:10px">
+    <div id="cobrar-aplicado-fila" style="display:none">
+      <label for="cobrar-aplicado" class="prest-label" id="cobrar-aplicado-label">Descuenta de la deuda</label>
+      <input class="inp inp-num" id="cobrar-aplicado" type="text" inputmode="decimal" data-currency="USD" oninput="actualizarCobrarAplicado(true)" style="width:100%;margin-bottom:4px">
+      <div id="cobrar-hint" style="font-size:11px;color:var(--text3);margin-bottom:10px"></div>
+    </div>
+    <label for="cobrar-fecha" class="prest-label">Fecha</label>
+    <input class="inp" id="cobrar-fecha" type="date" style="width:100%;margin-bottom:10px">
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);margin:0 0 14px;cursor:pointer"><input type="checkbox" id="cobrar-saldar"> Con esto queda saldado</label>
+    <div style="display:flex;gap:8px">
+      <button class="btn-add" style="margin:0" onclick="confirmarCobrar()">Cobrar</button>
+      <button class="btn-add is-ghost" style="margin:0" onclick="_cerrarModalPrestamo('cobrar-modal')">Cancelar</button>
+    </div>
+  </div>
+</div>
+<div id="prestamo-detalle-modal" role="dialog" aria-modal="true" aria-label="Detalle del préstamo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
+  <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:92%;max-height:86vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+    <div id="prestamo-detalle-cuerpo" style="margin-bottom:14px"></div>
+    <div id="prestamo-detalle-acciones"></div>
+  </div>
+</div>
 <div id="edit-pendiente-modal" role="dialog" aria-modal="true" aria-labelledby="edit-pendiente-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="edit-pendiente-title" style="font-size:13px;line-height:1.6;margin-bottom:10px"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg> <strong>Editar pendiente</strong></div>
@@ -586,6 +633,11 @@
         <span id="deuda-total-tarjetas" style="font-family:var(--mono);font-weight:700;font-size:16px;color:#FF6B6B"></span>
       </div>
     </div>
+    <div class="card" id="prestamos-card">
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Por cobrar</span><span id="prestamos-total" class="prest-total"></span></div>
+      <div id="prestamos-lista"></div>
+      <button class="btn-add is-ghost btn-wrap" style="margin:10px 0 0;width:100%" onclick="abrirPrestarModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Prestar dinero</button>
+    </div>
     <div class="card" id="transfer-card">
       <div class="card-title colapsable" data-colapsable="transferir" role="button" tabindex="0" aria-expanded="true"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg>Transferir entre cuentas</span></div>
       <button class="btn-add is-ghost btn-wrap" style="margin-bottom:10px;width:100%" onclick="abrirNuevaCuentaModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Crear cuenta nueva (segundo salario, bolsillo, etc.)</button>
@@ -627,6 +679,7 @@
       <div class="card-title colapsable" data-colapsable="patrimonial" role="button" tabindex="0" aria-expanded="true"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Resumen patrimonial</span></div>
       <div class="networth-row"><span class="networth-label">Liquidez total (COP)</span><span class="networth-value" id="nw-liquid">$0</span></div>
       <div class="networth-row"><span class="networth-label">Deuda total TC</span><span class="networth-value" style="color:var(--danger)" id="nw-debt">$0</span></div>
+      <div class="networth-row" id="nw-porcobrar-row" style="display:none"><span class="networth-label">Por cobrar (aparte)</span><span class="networth-value" id="nw-porcobrar" style="color:var(--brand)">$0</span></div>
       <div class="networth-row networth-total"><span class="networth-label">Patrimonio neto líquido</span><span class="networth-value" id="nw-net">$0</span></div>
     </div>
   </div>
@@ -1086,6 +1139,7 @@
 <script src="js/respaldo.js"></script>
 <script src="js/verificacion-sync.js"></script>
 <script src="js/offline-sync.js"></script>
+<script src="js/prestamos.js"></script>
 <script src="js/express-notif.js"></script>
 <script src="js/demo-mode.js"></script>
 <script src="js/auth-arranque.js"></script>

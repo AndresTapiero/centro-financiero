@@ -131,3 +131,28 @@
 /* Valores que son frase y no cifra (p. ej. "Muy pronto para medir"): más pequeños para no competir con los números */
 .networth-texto{font-size:13px;font-weight:600;text-align:right}
 #estado-mes-semaforo{font-size:12px;font-weight:600;color:var(--text2)}
+
+/* Por cobrar (préstamos) */
+.prest-total{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--brand)}
+.prest-row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.prest-row:last-child{border-bottom:none}
+.prest-avatar{background:var(--brand-fill);color:#fff;flex:none}
+.prest-main{flex:1;min-width:0}
+.prest-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.prest-nombre{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prest-saldo{font-family:var(--mono);font-weight:700;font-size:14px;white-space:nowrap}
+.prest-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--text3);margin-top:2px}
+.prest-track{height:4px;margin-top:6px}
+.prest-cobrar{background:none;border:1px solid var(--brand);color:var(--brand);border-radius:999px;font-size:11px;font-weight:600;padding:4px 12px;min-height:28px;cursor:pointer}
+.prest-vacio{font-size:12px;color:var(--text3);padding:6px 0}
+.prest-saldados{margin-top:8px}
+.prest-saldados summary{font-size:12px;color:var(--text3);cursor:pointer;padding:6px 0}
+.prest-saldado{opacity:.7}
+.prest-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin:0 0 4px}
+.prest-det-titulo{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px}
+.prest-det-titulo span{font-family:var(--mono);font-weight:700;color:var(--brand)}
+.prest-det-nota{font-size:12px;color:var(--text3);margin-bottom:8px}
+.prest-evento{display:flex;gap:10px;align-items:center;font-size:12px;padding:8px 0;border-top:1px solid var(--border)}
+.prest-ev-fecha{color:var(--text3);font-family:var(--mono);min-width:44px}
+.prest-ev-txt{flex:1}
+.prest-ev-x{background:none;border:none;color:var(--text3);font-size:14px;cursor:pointer;min-width:32px;min-height:32px}

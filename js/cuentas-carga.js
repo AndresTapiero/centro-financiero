@@ -131,6 +131,13 @@ async function loadData(){
       goals.filter(g=>g.type==='categoria').forEach(g=>{ if(g.color)COLORS[g.cat]=g.color; });
     }catch(e){ registrarErrorDiagnostico('fin_metas (lectura)',e); }
 
+    // Préstamos: si la tabla aún no existe (sql/prestamos.sql) la app sigue funcionando sin esta sección
+    try{
+      const {data:prs,error:errPr}=await sb.from('fin_prestamos').select('*').order('fecha',{ascending:false});
+      if(errPr)throw errPr;
+      prestamos=(prs||[]).map(prestamoDesdeFila);
+    }catch(e){ prestamos=[]; registrarErrorDiagnostico('fin_prestamos (lectura)',e); }
+
     if(cargaConFallos){
       statusEl.innerHTML='⚠ No pudimos cargar tus datos reales — estás viendo un ejemplo. <a href="#" onclick="event.preventDefault();reintentarCarga()" style="color:inherit;text-decoration:underline">Toca para reintentar</a>';
       statusEl.className='sync-status error';
