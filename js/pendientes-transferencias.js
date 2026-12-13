@@ -396,6 +396,12 @@ function mensajeConfirmacionTransferencia(c){
   return msg;
 }
 
+function abrirTransferModal(){
+  onTransferAccChange();
+  document.getElementById('transfer-modal').style.display='flex';
+}
+function cerrarTransferModal(){ document.getElementById('transfer-modal').style.display='none'; }
+
 async function doTransfer(){
   const origen=document.getElementById('tr-origen').value;
   const destino=document.getElementById('tr-destino').value;
@@ -442,6 +448,7 @@ async function doTransfer(){
     });
   }
 
+  cerrarTransferModal();
   document.getElementById('tr-monto').value='';
   document.getElementById('tr-recibido').value='';
   fillAccountInputs();
