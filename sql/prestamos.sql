@@ -25,3 +25,8 @@ alter table public.fin_prestamos enable row level security;
 drop policy if exists "fin_prestamos: solo el dueño" on public.fin_prestamos;
 create policy "fin_prestamos: solo el dueño" on public.fin_prestamos
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Permisos del Data API: en proyectos nuevos las tablas creadas por SQL no se exponen solas.
+-- Solo para usuarios con sesión (nunca anon); RLS sigue limitando cada fila a su dueño.
+grant select, insert, update, delete on public.fin_prestamos to authenticated;
+notify pgrst, 'reload schema';

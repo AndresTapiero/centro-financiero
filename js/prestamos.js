@@ -123,7 +123,7 @@ async function confirmarPrestar(){
     fila=data;
   }catch(e){
     registrarErrorDiagnostico('fin_prestamos (crear)',e);
-    toastError('No se pudo guardar el préstamo — ¿ya corriste sql/prestamos.sql en Supabase? No se movió ningún saldo.');
+    toastError(`No se pudo guardar el préstamo (${e.code||'sin código'}: ${e.message||e}). No se movió ningún saldo.`);
     return;
   }
   // 2) El movimiento que saca la plata de la cuenta
@@ -143,7 +143,7 @@ async function confirmarPrestar(){
     // Todo o nada: se deshace lo que alcanzó a guardarse
     try{ if(mov)await sb.from('fin_movimientos').delete().eq('id',mov.id); }catch(_){}
     try{ await sb.from('fin_prestamos').delete().eq('id',fila.id); }catch(_){}
-    toastError('No se pudo registrar el préstamo — no se movió ningún saldo');
+    toastError(`No se pudo registrar el préstamo (${e.code||'sin código'}: ${e.message||e}). No se movió ningún saldo.`);
     return;
   }
   accounts[acc]=redondear3(accounts[acc]-monto);
