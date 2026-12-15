@@ -33,6 +33,16 @@ function prestamoDeMovimiento(e){
 
 function _cerrarModalPrestamo(id){ document.getElementById(id).style.display='none'; }
 
+/** Vuelve a leer los préstamos de la base y repinta (red de seguridad tras guardar). */
+async function recargarPrestamos(){
+  try{
+    const {data,error}=await sb.from('fin_prestamos').select('*').order('fecha',{ascending:false});
+    if(error)throw error;
+    prestamos=(data||[]).map(prestamoDesdeFila);
+    renderPrestamos();
+  }catch(e){ registrarErrorDiagnostico('fin_prestamos (recarga)',e); }
+}
+
 // ─── Lista en Cuentas ───────────────────────────────────────────────────────
 
 function renderPrestamos(){
@@ -139,9 +149,11 @@ async function confirmarPrestar(){
   accounts[acc]=redondear3(accounts[acc]-monto);
   entries.unshift({id:mov.id,date:fecha,name:`Préstamo a ${persona}`,amount:monto,cat:CAT_PRESTAMO,acc,txType:'gasto'});
   prestamos.unshift({id:fila.id,persona,moneda:meta.currency,monto,fecha,nota:nota||'',movId:String(mov.id),abonos:[],saldado:false});
-  fillAccountInputs(); populateMonthSelector(); render();
+  renderPrestamos(); // primero la lista: que aparezca aunque otra parte del render falle
+  try{ fillAccountInputs(); populateMonthSelector(); render(); }catch(e){ registrarErrorDiagnostico('render tras prestar',e); }
   avisarGuardado(`✓ Prestaste ${_fmtMonto(monto,meta.currency)} a ${persona}`);
   await saveAccountsData();
+  if(!modoDemo)await recargarPrestamos();
 }
 
 // ─── Cobrar ─────────────────────────────────────────────────────────────────
