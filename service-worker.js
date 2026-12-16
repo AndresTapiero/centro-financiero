@@ -4,7 +4,7 @@
 // renombrados o borrados) — un CACHE_NAME distinto fuerza a borrar el cache viejo en
 // el evento 'activate', que es lo único que garantiza que un cliente con la app ya
 // instalada como PWA deje de servir archivos que ya no existen (ej. styles.css).
-const CACHE_NAME = 'centro-financiero-cache-v44';
+const CACHE_NAME = 'centro-financiero-cache-v46';
 const CRITICAL_FILES = [
   '/centro-financiero/index.html',
   '/centro-financiero/manifest.json',
@@ -38,6 +38,7 @@ const JS_FILES = [
   '/centro-financiero/js/verificacion-sync.js',
   '/centro-financiero/js/offline-sync.js',
   '/centro-financiero/js/prestamos.js',
+  '/centro-financiero/js/dolar-fisico.js',
   '/centro-financiero/js/express-notif.js',
   '/centro-financiero/js/demo-mode.js',
   '/centro-financiero/js/auth-arranque.js'
