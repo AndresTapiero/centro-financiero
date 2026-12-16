@@ -52,15 +52,21 @@ async function renderDiagnostico(){
     const filas=await Promise.all(tablas.map(async t=>{
       try{
         const {count,error}=await sb.from(t.tabla).select('*',{count:'exact',head:true});
-        if(error)throw error;
+        if(error){
+          // HEAD no trae cuerpo de error: se repite con GET para ver el mensaje real de Supabase
+          const r2=await sb.from(t.tabla).select('id').limit(1);
+          throw r2.error||error;
+        }
         const coincide=count===t.local;
         return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
           <span>${t.etiqueta}</span>
           <span style="color:${coincide?'var(--accent)':'var(--warn)'}">${count} en la nube${coincide?'':` (ves ${t.local})`}</span>
         </div>`;
       }catch(e){
+        const previo=ultimoErrorGuardado; // el conteo no debe tapar el error de un guardado real
         registrarErrorDiagnostico(t.tabla+' (conteo)',e);
-        return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span>${t.etiqueta}</span><span style="color:var(--danger)">error al consultar</span></div>`;
+        if(previo)ultimoErrorGuardado=previo;
+        return `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between"><span>${t.etiqueta}</span><span style="color:var(--danger)">error al consultar</span></div><div style="font-size:10px;color:var(--text3);margin-top:2px">${esc((e&&e.code?e.code+': ':'')+((e&&e.message)||String(e)))}</div></div>`;
       }
     }));
     conteosEl.innerHTML=filas.join('');
