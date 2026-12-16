@@ -396,7 +396,9 @@ function mensajeConfirmacionTransferencia(c){
   return msg;
 }
 
-function abrirTransferModal(){
+function abrirTransferModal(origen,destino){
+  if(typeof origen==='string'&&ACCOUNTS_META[origen])document.getElementById('tr-origen').value=origen;
+  if(typeof destino==='string'&&ACCOUNTS_META[destino])document.getElementById('tr-destino').value=destino;
   onTransferAccChange();
   document.getElementById('transfer-modal').style.display='flex';
 }

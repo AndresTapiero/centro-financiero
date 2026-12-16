@@ -32,6 +32,7 @@ function render(){
   if(typeof revisarUmbrales==='function')revisarUmbrales(); // avisa si algún tope cambió de nivel (no hace nada hasta que se inicializa tras la carga)
   const r=_render();
   if(typeof renderPrestamos==='function')renderPrestamos();
+  if(typeof renderDolarFisico==='function')renderDolarFisico();
   return r;
 }
 function _render(){
