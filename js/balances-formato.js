@@ -675,7 +675,9 @@ function onCategoryChange(){
   row.style.display=cat.startsWith('Vehículo')?'grid':'none';
   const tipoSel=document.getElementById('inp-type');
   if(cat.startsWith('Ingreso ·')){ tipoSel.value='ingreso'; }
-  else if(tipoSel.value==='ingreso'){ tipoSel.value='gasto'; }
+  // TAM sirve para los dos: gasto (lo pagas tú) o ingreso (te lo reembolsan). Sin esta excepción,
+  // elegir TAM estando en "Ingreso" volvía el movimiento a gasto y el reembolso AUMENTABA lo pendiente.
+  else if(tipoSel.value==='ingreso'&&cat!=='TAM'){ tipoSel.value='gasto'; }
   actualizarTabsTipo();
   onAccountChange();
 }
