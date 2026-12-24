@@ -22,13 +22,14 @@ function registrarErrorDiagnostico(key,err,dataStr){
 const FILAS_POR_PAGINA=1000;
 async function leerTodosLosMovimientos(){
   const todos=[];
-  for(let desde=0;;desde+=FILAS_POR_PAGINA){
+  for(;;){
     const {data,error}=await sb.from('fin_movimientos').select('*')
       .order('fecha',{ascending:false}).order('id',{ascending:false})
-      .range(desde,desde+FILAS_POR_PAGINA-1);
+      .range(todos.length,todos.length+FILAS_POR_PAGINA-1);
     if(error)return{data:null,error};
-    todos.push(...(data||[]));
-    if(!data||data.length<FILAS_POR_PAGINA)return{data:todos,error:null};
+    // Se para en la página vacía, no en la incompleta: el servidor puede tener un tope menor a 1.000
+    if(!data||!data.length)return{data:todos,error:null};
+    todos.push(...data);
   }
 }
 

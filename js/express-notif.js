@@ -80,6 +80,15 @@ function suggestCategoryExpress() {
     .toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
   if (text.length < 3) { document.getElementById('express-suggest').style.display = 'none'; return; }
   const cat = document.getElementById('express-category');
+  // Primero lo que tú ya elegiste para ese mismo nombre; la regla general es el respaldo
+  const plano = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const previo = entries.find(e => plano(e.name) === text && e.txType === _expressTipo && [...cat.options].some(o => o.value === e.cat));
+  if (previo) {
+    cat.value = previo.cat;
+    actualizarBtnCat('express-category');
+    document.getElementById('express-suggest').style.display = 'block';
+    return;
+  }
   const rule = reglaSugerida(text); // misma lógica de coincidencia que el modal completo
   if (rule) {
     const catFinal = rule.special === 'comida'

@@ -41,6 +41,16 @@ async function activarDolarFisico(){
   avisarGuardado('✓ Dólar físico activado — ya puedes comprar dólares');
 }
 
+/** Botón "Dólares" de Cuentas: la primera vez pregunta si lo activas y sigue directo a la compra. */
+async function abrirDolares(){
+  if(!cuentaDolarFisico()){
+    const si=await customConfirm('¿Activar Dólar físico?\n\nCrea una cuenta en dólares para tus viajes. Queda como ahorro y no cuenta en tu libre real.',{textoSi:'Activar',textoNo:'Ahora no'});
+    if(!si)return;
+    await activarDolarFisico();
+  }
+  comprarDolarFisico();
+}
+
 /** Pesos → dólares: desde la primera cuenta de gasto en pesos. */
 function comprarDolarFisico(){
   const key=cuentaDolarFisico();

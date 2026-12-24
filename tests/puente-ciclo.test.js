@@ -32,6 +32,12 @@ await test('lee más de 1.000 movimientos, sin cortar en la primera página', as
   src.sb={from:()=>q};
   const {data}=await src.leerTodosLosMovimientos(); eq(data.length,2300);
 });
+await test('también completa si el servidor entrega páginas de 500', async ()=>{
+  const filas=Array.from({length:1200},(_,i)=>({id:i}));
+  const q={select:()=>q,order:()=>q,range:(a,b)=>Promise.resolve({data:filas.slice(a,Math.min(b+1,a+500)),error:null})};
+  src.sb={from:()=>q};
+  eq((await src.leerTodosLosMovimientos()).data.length,1200);
+});
 await test('si una página falla no entrega datos a medias', async ()=>{
   let n=0; const q={select:()=>q,order:()=>q,range:()=>Promise.resolve(n++?{data:null,error:{message:'red'}}:{data:Array(1000).fill({}),error:null})};
   src.sb={from:()=>q};

@@ -33,7 +33,7 @@ function render(){
   const r=_render();
   if(typeof renderPrestamos==='function')renderPrestamos();
   if(typeof renderDolarFisico==='function')renderDolarFisico();
-  if(typeof revisarMetasCumplidas==='function'&&document.getElementById('loading-gate').style.display==='none')revisarMetasCumplidas();
+  if(typeof revisarMetasCumplidas==='function')revisarMetasCumplidas();
   return r;
 }
 function _render(){

@@ -129,4 +129,12 @@ html,body{overflow-x:clip}
 @keyframes sube{from{transform:translateY(22px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ocupado::after{animation-duration:2s}}
 /* Con una ventana abierta el aviso sube, para no tapar los campos ni el botón de guardar */
-body:has([id$="-modal"][style*="display: flex"],[id$="-modal"][style*="display:flex"]) #save-toast{bottom:auto;top:calc(16px + env(safe-area-inset-top));background-color:var(--surface)!important}
+body:has([id$="-modal"][style*="display: flex"],[id$="-modal"][style*="display:flex"]) #save-toast{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
+
+/* Áreas táctiles cómodas sin cambiar el tamaño del texto */
+@media(max-width:640px){
+  .card-title.colapsable{min-height:44px;margin-top:-10px}
+  .card.plegada .card-title.colapsable{margin-bottom:-10px}
+  .btn-analyze,#regla-periodo{min-height:40px!important}
+  .cap-edit-input{min-height:36px}
+}

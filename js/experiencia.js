@@ -35,6 +35,7 @@ confirmAdjustment=unaVez(confirmAdjustment);
 confirmarPrestar=unaVez(confirmarPrestar);
 confirmarCobrar=unaVez(confirmarCobrar);
 addGoal=unaVez(addGoal);
+activarDolarFisico=unaVez(activarDolarFisico);
 
 // ─── Aviso de guardado con "Deshacer" ───────────────────────────────────────
 
@@ -105,12 +106,18 @@ function verSeccionMetricas(sec){
 // ─── Celebrar una meta cumplida (una sola vez por meta) ─────────────────────
 
 const CLAVE_CELEBRADAS='cf_metas_celebradas';
-function revisarMetasCumplidas(){
-  if(typeof goals==='undefined'||modoDemo||cargaConFallos)return;
+let _metasCargadas=false;
+/** recienCargado: lo pasa loadData al terminar. Antes de eso `goals` está vacío y no dice nada. */
+function revisarMetasCumplidas(recienCargado){
+  if(modoDemo||cargaConFallos)return;
+  if(recienCargado===true)_metasCargadas=true;
+  if(!_metasCargadas)return;
   const cumplidas=goals.filter(g=>g.id&&datosMeta(g).cumplida).map(g=>String(g.id));
   let previas=null;
   try{ previas=JSON.parse(localStorage.getItem(CLAVE_CELEBRADAS)); }catch(e){}
-  try{ localStorage.setItem(CLAVE_CELEBRADAS,JSON.stringify(cumplidas)); }catch(e){}
+  // Se acumulan: una meta que baja del objetivo y vuelve a subir no se celebra otra vez
+  const vistas=[...new Set([...(Array.isArray(previas)?previas:[]),...cumplidas])];
+  try{ localStorage.setItem(CLAVE_CELEBRADAS,JSON.stringify(vistas)); }catch(e){}
   if(!Array.isArray(previas))return; // primera vez en este dispositivo: no celebrar lo viejo
   const nueva=cumplidas.find(id=>!previas.includes(id));
   if(nueva)celebrarMeta(goals.find(g=>String(g.id)===nueva));

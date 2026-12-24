@@ -169,7 +169,7 @@ async function loadData(){
   if(typeof mostrarNotificacionPendientes==='function') mostrarNotificacionPendientes();
   if(typeof actualizarBtnNotif==='function') actualizarBtnNotif();
   document.getElementById('loading-gate').style.display='none';
-  revisarMetasCumplidas();
+  revisarMetasCumplidas(true);
   revisarUmbrales(true); // deja registrado el estado de hoy sin avisar de lo que ya estaba
 }
 
