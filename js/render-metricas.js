@@ -34,6 +34,7 @@ function render(){
   if(typeof renderPrestamos==='function')renderPrestamos();
   if(typeof renderDolarFisico==='function')renderDolarFisico();
   if(typeof revisarMetasCumplidas==='function')revisarMetasCumplidas();
+  if(typeof guardarCopiaPronto==='function')guardarCopiaPronto();
   return r;
 }
 function _render(){
@@ -425,7 +426,7 @@ function renderGastoTarjetasCategoria(){
   const cargos=monthEntries.filter(e=>e.txType==='gasto'&&['davtc','rappitc'].includes(e.acc)&&e.cat!=='Transferencia'&&e.cat!=='[Ajuste de saldo]'&&e.cat!=='Pago Deuda');
 
   if(cargos.length===0){
-    el.innerHTML='<div class="empty" style="padding:1.5rem">Sin cargos nuevos a tarjetas de crédito este mes.</div>';
+    el.innerHTML='<div class="empty" style="padding:1.5rem">No has comprado con tarjeta en este ciclo.</div>';
     return;
   }
 
@@ -459,7 +460,7 @@ function renderCreditoVsLiquidoPorCategoria(){
   const gastos=monthEntries.filter(esGastoReal);
 
   if(gastos.length===0){
-    el.innerHTML='<div class="empty" style="padding:1.5rem">Sin gastos registrados este mes.</div>';
+    el.innerHTML='<div class="empty" style="padding:1.5rem">Aún no hay gastos en este ciclo.</div>';
     return;
   }
 
@@ -477,7 +478,7 @@ function renderCreditoVsLiquidoPorCategoria(){
     .slice(0,10);
 
   if(filas.length===0){
-    el.innerHTML='<div class="empty" style="padding:1.5rem">No usaste tarjeta de crédito en ninguna categoría este mes.</div>';
+    el.innerHTML='<div class="empty" style="padding:1.5rem">No has comprado con tarjeta en este ciclo.</div>';
     return;
   }
 

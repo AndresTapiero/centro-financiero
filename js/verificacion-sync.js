@@ -4,13 +4,15 @@ const SYNC_COOLDOWN_MS=8000; // evita disparar de más y agotar el límite de so
 async function syncNow(){
   // En modo demo los datos son ficticios: sincronizar los reemplazaría por los reales sin salir del demo.
   if(typeof modoDemo!=='undefined'&&modoDemo)return;
+  if(!hayInternet())return pintarRed();
+  if(datosDeCopia)return reconectar();
   const statusEl=document.getElementById('sync-status');
   const ahoraMs=Date.now();
   if(ahoraMs-lastSyncAttempt<SYNC_COOLDOWN_MS){
     statusEl.style.display='block';
     statusEl.style.opacity='1';
     statusEl.className='sync-status';
-    statusEl.textContent='Ya sincronizado hace un momento — espera unos segundos';
+    statusEl.textContent='Tus datos ya están al día';
     setTimeout(()=>{statusEl.style.opacity='0.35'},1500);
     return;
   }
@@ -24,7 +26,7 @@ async function syncNow(){
   }
   const activeTabBtn=document.querySelector('.nav-item.active');
   const activeTab=activeTabBtn?activeTabBtn.getAttribute('onclick').match(/'(\w+)'/)[1]:'cuentas';
-  statusEl.textContent='Sincronizando…';
+  statusEl.textContent='Actualizando…';
   statusEl.style.opacity='1';
   statusEl.className='sync-status';
   try{
@@ -94,6 +96,8 @@ async function syncNow(){
     }catch(e){ resP=null; registrarErrorDiagnostico('fin_pendientes (sync)',e); }
 
     // Si las 3 lecturas críticas funcionaron, ya tenemos los datos reales en memoria: se desbloquea el guardado
+    if(resA!==null)aplicarCola('cuentas');
+    if(resE!==null)aplicarCola('movimientos');
     if(resE!==null&&resA!==null&&resP!==null)cargaConFallos=false;
     const lecturasFallidas=[];
     if(resE===null)lecturasFallidas.push('movimientos');
@@ -112,7 +116,9 @@ async function syncNow(){
         target:Number(m.monto_objetivo),
         accumulated:m.tipo==='categoria'?Number(m.acumulado):undefined,
         color:m.color||undefined,
+        deadline:m.fecha_objetivo||fechasMetaLocales()[m.id]||null, // sin esto, al actualizar se perdían las fechas límite
       }));
+      aplicarCola('metas');
       goals.filter(g=>g.type==='categoria').forEach(g=>{ if(g.color)COLORS[g.cat]=g.color; });
     }catch(e){ registrarErrorDiagnostico('fin_metas (sync)',e); }
 
@@ -127,16 +133,17 @@ async function syncNow(){
     if(activeTab==='metricas')renderMetrics();
     const ahora=new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit'}).format(new Date());
     if(lecturasFallidas.length>0){
-      statusEl.textContent=`No se pudo sincronizar ${lecturasFallidas.join(', ')}. Lo que ves en pantalla podría no ser lo más reciente.`;
+      statusEl.textContent=`No se pudo actualizar: ${lecturasFallidas.join(', ')}. Puede que no veas lo más reciente.`;
       statusEl.className='sync-status error';
     }else{
-      statusEl.textContent=`✓ Sincronizado ${ahora}`;
+      statusEl.textContent=`✓ Al día · ${ahora}`;
       statusEl.className='sync-status ok';
       setTimeout(()=>{statusEl.style.opacity='0.35'},2000);
+      subirCola();
     }
   }catch(err){
     registrarErrorDiagnostico('syncNow (error general)',err);
-    statusEl.textContent='⚠ Ocurrió un error al sincronizar. Ve a Diagnóstico para más detalles.';
+    statusEl.textContent='No se pudo actualizar. Mira el detalle en Diagnóstico.';
     statusEl.className='sync-status error';
   }
 }

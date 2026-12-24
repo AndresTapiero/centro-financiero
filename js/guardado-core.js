@@ -1,6 +1,6 @@
 let entries=[];
 let pendingSaves=0; // contador de guardados en curso — evita que la sincronización pise cambios recién hechos
-const BUILD_VERSION='2026-12-24.subir-de-nivel'; // súbelo cada vez que se publique una versión nueva — sirve para confirmar que celular y PC corren el mismo código
+const BUILD_VERSION='2026-12-24.sin-internet'; // súbelo cada vez que se publique una versión nueva — sirve para confirmar que celular y PC corren el mismo código
 
 let ultimoErrorGuardado=null;
 
@@ -34,26 +34,27 @@ async function leerTodosLosMovimientos(){
 }
 
 async function reintentarCarga(){
-  cargaConFallos=false; // se re-evalúa durante la carga: si vuelve a fallar, se reactiva solo
+  mostrarCarga();
   await loadData();
-  if(!cargaConFallos){
-    await customConfirm('✓ Datos cargados correctamente. El guardado está desbloqueado.');
-  }else{
-    await customConfirm('⚠ El servidor sigue fallando — tus datos NO se pudieron traer todavía. El guardado sigue bloqueado por seguridad. Espera unos minutos y reintenta.');
-  }
+  if(document.getElementById('carga-fallida').style.display==='none')
+    datosDeCopia||cargaConFallos?toastError('Todavía no hay conexión con tus datos. Inténtalo en unos minutos.'):avisarGuardado('✓ Tus datos están al día');
 }
 
 async function cerrarSesion(){
-  const confirmado=await customConfirm('¿Cerrar sesión?\n\nTendrás que volver a iniciar sesión con tu correo y contraseña la próxima vez.');
-  if(!confirmado)return;
-  await sb.auth.signOut();
+  const n=colaPropia().length;
+  const aviso=n?`Tienes ${n===1?'1 movimiento':`${n} movimientos`} sin subir. ${n===1?'Se queda':'Se quedan'} en este celular y ${n===1?'sube':'suben'} cuando vuelvas a entrar con esta cuenta.`
+    :'Para volver a entrar necesitas tu correo, tu contraseña e internet.';
+  if(!await customConfirm(`¿Cerrar sesión?\n\n${aviso}`,{textoSi:'Cerrar sesión'}))return;
+  await borrarCopias(); // tus datos no se quedan en un dispositivo sin sesión
+  try{ await conLimite(sb.auth.signOut(),5000); }catch(e){}
+  localStorage.removeItem(CLAVE_SESION); // sin internet, Supabase no la borra: aquí se cierra igual
   location.reload();
 }
 
 async function renderDiagnostico(){
   const emailEl=document.getElementById('diagnostico-email');
   if(emailEl){
-    const {data}=await sb.auth.getUser();
+    const {data}=await sb.auth.getUser().catch(()=>({}));
     emailEl.textContent=data?.user?.email||'—';
   }
 
@@ -95,7 +96,7 @@ async function renderDiagnostico(){
   if(errEl){
     errEl.textContent=ultimoErrorGuardado
       ? `Clave: ${ultimoErrorGuardado.key}\nMensaje: ${ultimoErrorGuardado.mensaje}\nHora: ${ultimoErrorGuardado.hora}`
-      : 'Sin errores registrados en esta sesión todavía.';
+      : 'Sin errores desde que abriste la app.';
   }
 }
 

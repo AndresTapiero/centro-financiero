@@ -229,7 +229,7 @@ async function resolverEditPendienteModal(confirmado){
     respaldo.forEach(({x,amount,date,acc})=>{ x.amount=amount; x.date=date; x.acc=acc; });
     renderPendientes(); updateNetWorth();
     registrarErrorDiagnostico('fin_pendientes (editar)',e);
-    toastError('No se pudo guardar el cambio — quedó como estaba');
+    toastError('No se guardó el cambio. El pendiente sigue como estaba.');
     return;
   }
   // Para los ciclos que vienen: dejar este monto y día, o volver a los de fábrica si desmarcaste la casilla
@@ -248,8 +248,8 @@ async function resolverEditPendienteModal(confirmado){
     }else return;
     const enNube=await guardarRecurrentesMontos();
     const fmtR=ACCOUNTS_META[p.acc]&&ACCOUNTS_META[p.acc].currency==='USD'?fmtUSD:fmtCOP;
-    if(enNube)avisarGuardado(aplicar?`✓ Los próximos meses: ${fmtR(nuevoMonto)}${dia?`, día ${dia}`:''}`:'✓ Los próximos meses vuelven a lo de fábrica');
-    else toastError('⚠ Guardado solo en este dispositivo — falta correr sql/recurrentes-montos.sql en Supabase');
+    if(enNube)avisarGuardado(aplicar?`✓ Los próximos meses: ${fmtR(nuevoMonto)}${dia?`, día ${dia}`:''}`:'✓ Los próximos meses vuelven al monto original');
+    else toastError('Quedó solo en este celular: falta correr sql/recurrentes-montos.sql en Supabase.');
   }
 }
 
@@ -286,7 +286,7 @@ async function payPendiente(id){
     registrarErrorDiagnostico('fin_movimientos (pagar pendiente)',e);
     const statusEl=document.getElementById('sync-status');
     statusEl.style.display='block'; statusEl.style.opacity='1';
-    statusEl.textContent='No se pudo registrar el pago — el pendiente sigue ahí, no se cambió ningún saldo. Revisa Diagnóstico.';
+    statusEl.textContent='No se registró el pago. El pendiente y tus saldos siguen igual.';
     statusEl.className='sync-status error';
     return;
   }
@@ -346,10 +346,10 @@ function onTransferAccChange(){
   if(mismaMoneda){
     trmInp.style.display='none';
     trmInp.value='';
-    hint.textContent='Misma moneda — se transfiere el monto exacto, sin TRM.';
+    hint.textContent='Las dos cuentas usan la misma moneda: llega el monto exacto.';
   }else{
     trmInp.style.display='block';
-    hint.textContent='Si dejas "Monto recibido" vacío, se calcula automático con la TRM.';
+    hint.textContent='Si dejas vacío «Monto recibido», lo calculamos con la TRM.';
   }
 }
 
@@ -508,7 +508,7 @@ async function doTransfer(){
     setTimeout(()=>{statusEl.style.opacity='0.35'},1500);
   }else{
     const faltante=[!okEntries&&'el movimiento',!okAccounts&&'el saldo',!okTrm&&'la TRM'].filter(Boolean).join(' y ');
-    statusEl.textContent=`Los números en pantalla ya cambiaron, pero no se pudo guardar ${faltante} en la nube. Ve a Diagnóstico y reintenta antes de cerrar la app.`;
+    statusEl.textContent=`No se guardó ${faltante}. No cierres la app: abre Diagnóstico en tu menú y toca «Guardar y verificar».`;
     statusEl.className='sync-status error';
   }
 }
@@ -642,7 +642,7 @@ async function resolverAbono(confirmado){
     fila=data;
   }catch(e){
     registrarErrorDiagnostico('fin_movimientos (abono a capital)',e);
-    toastError('No se pudo registrar el abono — no se cambió ningún saldo');
+    toastError('No se registró el abono. Tus saldos no cambiaron.');
     return;
   }
   accounts[origen]=redondear3(accounts[origen]-monto);

@@ -126,6 +126,7 @@ function activarModoDemo() {
   if(typeof renderGoals==='function') renderGoals();
 
   document.getElementById('demo-banner').style.display = 'flex';
+  if(typeof pintarRed==='function')pintarRed();
   document.getElementById('demo-toggle-btn').textContent = 'Desactivar modo demo';
   document.body.classList.add('modo-demo');
 
@@ -142,6 +143,6 @@ function desactivarModoDemo() {
   document.getElementById('demo-banner').style.display = 'none';
   document.getElementById('demo-toggle-btn').textContent = 'Modo demo';
   document.body.classList.remove('modo-demo');
-  document.getElementById('loading-gate').style.display = 'flex';
+  mostrarCarga();
   loadData();
 }

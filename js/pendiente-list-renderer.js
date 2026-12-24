@@ -88,7 +88,7 @@ class PendienteListRenderer {
   }
 
   render(){
-    if(this.pendientes.length === 0) return '<div class="empty">Sin pendientes — todo al día</div>';
+    if(this.pendientes.length === 0) return '<div class="empty"><img class="render" src="img/calendario.webp" alt="">Estás al día. No tienes nada por pagar.</div>';
     const { grupos, sinFecha } = this.agruparPorFecha();
     let html = '';
     for(const [fecha, items] of grupos){

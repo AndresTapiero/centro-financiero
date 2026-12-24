@@ -136,7 +136,7 @@ async function addEntry(seguirAgregando,alGuardar){
         if(!vehiculos.includes(nuevoVeh)){
           vehiculos.push(nuevoVeh);
           populateVehiculoSelect();
-          await saveConfiguracion();
+          if(hayInternet())await saveConfiguracion();
         }
         document.getElementById('inp-vehiculo-nuevo').value='';
       }
@@ -145,64 +145,36 @@ async function addEntry(seguirAgregando,alGuardar){
     }
   }
 
-  // Guardamos primero el movimiento en Supabase; solo si funciona tocamos el saldo local —
-  // así nunca queda un saldo cambiado sin su movimiento correspondiente (o viceversa).
-  let nuevoId;
-  let isOffline=false;
+  // Primero se guarda el movimiento (en la base o, sin internet, en la cola de este dispositivo);
+  // solo si queda guardado se toca el saldo — así nunca hay un saldo sin su movimiento, ni al revés.
+  const fila={
+    user_id:currentUserId,fecha:date,nombre:name,monto:amount,moneda_override:entryCurrency||null,
+    categoria:cat,account_id:accountIdBySlug[acc],tx_type:type,vehiculo:vehiculoTag||null,
+  };
+  const uid=nuevoUid();
+  const metaGoal=goals.find(g=>g.type==='categoria'&&g.cat===cat);
+  const montoCOP=entryCurrency==='COP'?amount:(meta.currency==='USD'?amount*accounts.trm:amount);
+  const efectoMeta=type==='gasto'?montoCOP:-montoCOP;
+  // En demo nada va a la cola: al volver la red se subiría a tu base real
+  const sinBase=!modoDemo&&(!hayInternet()||cargaConFallos);
+  let nuevoId=null, porSubir=false;
   try{
-    const {data:fila,error}=await sb.from('fin_movimientos').insert({
-      user_id:currentUserId,
-      fecha:date,
-      nombre:name,
-      monto:amount,
-      moneda_override:entryCurrency||null,
-      categoria:cat,
-      account_id:accountIdBySlug[acc],
-      tx_type:type,
-      vehiculo:vehiculoTag||null,
-    }).select().single();
-    if(error)throw error;
-    nuevoId=fila.id;
-  }catch(e){
-    // Si no hay conexión, intentar guardar offline
-    // En demo no se encola nada sin conexión: al volver la red se subiría a tu base real
-    if(!navigator.onLine && db && !(typeof modoDemo!=="undefined"&&modoDemo)){
-      console.log('📴 Sin conexión - guardando offline...');
-      isOffline=true;
-      try{
-        const localId=await saveMovimientoOffline({
-          fecha:date,
-          nombre:name,
-          monto:amount,
-          moneda_override:entryCurrency||null,
-          categoria:cat,
-          account_id:accountIdBySlug[acc],
-          tx_type:type,
-          vehiculo:vehiculoTag||null,
-        });
-        nuevoId=`offline-${localId}`;
-        const statusEl=document.getElementById('sync-status');
-        statusEl.style.display='block'; statusEl.style.opacity='1';
-        statusEl.textContent='Guardado offline - se sincronizará cuando haya conexión';
-        statusEl.className='sync-status warn';
-      }catch(offlineError){
-        registrarErrorDiagnostico('offline storage',offlineError);
-        const statusEl=document.getElementById('sync-status');
-        statusEl.style.display='block'; statusEl.style.opacity='1';
-        statusEl.textContent='No se pudo guardar - revisa Diagnóstico';
-        statusEl.className='sync-status error';
-        toastError('No se guardó. Revisa tu conexión e inténtalo otra vez.');
-      return false;
-      }
-    }else{
-      registrarErrorDiagnostico('fin_movimientos (crear)',e);
-      const statusEl=document.getElementById('sync-status');
-      statusEl.style.display='block'; statusEl.style.opacity='1';
-      statusEl.textContent='No se pudo guardar el movimiento — revisa Diagnóstico';
-      statusEl.className='sync-status error';
-      toastError('No se guardó. Revisa tu conexión e inténtalo otra vez.');
-        return false;
+    if(!sinBase){
+      const r=await insertarMovimiento(fila,uid);
+      if(!r.error)nuevoId=r.id;
+      // Con ids numéricos no se puede saber si alcanzó a entrar: reintentarlo podría duplicarlo
+      else if(modoDemo||!esErrorDeRed(r.error)||(hayInternet()&&!_aceptaIdPropio()))throw r.error;
     }
+    if(nuevoId===null){
+      await encolarMovimiento({...fila,uid,slug:acc,
+        efecto:redondear3((meta.type==='credito'?1:-1)*sign*nativeAmount),
+        ...(metaGoal?{metaId:metaGoal.id,efectoMeta}:{})});
+      nuevoId=uid; porSubir=true;
+    }
+  }catch(e){
+    registrarErrorDiagnostico('fin_movimientos (crear)',e);
+    toastError(esErrorDeRed(e)?'No se guardó: falló la conexión. Inténtalo otra vez.':'No se guardó. Inténtalo otra vez; si se repite, mira Diagnóstico.');
+    return false;
   }
 
   if(meta.type==='credito'){
@@ -211,14 +183,12 @@ async function addEntry(seguirAgregando,alGuardar){
     accounts[acc]=redondear3(accounts[acc]-(sign*nativeAmount));
   }
 
-  entries.unshift({id:nuevoId,date,name,amount,cat,acc,txType:type,...(entryCurrency?{currency:entryCurrency}:{}),...(vehiculoTag?{vehiculo:vehiculoTag}:{})});
+  entries.unshift({id:nuevoId,date,name,amount,cat,acc,txType:type,...(entryCurrency?{currency:entryCurrency}:{}),...(vehiculoTag?{vehiculo:vehiculoTag}:{}),...(porSubir?{porSubir:true}:{})});
   if(typeof alGuardar==='function')alGuardar(entries[0]);
 
-  const metaGoal=goals.find(g=>g.type==='categoria'&&g.cat===cat);
   if(metaGoal){
-    const montoCOP=entryCurrency==='COP'?amount:(meta.currency==='USD'?amount*accounts.trm:amount);
-    metaGoal.accumulated=(metaGoal.accumulated||0)+(type==='gasto'?montoCOP:-montoCOP);
-    await actualizarAcumuladoMeta(metaGoal);
+    metaGoal.accumulated=(metaGoal.accumulated||0)+efectoMeta;
+    if(!porSubir)await actualizarAcumuladoMeta(metaGoal);
   }
 
   document.getElementById('inp-name').value='';
@@ -228,21 +198,20 @@ async function addEntry(seguirAgregando,alGuardar){
   document.getElementById('month-select').value=currentMonth;
   fillAccountInputs();
   render();
-  try{
-    await saveAccountsData();
-  }catch(e){}
+  if(porSubir)pintarRed(); // el saldo de la nube se actualiza cuando el movimiento suba
+  else try{ await saveAccountsData(); }catch(e){}
   if(seguirAgregando){
     // Deja cuenta/categoría/fecha tal como están (lo normal es seguir registrando cosas parecidas) y solo enfoca el nombre
     document.getElementById('inp-name').focus();
     const statusEl=document.getElementById('sync-status');
     statusEl.style.display='block'; statusEl.style.opacity='1';
-    statusEl.textContent='✓ Guardado — listo para el siguiente';
+    statusEl.textContent='✓ Guardado. Escribe el siguiente.';
     statusEl.className='sync-status ok';
     setTimeout(()=>{statusEl.style.opacity='0.35'},1200);
   }else{
     cerrarModalNuevoMovimiento();
   }
-  if(typeof avisarMovimientoGuardado==='function')avisarMovimientoGuardado(nuevoId,isOffline);
+  if(typeof avisarMovimientoGuardado==='function')avisarMovimientoGuardado(nuevoId,porSubir);
   return true;
 }
 
@@ -328,7 +297,7 @@ async function fixCurrency(id){
     avisarGuardado('✓ Moneda corregida');
   }catch(err){
     registrarErrorDiagnostico('fin_movimientos (corregir moneda)',err);
-    toastError('⚠ No se guardó el cambio en la base — revisa Diagnóstico');
+    toastError('No se guardó el cambio. Al recargar verás el dato anterior.');
   }
   if(corregirSaldo){ try{ await saveAccountsData(); }catch(err){} }
 }
@@ -398,7 +367,7 @@ async function fixCurrencyTodos(){
     avisarGuardado(`✓ ${lista.length} movimientos corregidos`);
   }catch(err){
     registrarErrorDiagnostico('fin_movimientos (corregir moneda en lote)',err);
-    toastError('⚠ No se pudieron guardar todas las correcciones — revisa Diagnóstico');
+    toastError('Algunas correcciones no se guardaron. Revisa la lista e inténtalo otra vez.');
   }
   if(corregirSaldo){ try{ await saveAccountsData(); }catch(err){} }
 }
@@ -572,7 +541,7 @@ async function resolverEditEntryModal(confirmado){
     }
   }catch(err){
     registrarErrorDiagnostico('fin_movimientos (editar)',err);
-    toastError('⚠ El cambio no se guardó en la base — al recargar volverá como estaba. Revisa Diagnóstico');
+    toastError('No se guardó el cambio. Al recargar verás el dato anterior.');
   }
 }
 
@@ -624,7 +593,7 @@ async function moverMovimientoACategoria(id,nuevaCat){
     if(metaNueva)metaNueva.accumulated=(metaNueva.accumulated||0)-montoCOP;
     render();
     registrarErrorDiagnostico('fin_movimientos (mover categoría)',err);
-    toastError('⚠ No se pudo mover: la base no aceptó el cambio — revisa Diagnóstico');
+    toastError('No se pudo cambiar la categoría. Sigue como estaba.');
   }
 }
 
@@ -657,10 +626,27 @@ function _revertirSaldoDeEntry(e){
   else{ accounts[e.acc]=redondear3(accounts[e.acc]+(sign*movido)); }
 }
 
+/** Borra un movimiento que aún no ha subido: solo existe en este dispositivo, así que no necesita internet. */
+async function quitarMovimientoPorSubir(e,sinPreguntar){
+  const item=colaMovs.find(m=>m.uid===e.id||m.cloudId===e.id);
+  if(!item||subiendoCola||item.status==='subido'){ toastError('Este movimiento se está subiendo. Inténtalo en unos segundos.'); return false; }
+  if(sinPreguntar!==true&&!await customConfirm(`¿Eliminar "${e.name}"?\n\nAún no se ha subido. El saldo vuelve a como estaba.`,{textoSi:'Sí, eliminar'}))return false;
+  if(subiendoCola||!colaMovs.includes(item)){ toastError('Este movimiento acaba de subirse. Inténtalo otra vez.'); return false; }
+  await sacarDeCola(item);
+  accounts[item.slug]=redondear3(accounts[item.slug]-item.efecto);
+  const g=item.metaId!=null&&goals.find(x=>String(x.id)===String(item.metaId));
+  if(g)g.accumulated=(g.accumulated||0)-item.efectoMeta;
+  entries=entries.filter(x=>x!==e);
+  fillAccountInputs(); render(); pintarRed();
+  return true;
+}
+
 async function deleteEntry(id,sinPreguntar=false){
   const e=entries.find(x=>x.id===id);
   if(!e)return false;
   if(esPrestamo(e)&&typeof prestamoDeMovimiento==='function'&&prestamoDeMovimiento(e)){ await avisarMovimientoDePrestamo(); return false; }
+  if(e.porSubir)return quitarMovimientoPorSubir(e,sinPreguntar);
+  if(typeof exigirInternet==='function'&&!exigirInternet('eliminar'))return false;
   const meta=ACCOUNTS_META[e.acc];
   const montoStr=(e.currency||meta.currency)==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);
 
@@ -670,8 +656,8 @@ async function deleteEntry(id,sinPreguntar=false){
   const pareja=parejaDeTransferencia(e);
   const metaPareja=pareja?ACCOUNTS_META[pareja.acc]:null;
   const mensaje=pareja
-    ? `¿Eliminar esta transferencia?\n\n"${e.name}"\n${fmtDate(e.date)}\n\nSe revertirá el saldo de ${meta.label} Y de ${metaPareja.label} — las dos cuentas que participaron.`
-    : `¿Eliminar este movimiento?\n\n"${e.name}"\n${montoStr} — ${meta.label}\n${fmtDate(e.date)}\n\nEsto también revertirá el saldo de la cuenta afectada.`;
+    ? `¿Eliminar esta transferencia?\n\n"${e.name}"\n${fmtDate(e.date)}\n\nLos saldos de ${meta.label} y ${metaPareja.label} vuelven a como estaban.`
+    : `¿Eliminar este movimiento?\n\n"${e.name}"\n${montoStr} — ${meta.label}\n${fmtDate(e.date)}\n\nEl saldo de la cuenta vuelve a como estaba.`;
   const confirmado=sinPreguntar===true||await customConfirm(mensaje);
   if(!confirmado)return false;
 

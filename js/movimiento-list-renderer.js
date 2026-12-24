@@ -84,6 +84,7 @@ class MovimientoListRenderer {
             <div class="entry-name">${esAnomalia ? '⚠️ ' : ''}${esc(e.name)}</div>
             ${this.agruparPor === 'cuenta' ? `<span class="entry-date">${fmtDate(e.date)}</span> ` : ''}
             <span class="entry-cat" style="background:${c}22;color:${c}">${scat(e.cat)}</span>
+            ${e.porSubir ? '<span class="por-subir">Por subir</span>' : ''}
           </div>
           <div class="entry-amount-group">
             <span class="entry-amount" style="color:${esAnomalia ? 'var(--danger)' : isIncome ? 'var(--accent)' : 'var(--text)'}">${isIncome ? '+' : ''}${amtStr}</span>
@@ -95,7 +96,7 @@ class MovimientoListRenderer {
 
   /** HTML completo: un encabezado con subtotal seguido de sus movimientos, por cada grupo */
   render(){
-    if(this.entries.length === 0) return '<div class="empty">Sin movimientos</div>';
+    if(this.entries.length === 0) return '<div class="empty"><img class="render" src="img/libreta.webp" alt="">Aún no hay movimientos aquí.<br>Toca + para registrar el primero.</div>';
     let html = '';
     for(const [clave, items] of this.agrupar()){
       html += this.renderEncabezadoGrupo(clave, items);

@@ -10,6 +10,11 @@ let cargaConFallos=false; // true si alguna lectura falló durante loadData — 
  */
 let nombresRenombrados=[]; // slugs de cuentas de fábrica con nombre propio; se pintan al terminar de cargar
 
+/** Rechaza si la promesa tarda más de ms: con mala señal, una petición puede quedarse colgada un minuto. */
+function conLimite(promesa,ms){
+  return Promise.race([promesa,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout: la base no respondió')),ms))]);
+}
+
 async function cargarRecurrentesMontos(){
   let local={};
   try{ local=JSON.parse(localStorage.getItem(CLAVE_RECURRENTES_LOCAL)||'{}')||{}; }catch(e){}
@@ -39,15 +44,31 @@ async function guardarRecurrentesMontos(){
   }
 }
 
-async function loadData(){
+/** Sin base a mano: la copia de este dispositivo o, si no hay, una pantalla que lo dice claro (nunca datos de ejemplo). */
+async function cargarSinBase(error){
+  cargaRechazada=!!error&&!esErrorDeRed(error);
+  cargaConFallos=true; // mientras tanto no se escribe en la nube; lo nuevo va a la cola
+  document.getElementById('sync-status').style.display='none';
+  if(await usarCopia()){ await terminarCarga(); return; }
+  mostrarCargaFallida();
+}
+
+/** sinRed: ya sabemos que la base no responde; se va directo a la copia. */
+async function loadData(sinRed){
   const statusEl=document.getElementById('sync-status');
+  await colaLista;
+  if(sinRed===true||!hayInternet())return cargarSinBase();
+  cargaConFallos=false;
+  nombresRenombrados=[];
+  statusEl.style.display='';
   try{
-    let resA=null,resAFallo=false;
+    let resA=null,resAFallo=null;
     try{
-      const {data,error}=await sb.from('fin_accounts').select('*').eq('archived',false);
+      const {data,error}=await conLimite(sb.from('fin_accounts').select('*').eq('archived',false),12000);
       if(error)throw error;
       resA=data;
-    }catch(e){ resAFallo=true; cargaConFallos=true; registrarErrorDiagnostico('fin_accounts (Supabase)',e); }
+    }catch(e){ resAFallo=e; cargaConFallos=true; registrarErrorDiagnostico('fin_accounts (Supabase)',e); }
+    if(resAFallo)return cargarSinBase(resAFallo);
     if(resA){
       accounts={};
       resA.forEach(row=>{
@@ -72,11 +93,9 @@ async function loadData(){
       }catch(e){ registrarErrorDiagnostico('fin_configuracion (lectura TRM/vehículos)',e); }
       await cargarRecurrentesMontos();
       nombresRenombrados.forEach(k=>aplicarNombreCuentaEnPantalla(k));
-    }else{
-      accounts=Object.assign({},SEED_ACCOUNTS);
     }
 
-    let resFallo=false;
+    let resFallo=null;
     try{
       const {data:movs,error:errMovs}=await leerTodosLosMovimientos();
       if(errMovs)throw errMovs;
@@ -91,7 +110,8 @@ async function loadData(){
         ...(m.moneda_override?{currency:m.moneda_override}:{}),
         ...(m.vehiculo?{vehiculo:m.vehiculo}:{}),
       }));
-    }catch(e){ resFallo=true; cargaConFallos=true; entries=SEED_ENTRIES.slice(); registrarErrorDiagnostico('fin_movimientos (lectura)',e); }
+    }catch(e){ resFallo=e; registrarErrorDiagnostico('fin_movimientos (lectura)',e); }
+    if(resFallo)return cargarSinBase(resFallo);
 
     try{
       const {data:topes,error:errTopes}=await sb.from('fin_presupuesto_topes').select('*');
@@ -138,24 +158,26 @@ async function loadData(){
       prestamos=(prs||[]).map(prestamoDesdeFila);
     }catch(e){ prestamos=[]; registrarErrorDiagnostico('fin_prestamos (lectura)',e); }
 
+    datosDeCopia=false;
+    ['cuentas','movimientos','metas'].forEach(aplicarCola); // lo que registraste sin internet y aún no sube
     if(cargaConFallos){
-      statusEl.innerHTML='⚠ No pudimos cargar tus datos reales — estás viendo un ejemplo. <a href="#" onclick="event.preventDefault();reintentarCarga()" style="color:inherit;text-decoration:underline">Toca para reintentar</a>';
+      statusEl.innerHTML='No se cargaron tus pendientes. <a href="#" onclick="event.preventDefault();reintentarCarga()" style="color:inherit;text-decoration:underline">Reintentar</a>';
       statusEl.className='sync-status error';
     }else{
-      statusEl.textContent='✓ Sincronizado';
+      statusEl.textContent='✓ Al día';
       statusEl.className='sync-status ok';
       setTimeout(()=>{statusEl.style.opacity='0.35'},1200);
     }
-
-    await archiveOldMonths(); // mueve meses viejos fuera del archivo "caliente"
   }catch(err){
-    cargaConFallos=true; // datos de ejemplo en pantalla — el guardado queda bloqueado hasta una carga/sincronización exitosa
-    entries=SEED_ENTRIES.slice();
-    accounts=Object.assign({},SEED_ACCOUNTS);
-    pendientes=[];
-    statusEl.innerHTML='⚠ No se pudieron cargar tus datos. Para tu seguridad, no se guardará nada hasta que la carga funcione. <a href="#" onclick="event.preventDefault();reintentarCarga()" style="color:inherit;text-decoration:underline">Toca para reintentar</a>';
-    statusEl.className='sync-status error';
+    registrarErrorDiagnostico('carga de datos',err);
+    return cargarSinBase(err);
   }
+  await terminarCarga();
+  subirCola();
+}
+
+/** Pinta la app con lo que haya quedado en memoria (de la nube o de la copia). */
+async function terminarCarga(){
   fillAccountInputs();
   populateMonthSelector();
   await autoSeedRecurrentes();
@@ -168,23 +190,14 @@ async function loadData(){
   if(typeof actualizarBadgePendientes==='function') actualizarBadgePendientes();
   if(typeof mostrarNotificacionPendientes==='function') mostrarNotificacionPendientes();
   if(typeof actualizarBtnNotif==='function') actualizarBtnNotif();
-  document.getElementById('loading-gate').style.display='none';
+  ocultarCarga();
+  pintarRed();
   revisarMetasCumplidas(true);
   revisarUmbrales(true); // deja registrado el estado de hoy sin avisar de lo que ya estaba
 }
 
 async function autoSeedRecurrentes(){
-  if(cargaConFallos){
-    // No confiamos en que 'pendientes' o 'entries' representen la realidad — no sembramos ni guardamos nada este ciclo.
-    const statusEl=document.getElementById('sync-status');
-    if(statusEl){
-      statusEl.style.display='block';
-      statusEl.textContent='⚠ La carga quedó incompleta, así que no se agregaron pendientes automáticos este mes.';
-      statusEl.className='sync-status error';
-      setTimeout(()=>{statusEl.style.opacity='0.35'},4000);
-    }
-    return;
-  }
+  if(cargaConFallos)return; // sin la base completa no se sabe qué pendientes ya existen: sembrar podría duplicarlos
   const mesActual=cicloActual();
   let seeded=[];
   try{
@@ -230,7 +243,7 @@ async function autoSeedRecurrentes(){
   }catch(e){ registrarErrorDiagnostico('fin_configuracion (guardar seeded_months)',e); }
   if(agregados>0){
     const statusEl=document.getElementById('sync-status');
-    statusEl.textContent=`✓ ${agregados} pendientes recurrentes cargados para este mes`;
+    statusEl.textContent=`✓ ${agregados} pendientes de cada mes agregados`;
     statusEl.style.opacity='1';
   }
 }

@@ -31,6 +31,14 @@ function prestamoDeMovimiento(e){
   return prestamos.find(p=>_mismoId(p.movId,e.id)||(p.abonos||[]).some(a=>_mismoId(a.mov_id,e.id)))||null;
 }
 
+/** El motivo de un fallo en palabras; el código de la base queda entre paréntesis para poder rastrearlo. */
+function motivoFallo(e){
+  if(esErrorDeRed(e))return'falló la conexión';
+  if(e&&e.code==='42501')return'la base no dio permiso (42501)';
+  if(e&&(e.code==='42P01'||e.code==='PGRST205'))return`falta crear la tabla en la base (${e.code})`;
+  return`la base lo rechazó (${(e&&e.code)||'sin código'})`;
+}
+
 function _cerrarModalPrestamo(id){ document.getElementById(id).style.display='none'; }
 
 /** Vuelve a leer los préstamos de la base y repinta (red de seguridad tras guardar). */
@@ -114,7 +122,6 @@ async function confirmarPrestar(){
     const seguir=await customConfirm(`${meta.label} tiene ${_fmtMonto(accounts[acc]||0,meta.currency)} y vas a prestar ${_fmtMonto(monto,meta.currency)}. Quedaría en negativo. ¿Registrar de todos modos?`,{textoSi:'Sí, registrar'});
     if(!seguir)return;
   }
-  _cerrarModalPrestamo('prestar-modal');
   // 1) El registro del préstamo primero: si falta la tabla (sql/prestamos.sql) falla ANTES de mover plata
   let fila;
   try{
@@ -123,7 +130,7 @@ async function confirmarPrestar(){
     fila=data;
   }catch(e){
     registrarErrorDiagnostico('fin_prestamos (crear)',e);
-    toastError(`No se pudo guardar el préstamo (${e.code||'sin código'}: ${e.message||e}). No se movió ningún saldo.`);
+    toastError(`No se guardó el préstamo: ${motivoFallo(e)}. Tus saldos no cambiaron.`);
     return;
   }
   // 2) El movimiento que saca la plata de la cuenta
@@ -143,9 +150,10 @@ async function confirmarPrestar(){
     // Todo o nada: se deshace lo que alcanzó a guardarse
     try{ if(mov)await sb.from('fin_movimientos').delete().eq('id',mov.id); }catch(_){}
     try{ await sb.from('fin_prestamos').delete().eq('id',fila.id); }catch(_){}
-    toastError(`No se pudo registrar el préstamo (${e.code||'sin código'}: ${e.message||e}). No se movió ningún saldo.`);
+    toastError(`No se guardó el préstamo: ${motivoFallo(e)}. Tus saldos no cambiaron.`);
     return;
   }
+  _cerrarModalPrestamo('prestar-modal'); // solo cuando ya quedó guardado: si falla, lo escrito sigue ahí
   accounts[acc]=redondear3(accounts[acc]-monto);
   entries.unshift({id:mov.id,date:fecha,name:`Préstamo a ${persona}`,amount:monto,cat:CAT_PRESTAMO,acc,txType:'gasto'});
   prestamos.unshift({id:fila.id,persona,moneda:meta.currency,monto,fecha,nota:nota||'',movId:String(mov.id),abonos:[],saldado:false});
@@ -225,7 +233,6 @@ async function confirmarCobrar(){
     toastError(`⚠ Eso es más de lo que te deben (${_fmtMonto(pendiente,p.moneda)}). Ajusta el monto que descuenta.`);
     marcarInvalido(document.getElementById(mismaMoneda?'cobrar-recibido':'cobrar-aplicado')); return;
   }
-  _cerrarModalPrestamo('cobrar-modal');
   const nombre=`Cobro de ${p.persona}`;
   let mov;
   try{
@@ -242,9 +249,10 @@ async function confirmarCobrar(){
   }catch(e){
     registrarErrorDiagnostico('fin_prestamos (cobrar)',e);
     try{ if(mov)await sb.from('fin_movimientos').delete().eq('id',mov.id); }catch(_){}
-    toastError('No se pudo registrar el cobro — no se movió ningún saldo');
+    toastError(`No se guardó el cobro: ${motivoFallo(e)}. Tus saldos no cambiaron.`);
     return;
   }
+  _cerrarModalPrestamo('cobrar-modal');
   accounts[acc]=redondear3(accounts[acc]+recibido);
   entries.unshift({id:mov.id,date:fecha,name:nombre,amount:recibido,cat:CAT_PRESTAMO,acc,txType:'ingreso'});
   fillAccountInputs(); populateMonthSelector(); render();
@@ -290,14 +298,14 @@ async function darPorSaldado(id){
   const ok=await customConfirm(resto>0?`¿Dar por saldado el préstamo de ${p.persona}? Quedan ${_fmtMonto(resto,p.moneda)} sin cobrar, que dejarás de contar como por cobrar.`:`¿Dar por saldado el préstamo de ${p.persona}?`,{textoSi:'Sí, saldado'});
   if(!ok)return;
   try{ await _guardarEstadoPrestamo(p,{saldado:true}); p.saldado=true; }
-  catch(e){ registrarErrorDiagnostico('fin_prestamos (saldar)',e); toastError('No se pudo guardar el cambio'); return; }
+  catch(e){ registrarErrorDiagnostico('fin_prestamos (saldar)',e); toastError('No se guardó el cambio. Inténtalo otra vez.'); return; }
   _cerrarModalPrestamo('prestamo-detalle-modal'); renderPrestamos(); updateNetWorth();
 }
 async function reabrirPrestamo(id){
   const p=prestamos.find(x=>_mismoId(x.id,id));
   if(!p)return;
   try{ await _guardarEstadoPrestamo(p,{saldado:false}); p.saldado=false; }
-  catch(e){ registrarErrorDiagnostico('fin_prestamos (reabrir)',e); toastError('No se pudo guardar el cambio'); return; }
+  catch(e){ registrarErrorDiagnostico('fin_prestamos (reabrir)',e); toastError('No se guardó el cambio. Inténtalo otra vez.'); return; }
   _cerrarModalPrestamo('prestamo-detalle-modal'); renderPrestamos(); updateNetWorth();
 }
 
@@ -320,7 +328,7 @@ async function deshacerCobro(id,idx){
   if(!ok)return;
   const abonos=p.abonos.filter((_,i)=>i!==idx);
   try{ await _guardarEstadoPrestamo(p,{abonos,saldado:false}); }
-  catch(e){ registrarErrorDiagnostico('fin_prestamos (deshacer cobro)',e); toastError('No se pudo deshacer — no se cambió nada'); return; }
+  catch(e){ registrarErrorDiagnostico('fin_prestamos (deshacer cobro)',e); toastError('No se pudo deshacer. No cambió nada.'); return; }
   p.abonos=abonos; p.saldado=false;
   await _quitarMovimientoPrestamo(a.mov_id);
   fillAccountInputs(); render();
@@ -334,7 +342,7 @@ async function eliminarPrestamo(id){
   const ok=await customConfirm(`¿Eliminar el préstamo de ${p.persona}?\n\nSe borran el préstamo y sus ${(p.abonos||[]).length} cobro(s), y los saldos de las cuentas vuelven a como estaban antes de prestar.`);
   if(!ok)return;
   try{ const {error}=await sb.from('fin_prestamos').delete().eq('id',p.id); if(error)throw error; }
-  catch(e){ registrarErrorDiagnostico('fin_prestamos (eliminar)',e); toastError('No se pudo eliminar — no se cambió nada'); return; }
+  catch(e){ registrarErrorDiagnostico('fin_prestamos (eliminar)',e); toastError('No se pudo eliminar. No cambió nada.'); return; }
   for(const a of (p.abonos||[]))await _quitarMovimientoPrestamo(a.mov_id);
   await _quitarMovimientoPrestamo(p.movId);
   prestamos=prestamos.filter(x=>x!==p);

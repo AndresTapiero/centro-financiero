@@ -56,7 +56,9 @@ async function handleAccountFieldBlur(key){
   const newVal=redondear3(parseNum(el.value));
   const oldVal=accounts[key];
 
+  if(newVal!==oldVal&&!exigirInternet(key==='trm'?'cambiar la TRM':'ajustar un saldo')){ fillAccountInputs(); return; }
   if(key==='trm'){
+    if(newVal===oldVal){ fillAccountInputs(); return; }
     // La TRM no es un saldo — se aplica de inmediato y recalcula todo lo que dependa de ella
     accounts.trm=newVal;
     fillAccountInputs();
@@ -64,7 +66,7 @@ async function handleAccountFieldBlur(key){
     try{ await saveConfiguracion(); }catch(e){}
     const statusEl=document.getElementById('sync-status');
     statusEl.style.display='block';
-    statusEl.textContent=`✓ TRM actualizada a $${newVal.toLocaleString('es-CO')} — saldos USD recalculados`;
+    statusEl.textContent=`✓ TRM actualizada: $${newVal.toLocaleString('es-CO')}`;
     statusEl.className='sync-status ok';
     setTimeout(()=>{statusEl.style.display='none'},3000);
     return;
@@ -83,7 +85,7 @@ async function handleAccountFieldBlur(key){
 
   pendingAdjustment={key,oldVal,newVal,tipoMovimiento};
   document.getElementById('adjust-banner-text').innerHTML=
-    `<strong>${esc(meta.label)}:</strong> detecté un cambio de <strong>${deltaAbsStr}</strong> (${etiqueta}).<br>Saldo anterior: ${meta.currency==='USD'?fmtUSD(oldVal):fmtCOP(oldVal)} → nuevo: ${meta.currency==='USD'?fmtUSD(newVal):fmtCOP(newVal)}.<br>¿Confirmas y registro el movimiento?`;
+    `<strong>${esc(meta.label)}:</strong> cambiaste <strong>${deltaAbsStr}</strong> (${etiqueta}).<br>Antes: ${meta.currency==='USD'?fmtUSD(oldVal):fmtCOP(oldVal)} → ahora: ${meta.currency==='USD'?fmtUSD(newVal):fmtCOP(newVal)}.<br>¿Registramos la diferencia como un movimiento?`;
   document.getElementById('adjust-banner').style.display='block';
 }
 
@@ -113,7 +115,7 @@ async function confirmAdjustment(){
     registrarErrorDiagnostico('fin_movimientos (ajuste)',e);
     const statusEl=document.getElementById('sync-status');
     statusEl.style.display='block'; statusEl.style.opacity='1';
-    statusEl.textContent='No se pudo guardar el ajuste — revisa Diagnóstico';
+    statusEl.textContent='No se guardó el ajuste. El saldo sigue como estaba.';
     statusEl.className='sync-status error';
     return;
   }
@@ -149,11 +151,12 @@ function cancelAdjustment(){
  */
 function calcularSaldoHistorico(mesSeleccionado){
   const hoy=cicloActual();
-  if(mesSeleccionado>=hoy||cargaConFallos){
+  const sinDatos=cargaConFallos&&!(typeof datosDeCopia!=='undefined'&&datosDeCopia);
+  if(mesSeleccionado>=hoy||sinDatos){
     // Si el mes es el actual (o futuro), O si la carga de datos falló y "entries" podría ser
     // el seed de ejemplo (no tus movimientos reales), mostramos el saldo de hoy sin reconstruir —
     // reconstruir con datos que no son de fiar produciría un número sin sentido.
-    return {bruto:calcularSaldoDisponible(),esHistorico:false,fallo:cargaConFallos&&mesSeleccionado<hoy};
+    return {bruto:calcularSaldoDisponible(),esHistorico:false,fallo:sinDatos&&mesSeleccionado<hoy};
   }
   const cuentas=cuentasDeGastoDiario();
   const saldos={};
@@ -180,7 +183,7 @@ function calcularSaldoHistorico(mesSeleccionado){
  */
 function calcularPatrimonioMes(mesISO){
   const hoy=cicloActual();
-  if(mesISO>=hoy||cargaConFallos)return null; // mes actual/futuro, o datos no confiables: no reconstruir
+  if(mesISO>=hoy||(cargaConFallos&&!(typeof datosDeCopia!=='undefined'&&datosDeCopia)))return null; // mes actual/futuro, o datos no confiables: no reconstruir
   // Salen de ACCOUNTS_META en vez de listas fijas: con listas fijas, el dinero de una cuenta
   // nueva (ej. "Lulo X" en dólares) no aparecía en ningún mes pasado del patrimonio.
   const todas=Object.keys(ACCOUNTS_META);
@@ -468,7 +471,7 @@ function renderEstadoMes(){
   // Sin movimientos no hay nada que medir: mostrar $0 y 0 % se lee como un dato real.
   if(monthEntries.length===0){
     if(semaforoEl)semaforoEl.textContent='';
-    body.innerHTML='<div class="empty-estado">Sin movimientos en este ciclo todavía.<br><span>Cuando registres el primero verás aquí el balance y el ritmo de gasto.</span></div>';
+    body.innerHTML='<div class="empty-estado">Aún no hay movimientos en este ciclo.<br><span>Registra el primero y aquí verás cómo vas.</span></div>';
     return;
   }
   const ingresos=monthEntries.filter(esIngresoReal).reduce((s,e)=>s+entryCOP(e),0);
@@ -638,7 +641,7 @@ function suggestCategory(){
     catSelect.value=catFinal;
     catSelect.dispatchEvent(new Event('change'));
     badge.style.display='block';
-    badge.textContent=`Sugerido: ${scat(catFinal)} — cámbialo si no aplica`;
+    badge.textContent=`Sugerido: ${scat(catFinal)}. Puedes cambiarla.`;
     if(typeof actualizarBtnCat==='function') actualizarBtnCat('inp-cat');
     return;
   }

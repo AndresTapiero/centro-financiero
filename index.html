@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero · Andrés</title>
-<script src="js/vendor/supabase-js-2.119.2.js"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=7a6b805792"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/hero.css">
-<link rel="stylesheet" href="css/cards.css">
-<link rel="stylesheet" href="css/forms.css">
-<link rel="stylesheet" href="css/buttons.css">
-<link rel="stylesheet" href="css/entries-list.css">
-<link rel="stylesheet" href="css/presupuesto.css">
-<link rel="stylesheet" href="css/metricas.css">
+<link rel="stylesheet" href="css/tokens.css?v=7a6b805792">
+<link rel="stylesheet" href="css/layout.css?v=7a6b805792">
+<link rel="stylesheet" href="css/hero.css?v=7a6b805792">
+<link rel="stylesheet" href="css/cards.css?v=7a6b805792">
+<link rel="stylesheet" href="css/forms.css?v=7a6b805792">
+<link rel="stylesheet" href="css/buttons.css?v=7a6b805792">
+<link rel="stylesheet" href="css/entries-list.css?v=7a6b805792">
+<link rel="stylesheet" href="css/presupuesto.css?v=7a6b805792">
+<link rel="stylesheet" href="css/metricas.css?v=7a6b805792">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -83,9 +83,9 @@
 
 <div id="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title" style="position:fixed;inset:0;background:#0B1020;z-index:9999;display:flex;align-items:center;justify-content:center;padding:28px">
   <div style="width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center">
-    <img src="icon.svg" alt="Centro Financiero" style="width:72px;height:72px;border-radius:18px;margin-bottom:22px;box-shadow:0 8px 32px rgba(43,89,255,.25)">
+    <img src="img/alcancia.webp" alt="" width="150" height="150" style="margin-bottom:6px">
     <div id="login-title" style="font-size:22px;font-weight:800;color:#E6EDF3;letter-spacing:-.3px;margin-bottom:6px;text-align:center">Centro Financiero</div>
-    <div style="font-size:13px;color:#6E7681;margin-bottom:36px;text-align:center">Bienvenido de nuevo</div>
+    <div style="font-size:13px;color:#9AA4B2;margin-bottom:28px;text-align:center">Entra para ver cómo va tu plata</div>
     <input id="login-email" aria-label="Correo electrónico" type="email" placeholder="Correo electrónico" autocomplete="email" style="width:100%;margin-bottom:10px;height:48px;padding:0 16px;border-radius:10px;border:1px solid #30363D;background:#161B22;color:#E6EDF3;font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#2B59FF'" onblur="this.style.borderColor='#30363D'">
     <input id="login-password" aria-label="Contraseña" type="password" placeholder="Contraseña" autocomplete="current-password" style="width:100%;margin-bottom:20px;height:48px;padding:0 16px;border-radius:10px;border:1px solid #30363D;background:#161B22;color:#E6EDF3;font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#2B59FF'" onblur="this.style.borderColor='#30363D'">
     <button id="login-btn" style="width:100%;height:48px;border-radius:14px;border:none;background:#2B59FF;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.1px;transition:background .15s"  onclick="intentarLogin()">Iniciar sesión</button>
@@ -93,13 +93,16 @@
   </div>
 </div>
 <div id="loading-gate" role="status" aria-live="polite" style="display:none">
-  <div class="esq" aria-hidden="true">
-    <div class="esq-hero"><i style="width:42%;height:14px"></i><i style="width:68%;height:38px"></i><i style="width:54%;height:12px"></i></div>
-    <div class="esq-acciones"><i></i><i></i><i></i><i></i></div>
-    <div class="esq-card"><i style="width:38%"></i><i></i><i></i><i></i></div>
-    <div class="esq-card"><i style="width:30%"></i><i></i><i></i></div>
+  <div id="carga-animada">
+    <div class="alcancia" aria-hidden="true"><div class="alcancia-caida"><img src="img/moneda.webp" alt=""></div><img class="alcancia-cerdo" src="img/cerdito.webp" alt="" width="190" height="190"></div>
+    <div class="carga-texto" id="carga-texto">Cargando tus cuentas…</div>
   </div>
-  <span class="esq-texto">Trayendo tus cuentas…</span>
+  <div id="carga-fallida" style="display:none">
+    <img class="render" src="img/cerdito.webp" alt="">
+    <div class="carga-titulo">No pudimos abrir tus cuentas</div>
+    <div class="carga-texto" id="carga-fallida-texto"></div>
+    <button type="button" class="btn-add" onclick="reintentarCarga()">Reintentar</button>
+  </div>
 </div>
 <div id="confirm-modal" role="alertdialog" aria-modal="true" aria-describedby="confirm-modal-text" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1400;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
@@ -179,7 +182,7 @@
     <input class="inp inp-num" id="express-amount" type="text" inputmode="decimal" placeholder="0" data-currency="COP" oninput="formatearInputMonto(this)" style="font-size:30px;font-weight:800;height:60px;text-align:center;margin-bottom:6px;letter-spacing:-1px">
     <div id="express-currency-hint" style="display:none;text-align:center;font-size:12px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px"></div>
     <input class="inp" id="express-name" type="text" placeholder="¿En qué?" oninput="suggestCategoryExpress()" autocomplete="off" style="margin-bottom:6px">
-    <div id="express-suggest" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida — cámbiala si no aplica</div>
+    <div id="express-suggest" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida. Puedes cambiarla.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
       <select class="inp" id="express-account" style="height:38px;font-size:13px" onchange="onExpressAccountChange()">
         <optgroup label="Pesos (COP)"><option value="debito">Davivienda</option><option value="nequi">Nequi</option><option value="nu">Nu cajitas</option><option value="lulo">Lulo (Ahorro Vivienda)</option></optgroup>
@@ -214,9 +217,9 @@
           <input class="inp inp-num" id="inp-amount" type="text" inputmode="decimal" placeholder="Monto" data-currency="COP" oninput="formatearInputMonto(this)"/>
           <input class="inp inp-date" id="inp-date" type="date"/>
         </div>
-        <div id="suggest-badge" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:6px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.25)">Categoría sugerida — puedes cambiarla si no aplica</div>
+        <div id="suggest-badge" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:6px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.25)">Categoría sugerida. Puedes cambiarla.</div>
         <div class="input-grid2" id="currency-override-row" style="display:none">
-          <span class="acc-hint" style="align-self:center">Esta cuenta es USD por defecto — ¿en qué moneda fue realmente este gasto?</span>
+          <span class="acc-hint" style="align-self:center">Esta cuenta está en dólares. ¿En qué moneda pagaste?</span>
           <select class="inp" id="inp-currency" onchange="onEntryCurrencyChange()">
             <option value="USD">Dólares (USD)</option>
             <option value="COP">Pesos (COP)</option>
@@ -343,7 +346,7 @@
       <select class="inp" id="edit-entry-account" style="width:100%" onchange="onEditEntryAccountChange()"></select>
     </div>
     <div style="margin-bottom:12px" id="edit-entry-currency-row">
-      <label for="edit-entry-currency" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">¿En qué moneda fue este gasto realmente?</label>
+      <label for="edit-entry-currency" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">¿En qué moneda pagaste?</label>
       <select class="inp" id="edit-entry-currency" style="width:100%">
         <option value="USD">Dólares (USD)</option>
         <option value="COP">Pesos (COP)</option>
@@ -362,7 +365,7 @@
 
 <div id="export-fallback-modal" role="dialog" aria-modal="true" aria-labelledby="export-fallback-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:420px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
-    <div id="export-fallback-title" style="font-size:13px;line-height:1.6;margin-bottom:10px"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg> <strong>Respaldo generado.</strong> Si la descarga automática no se guardó en tu celular, copia este texto y pégalo en una nota o correo para guardarlo tú mismo:</div>
+    <div id="export-fallback-title" style="font-size:13px;line-height:1.6;margin-bottom:10px"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg> <strong>Respaldo generado.</strong> Si no se descargó, copia este texto y guárdalo en una nota:</div>
     <textarea id="export-fallback-text" readonly style="width:100%;height:140px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:var(--mono);font-size:12px;padding:8px;margin-bottom:12px" onclick="this.select()"></textarea>
     <button class="btn-add" style="margin:0" onclick="cerrarExportFallback()">Cerrar</button>
   </div>
@@ -401,7 +404,7 @@
         <input class="inp inp-num" id="tr-trm" type="text" inputmode="decimal" autocomplete="off" data-decimales="1" oninput="formatearCampoTransferencia(this)" placeholder="TRM del envío">
         <input class="inp inp-num" id="tr-recibido" type="text" inputmode="decimal" autocomplete="off" oninput="formatearCampoTransferencia(this)" placeholder="Monto recibido (si hay comisión)">
       </div>
-    <div class="acc-hint" id="tr-hint">Si dejas "Monto recibido" vacío, se calcula automático con la TRM.</div>
+    <div class="acc-hint" id="tr-hint">Si dejas vacío «Monto recibido», lo calculamos con la TRM.</div>
     <div style="display:flex;gap:8px;margin-top:12px">
       <button class="btn-add" style="margin:0" onclick="doTransfer()">Transferir</button>
       <button class="btn-add is-ghost" style="margin:0" onclick="cerrarTransferModal()">Cancelar</button>
@@ -538,7 +541,7 @@
     <div id="opciones-title" style="font-size:13px;font-weight:700;margin-bottom:14px"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg> Opciones</div>
     <button class="btn-add is-ghost" style="margin:0 0 8px" onclick="document.getElementById('opciones-modal').style.display='none';syncNow()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Sincronizar</button>
     <button class="btn-add is-accent-outline" style="margin:0 0 8px" onclick="document.getElementById('opciones-modal').style.display='none';guardarConVerificacion()"><svg class="ico" aria-hidden="true"><use href="#i-save"/></svg> Guardar y verificar</button>
-    <button class="btn-add is-blue-outline" style="margin:0 0 8px" onclick="document.getElementById('opciones-modal').style.display='none';exportarRespaldo()">⬇️ Exportar respaldo</button>
+    <button class="btn-add is-blue-outline" style="margin:0 0 8px" onclick="document.getElementById('opciones-modal').style.display='none';exportarRespaldo()">Exportar respaldo</button>
     <button class="btn-add is-ghost" id="notif-btn" style="margin:0 0 14px" onclick="document.getElementById('opciones-modal').style.display='none';pedirPermisoNotificaciones()">Activar notificaciones</button>
     <button class="btn-add is-text" style="margin:0" onclick="document.getElementById('opciones-modal').style.display='none'">Cerrar</button>
   </div>
@@ -573,6 +576,7 @@
     </div>
   </div>
 
+  <div id="red-aviso" role="status" aria-live="polite" style="display:none"><span id="red-aviso-texto"></span><button type="button" id="red-aviso-btn" onclick="reconectar()">Reintentar</button></div>
   <div class="ats-card">
     <div class="hero-top">
       <select class="inp" id="month-select" aria-label="Ciclo de pago" onchange="onMonthChange()"></select>
@@ -644,13 +648,13 @@
       <div style="font-size:12px;color:var(--text3);margin-top:8px">Para otra cajita toca Cuenta nueva, arriba, y elige «Cajita de rendimiento».</div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Fondo de emergencia</span></div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Fondo de emergencia</span><img class="render-mini" src="img/escudo.webp" alt=""></div>
       <div class="accounts-grid" style="grid-template-columns:1fr">
         <div class="acc-card" id="card-nu"><div class="acc-label"><span class="avatar-square" style="background:#8A05BE">N</span><span>Nu cajitas</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-nu" onblur="handleAccountFieldBlur('nu')"></div>
       </div>
       <div style="margin-top:12px">
         <div class="debt-track"><div class="debt-fill" id="emergency-mini-fill" style="width:0%"></div></div>
-        <div style="font-size:12px;color:var(--text3);margin-top:4px;text-align:right" id="emergency-mini-label">0% de la meta ($7,000,000)</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px;text-align:right" id="emergency-mini-label">0% de $7.000.000</div>
       </div>
     </div>
     <div class="card">
@@ -671,7 +675,7 @@
     </div>
     <div class="card" id="dolar-fisico-card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg>Dólar físico</span><span id="dolar-fisico-total" class="prest-total"></span></div>
-      <div class="acc-hint" id="dolar-fisico-hint" style="margin-bottom:10px"></div>
+      <div class="con-render"><div class="acc-hint" id="dolar-fisico-hint"></div><img class="render-mini" src="img/billetes.webp" alt=""></div>
       <div id="dolar-fisico-botones" style="display:flex;gap:8px;flex-wrap:wrap"></div>
     </div>
     <div class="card">
@@ -788,7 +792,7 @@
       </div>
       <input class="inp inp-num" id="pend-amount" type="text" inputmode="decimal" placeholder="0" data-currency="COP" oninput="formatearInputMonto(this)" style="font-size:30px;font-weight:800;height:60px;text-align:center;margin-bottom:12px;letter-spacing:-1px">
       <input class="inp" id="pend-name" type="text" placeholder="¿Qué pendiente?" oninput="suggestCategoryPend()" autocomplete="off" style="margin-bottom:6px">
-      <div id="pend-suggest" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida — cámbiala si no aplica</div>
+      <div id="pend-suggest" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida. Puedes cambiarla.</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
         <select class="inp" id="pend-account" onchange="onPendAccountChange()" style="height:38px;font-size:13px">
           <optgroup label="Cuentas en pesos (COP)">
@@ -902,7 +906,7 @@
       <div id="comparar-filas"></div>
       <details class="comparar-ver-tabla" id="comparar-details">
         <summary>Ver tabla</summary>
-        <div class="comparar-hint" id="comparar-hint" style="display:none">← Desliza para ver los ciclos anteriores</div>
+        <div class="comparar-hint" id="comparar-hint" style="display:none">Desliza para ver los ciclos anteriores</div>
         <div class="comparar-scroll" id="comparar-tabla"></div>
       </details>
       <div class="comparar-nota">▲▼ frente al ciclo anterior · toca un grupo para ver su detalle</div>
@@ -1101,18 +1105,18 @@
       <button class="btn-add is-danger-bordered" onclick="cerrarSesion()"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg> Cerrar sesión</button>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Datos en Supabase</span></div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Cantidad de filas por tabla — compáralo con lo que ves en pantalla si algo no cuadra.</div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Datos en la nube</span></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Cuántos registros hay guardados. Compáralo con lo que ves si algo no cuadra.</div>
       <div id="diagnostico-conteos" style="font-size:13px;font-family:var(--mono)"></div>
       <button class="btn-add is-ghost" style="margin-top:14px" onclick="renderDiagnostico()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Recalcular ahora</button>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg>Último error real registrado</span></div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg>Último error</span></div>
       <div id="diagnostico-ultimo-error" style="font-size:12px;color:var(--text3);font-family:var(--mono);white-space:pre-wrap"></div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg>Reintentar carga de datos</span></div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Si al abrir viste el aviso de "guardado bloqueado" o estás viendo datos de ejemplo en vez de los tuyos, la conexión falló al cargar. Presiona aquí para reintentar traer tus datos reales — si funciona, el guardado se desbloquea automáticamente.</div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg>Volver a cargar tus datos</span></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Úsalo si tus datos no cargaron o se ven viejos.</div>
       <button class="btn-add" onclick="reintentarCarga()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Reintentar carga</button>
     </div>
   </div>
@@ -1120,35 +1124,35 @@
   <div class="hint"><span id="build-version" style="opacity:.5;font-size:12px;letter-spacing:0;display:block"></span></div>
 </div>
 <div id="demo-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#92400E;color:#FDE68A;z-index:950;align-items:center;justify-content:center;gap:8px 12px;flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font-size:13px;font-weight:600;text-align:center">
-  Modo demo — los datos son ficticios, nada se guarda
+  Modo demo: datos de ejemplo, nada se guarda
   <button onclick="desactivarModoDemo()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#FDE68A;font-size:12px;font-weight:700;padding:4px 12px;border-radius:6px;cursor:pointer;flex-shrink:0">Desactivar</button>
 </div>
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js"></script>
-<script src="js/filtros-busqueda.js"></script>
-<script src="js/modales.js"></script>
-<script src="js/guardado-core.js"></script>
-<script src="js/metas.js"></script>
-<script src="js/cuentas-carga.js"></script>
-<script src="js/balances-formato.js"></script>
-<script src="js/movimientos.js"></script>
-<script src="js/render-metricas.js"></script>
-<script src="js/pendientes-transferencias.js"></script>
-<script src="js/movimiento-list-renderer.js"></script>
-<script src="js/pendiente-list-renderer.js"></script>
-<script src="js/swipe-delete.js"></script>
-<script src="js/accesibilidad.js"></script>
-<script src="js/respaldo.js"></script>
-<script src="js/verificacion-sync.js"></script>
-<script src="js/offline-sync.js"></script>
-<script src="js/prestamos.js"></script>
-<script src="js/dolar-fisico.js"></script>
-<script src="js/express-notif.js"></script>
-<script src="js/demo-mode.js"></script>
-<script src="js/experiencia.js"></script>
-<script src="js/auth-arranque.js"></script>
+<script src="js/constantes.js?v=7a6b805792"></script>
+<script src="js/filtros-busqueda.js?v=7a6b805792"></script>
+<script src="js/modales.js?v=7a6b805792"></script>
+<script src="js/guardado-core.js?v=7a6b805792"></script>
+<script src="js/metas.js?v=7a6b805792"></script>
+<script src="js/cuentas-carga.js?v=7a6b805792"></script>
+<script src="js/balances-formato.js?v=7a6b805792"></script>
+<script src="js/movimientos.js?v=7a6b805792"></script>
+<script src="js/render-metricas.js?v=7a6b805792"></script>
+<script src="js/pendientes-transferencias.js?v=7a6b805792"></script>
+<script src="js/movimiento-list-renderer.js?v=7a6b805792"></script>
+<script src="js/pendiente-list-renderer.js?v=7a6b805792"></script>
+<script src="js/swipe-delete.js?v=7a6b805792"></script>
+<script src="js/accesibilidad.js?v=7a6b805792"></script>
+<script src="js/respaldo.js?v=7a6b805792"></script>
+<script src="js/verificacion-sync.js?v=7a6b805792"></script>
+<script src="js/offline-sync.js?v=7a6b805792"></script>
+<script src="js/prestamos.js?v=7a6b805792"></script>
+<script src="js/dolar-fisico.js?v=7a6b805792"></script>
+<script src="js/express-notif.js?v=7a6b805792"></script>
+<script src="js/demo-mode.js?v=7a6b805792"></script>
+<script src="js/experiencia.js?v=7a6b805792"></script>
+<script src="js/auth-arranque.js?v=7a6b805792"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })

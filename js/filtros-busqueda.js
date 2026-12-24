@@ -368,6 +368,8 @@ async function updateCap(el){
   const cat=el.dataset.cat;
   const nuevoValor=Math.round(parseNum(el.value)); // los topes son pesos enteros: evita que "800,5" derive a 8005 en el siguiente blur
   if(!nuevoValor||nuevoValor<=0){ el.value=CAPS[cat].toLocaleString('es-CO'); return; }
+  if(nuevoValor===CAPS[cat]){ el.value=nuevoValor.toLocaleString('es-CO'); return; }
+  if(!exigirInternet('cambiar un tope')){ el.value=CAPS[cat].toLocaleString('es-CO'); return; }
   CAPS[cat]=nuevoValor;
   el.value=nuevoValor.toLocaleString('es-CO');
   if(currentUserId){
