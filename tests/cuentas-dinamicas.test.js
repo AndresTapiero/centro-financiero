@@ -35,6 +35,22 @@ for (const id of selectoresDeCuentas) {
   test(`"${id}" está en la lista que se refresca`, () => ok(listaEnCodigo.includes(`'${id}'`), `falta '${id}' en refreshAllAccountSelectors`));
 }
 
+console.log('\nBolsillo de Media:');
+{
+  const { cargarFuente } = await import('./helpers/cargar-fuente.js');
+  const src = cargarFuente(['js/constantes.js','js/modales.js','js/guardado-core.js','js/metas.js','js/cuentas-carga.js','js/balances-formato.js']);
+  const con = (metas, cuentas) => { src.__eval(`goals=${JSON.stringify(metas)}; dynamicAccounts=${JSON.stringify(cuentas)};`); return src.mostrarIdeaBolsilloMedia(); };
+  test('se sugiere solo mientras no exista uno', () => {
+    ok(con([{name:'Fondo de viaje'}], {}) === true, 'debía sugerirse');
+    ok(con([{name:'Media'}], {}) === false, 'ya hay meta');
+    ok(con([], {a:{label:'Cámara nueva'}}) === false, 'ya hay cuenta');
+  });
+  test('la meta de Media lleva la cámara y no confunde otras palabras', () => {
+    ok(src.renderDeMeta({name:'Media'}).includes('camara'), 'falta la cámara');
+    ok(!src.renderDeMeta({name:'Intermedia'}).includes('camara'), 'confundió Intermedia');
+  });
+}
+
 console.log(`\n${'─'.repeat(46)}`);
 console.log(`  ${passed} passed  |  ${failed} failed`);
 if(failed > 0) process.exit(1);

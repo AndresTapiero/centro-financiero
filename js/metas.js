@@ -35,10 +35,35 @@ function slugify(text){
 }
 
 function abrirNuevaCuentaModal(){
+  document.getElementById('nueva-cuenta-texto').textContent='Crear cuenta nueva';
   document.getElementById('nueva-cuenta-nombre').value='';
   document.getElementById('nueva-cuenta-moneda').value='COP';
   document.getElementById('nueva-cuenta-tipo').value='liquida';
   document.getElementById('nueva-cuenta-modal').style.display='flex';
+}
+
+/** La misma ventana de cuenta nueva, lista para un bolsillo de ahorro (con el nombre ya escrito si se sabe). */
+function abrirNuevoBolsillo(nombre=''){
+  abrirNuevaCuentaModal();
+  document.getElementById('nueva-cuenta-texto').textContent='Nuevo bolsillo de ahorro';
+  document.getElementById('nueva-cuenta-tipo').value='cajita';
+  document.getElementById('nueva-cuenta-nombre').value=nombre;
+}
+
+const ES_MEDIA=/\bmedia\b|c[aá]mara|\blentes?\b|fotograf|\bvideo/i;
+/** La idea del bolsillo de Media se muestra hasta que exista uno (o una meta parecida) o la descartes. */
+function mostrarIdeaBolsilloMedia(){
+  let descartada=false;
+  try{ descartada=localStorage.getItem('cf_sin_bolsillo_media')==='1'; }catch(e){}
+  return !descartada&&!goals.some(g=>ES_MEDIA.test(g.name))&&!Object.values(dynamicAccounts).some(a=>ES_MEDIA.test(a.label));
+}
+function pintarIdeaBolsillo(){
+  const el=document.getElementById('bolsillo-media');
+  if(el)el.hidden=!mostrarIdeaBolsilloMedia();
+}
+function descartarBolsilloMedia(){
+  try{ localStorage.setItem('cf_sin_bolsillo_media','1'); }catch(e){}
+  document.getElementById('bolsillo-media').hidden=true;
 }
 
 async function resolverNuevaCuentaModal(confirmado){
@@ -51,7 +76,7 @@ async function resolverNuevaCuentaModal(confirmado){
   const key=await createDynamicAccount(nombre,moneda);
   // Una cajita de rendimiento es una cuenta de ahorro: se reconoce como tal porque está
   // vinculada a una meta (sin monto objetivo). Así no hace falta un campo nuevo en la base.
-  if(esCajita)await crearMetaVinculada(nombre,key);
+  if(esCajita&&await crearMetaVinculada(nombre,key)&&pendingSaves===0)avisarGuardado(`✓ Bolsillo «${nombre}» creado. Pásale plata con Transferir.`);
 }
 
 /** Crea y guarda una meta de ahorro (sin monto objetivo) vinculada a una cuenta. */
@@ -129,7 +154,7 @@ function reubicarTarjetasDinamicas(){
 
 function actualizarBotonMover(key){
   const btn=document.getElementById('move-'+key);
-  if(btn)btn.textContent=cuentasDeAhorro().has(key)?'Mover a cuentas líquidas':'🎯 Mover a ahorro para metas';
+  if(btn)btn.textContent=cuentasDeAhorro().has(key)?'Mover a «Para gastar»':'Mover a «Ahorro»';
 }
 
 /**
@@ -631,11 +656,12 @@ function actualizarUtilizacionTarjetas(){
 /** Ilustración según de qué es la meta; sin una que le corresponda, no lleva. */
 function renderDeMeta(g){
   const n=g.name.toLowerCase();
-  const img=/viaj|vacacion|dólar f/.test(n)?'maleta':/emergencia|fondo|colch/.test(n)?'escudo':null;
+  const img=ES_MEDIA.test(n)?'camara':/viaj|vacacion|dólar f/.test(n)?'maleta':/emergencia|fondo|colch/.test(n)?'escudo':null;
   return img?`<img class="render-mini" src="img/${img}.webp" alt="">`:'';
 }
 
 function renderGoals(){
+  pintarIdeaBolsillo();
   renderResumenMetas();
   actualizarProgresoCuentas();
   const formMeta=document.getElementById('nueva-meta-card');

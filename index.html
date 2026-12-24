@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero · Andrés</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=6da1cd2122"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=21dbe47727"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=6da1cd2122">
-<link rel="stylesheet" href="css/layout.css?v=6da1cd2122">
-<link rel="stylesheet" href="css/hero.css?v=6da1cd2122">
-<link rel="stylesheet" href="css/cards.css?v=6da1cd2122">
-<link rel="stylesheet" href="css/forms.css?v=6da1cd2122">
-<link rel="stylesheet" href="css/buttons.css?v=6da1cd2122">
-<link rel="stylesheet" href="css/entries-list.css?v=6da1cd2122">
-<link rel="stylesheet" href="css/presupuesto.css?v=6da1cd2122">
-<link rel="stylesheet" href="css/metricas.css?v=6da1cd2122">
+<link rel="stylesheet" href="css/tokens.css?v=21dbe47727">
+<link rel="stylesheet" href="css/layout.css?v=21dbe47727">
+<link rel="stylesheet" href="css/hero.css?v=21dbe47727">
+<link rel="stylesheet" href="css/cards.css?v=21dbe47727">
+<link rel="stylesheet" href="css/forms.css?v=21dbe47727">
+<link rel="stylesheet" href="css/buttons.css?v=21dbe47727">
+<link rel="stylesheet" href="css/entries-list.css?v=21dbe47727">
+<link rel="stylesheet" href="css/presupuesto.css?v=21dbe47727">
+<link rel="stylesheet" href="css/metricas.css?v=21dbe47727">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -128,16 +128,16 @@
 </div>
 <div id="nueva-cuenta-modal" role="dialog" aria-modal="true" aria-labelledby="nueva-cuenta-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
-    <div id="nueva-cuenta-title" style="font-size:13px;line-height:1.6;margin-bottom:14px"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> <strong>Crear cuenta nueva</strong></div>
+    <div id="nueva-cuenta-title" style="font-size:13px;line-height:1.6;margin-bottom:14px"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> <strong id="nueva-cuenta-texto">Crear cuenta nueva</strong></div>
     <div style="margin-bottom:12px">
       <label for="nueva-cuenta-nombre" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Nombre</label>
-      <input class="inp" id="nueva-cuenta-nombre" type="text" placeholder="Ej: Lulo X, Cajita de rendimiento" style="width:100%">
+      <input class="inp" id="nueva-cuenta-nombre" type="text" placeholder="Ej.: Media, Viajes, Bancolombia" style="width:100%">
     </div>
     <div style="margin-bottom:12px">
       <label for="nueva-cuenta-tipo" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Tipo</label>
       <select class="inp" id="nueva-cuenta-tipo" style="width:100%">
-        <option value="liquida">Cuenta líquida — para gastar</option>
-        <option value="cajita">Cajita de rendimiento — ahorro</option>
+        <option value="liquida">Cuenta para gastar</option>
+        <option value="cajita">Bolsillo de ahorro</option>
       </select>
     </div>
     <div style="margin-bottom:16px">
@@ -760,7 +760,12 @@
       <div class="accounts-grid" id="metas-accounts-grid">
         <div class="acc-card" id="card-lulo"><div class="acc-label"><span class="avatar-square" style="background:#0E9F6E">L</span><span>Lulo</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-lulo" onblur="handleAccountFieldBlur('lulo')"></div>
       </div>
-      <div style="font-size:12px;color:var(--text3);margin-top:8px">Para otra cajita toca Cuenta nueva, arriba, y elige «Cajita de rendimiento».</div>
+      <div class="bolsillo-idea" id="bolsillo-media" hidden>
+        <img class="render-mini" src="img/camara.webp" alt="">
+        <div><strong>Bolsillo para Media</strong><p>Ahorra para tu próxima cámara, lente o equipo. No cuenta en tu libre real.</p>
+          <div class="bolsillo-botones"><button type="button" class="btn-add" onclick="abrirNuevoBolsillo('Media')">Crear bolsillo</button><button type="button" class="btn-add is-text" onclick="descartarBolsilloMedia()">Ahora no</button></div></div>
+      </div>
+      <button type="button" class="btn-add is-ghost btn-wrap" style="margin:12px 0 0;width:100%" onclick="abrirNuevoBolsillo()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Nuevo bolsillo de ahorro</button>
     </div>
     <div class="card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Fondo de emergencia</span><img class="render-mini" src="img/escudo.webp" alt=""></div>
@@ -1141,30 +1146,30 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=6da1cd2122"></script>
-<script src="js/filtros-busqueda.js?v=6da1cd2122"></script>
-<script src="js/modales.js?v=6da1cd2122"></script>
-<script src="js/guardado-core.js?v=6da1cd2122"></script>
-<script src="js/metas.js?v=6da1cd2122"></script>
-<script src="js/cuentas-carga.js?v=6da1cd2122"></script>
-<script src="js/balances-formato.js?v=6da1cd2122"></script>
-<script src="js/movimientos.js?v=6da1cd2122"></script>
-<script src="js/render-metricas.js?v=6da1cd2122"></script>
-<script src="js/pendientes-transferencias.js?v=6da1cd2122"></script>
-<script src="js/movimiento-list-renderer.js?v=6da1cd2122"></script>
-<script src="js/pendiente-list-renderer.js?v=6da1cd2122"></script>
-<script src="js/swipe-delete.js?v=6da1cd2122"></script>
-<script src="js/accesibilidad.js?v=6da1cd2122"></script>
-<script src="js/respaldo.js?v=6da1cd2122"></script>
-<script src="js/verificacion-sync.js?v=6da1cd2122"></script>
-<script src="js/offline-sync.js?v=6da1cd2122"></script>
-<script src="js/prestamos.js?v=6da1cd2122"></script>
-<script src="js/dolar-fisico.js?v=6da1cd2122"></script>
-<script src="js/express-notif.js?v=6da1cd2122"></script>
-<script src="js/demo-mode.js?v=6da1cd2122"></script>
-<script src="js/selectores.js?v=6da1cd2122"></script>
-<script src="js/experiencia.js?v=6da1cd2122"></script>
-<script src="js/auth-arranque.js?v=6da1cd2122"></script>
+<script src="js/constantes.js?v=21dbe47727"></script>
+<script src="js/filtros-busqueda.js?v=21dbe47727"></script>
+<script src="js/modales.js?v=21dbe47727"></script>
+<script src="js/guardado-core.js?v=21dbe47727"></script>
+<script src="js/metas.js?v=21dbe47727"></script>
+<script src="js/cuentas-carga.js?v=21dbe47727"></script>
+<script src="js/balances-formato.js?v=21dbe47727"></script>
+<script src="js/movimientos.js?v=21dbe47727"></script>
+<script src="js/render-metricas.js?v=21dbe47727"></script>
+<script src="js/pendientes-transferencias.js?v=21dbe47727"></script>
+<script src="js/movimiento-list-renderer.js?v=21dbe47727"></script>
+<script src="js/pendiente-list-renderer.js?v=21dbe47727"></script>
+<script src="js/swipe-delete.js?v=21dbe47727"></script>
+<script src="js/accesibilidad.js?v=21dbe47727"></script>
+<script src="js/respaldo.js?v=21dbe47727"></script>
+<script src="js/verificacion-sync.js?v=21dbe47727"></script>
+<script src="js/offline-sync.js?v=21dbe47727"></script>
+<script src="js/prestamos.js?v=21dbe47727"></script>
+<script src="js/dolar-fisico.js?v=21dbe47727"></script>
+<script src="js/express-notif.js?v=21dbe47727"></script>
+<script src="js/demo-mode.js?v=21dbe47727"></script>
+<script src="js/selectores.js?v=21dbe47727"></script>
+<script src="js/experiencia.js?v=21dbe47727"></script>
+<script src="js/auth-arranque.js?v=21dbe47727"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })
