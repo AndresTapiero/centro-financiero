@@ -1,21 +1,69 @@
 let _pendTipo='gasto';
 function setTipoPend(tipo){
   _pendTipo=tipo;
-  document.getElementById('pend-tab-gasto').classList.toggle('active',tipo==='gasto');
-  document.getElementById('pend-tab-ingreso').classList.toggle('active',tipo==='ingreso');
+  ['gasto','ingreso'].forEach(t=>{
+    const b=document.getElementById('pend-tab-'+t);
+    b.classList.toggle('active',t===tipo);
+    b.setAttribute('aria-pressed',t===tipo);
+  });
+  document.getElementById('pend-cuenta-lbl').textContent=tipo==='ingreso'?'Entra a':'Sale de';
+  if(typeof ajustarCategoriaAlTipo==='function')ajustarCategoriaAlTipo('pend-cat',tipo);
+  pintarResumenPend();
 }
+
+function abrirNuevoPendiente(){
+  document.getElementById('pend-date').value=todayStr();
+  setTipoPend(_pendTipo);
+  onPendAccountChange();
+  actualizarBtnCat('pend-cat');
+  document.getElementById('pend-modal').style.display='flex';
+  document.body.style.overflow='hidden';
+  setTimeout(()=>document.getElementById('pend-amount').focus(),80);
+}
+function cerrarNuevoPendiente(){
+  document.getElementById('pend-modal').style.display='none';
+  document.body.style.overflow='';
+}
+
+/** Fechas de un toque: hoy, mañana, en 8 días y el último día del ciclo (sin repetir las que coincidan). */
+function fechasRapidas(hoy){
+  const mas=n=>{ const [y,m,d]=hoy.split('-').map(Number); return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10); };
+  const lista=[['Hoy',hoy],['Mañana',mas(1)],['En 8 días',mas(8)],['Fin de ciclo',rangoDelCiclo(cicloDe(hoy)).hasta]];
+  return lista.filter(([,f],i)=>lista.findIndex(x=>x[1]===f)===i);
+}
+const REPETICIONES=[['1','No'],['2','2 meses'],['3','3 meses'],['6','6 meses'],['12','12 meses']];
+
+/** Marca las opciones elegidas y dice en una frase qué se va a guardar. */
+function pintarResumenPend(){
+  const el=document.getElementById('pend-final');
+  if(!el)return;
+  const fecha=document.getElementById('pend-date').value, rep=document.getElementById('pend-repetir').value||'1';
+  const boton=([texto,valor],actual)=>`<button type="button" data-valor="${valor}" aria-pressed="${valor===actual}">${texto}</button>`;
+  document.getElementById('pend-fechas').innerHTML=fechasRapidas(todayStr()).map(o=>boton(o,fecha)).join('');
+  document.getElementById('pend-reps').innerHTML=REPETICIONES.map(([v,t])=>boton([t,v],rep)).join('');
+  const dia=f=>new Intl.DateTimeFormat('es-CO',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(f+'T00:00:00Z'));
+  const n=Number(rep);
+  el.textContent=!fecha?(n>1?'Elige la fecha del primero.':'Queda sin fecha.')
+    :n>1?`Se guardan ${n}: uno por mes, del ${dia(fecha)} al ${dia(sumarMesesFecha(fecha,n-1))}.`:'';
+}
+document.getElementById('pend-fechas')?.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-valor]'); if(!b)return;
+  document.getElementById('pend-date').value=b.dataset.valor; pintarResumenPend();
+});
+document.getElementById('pend-reps')?.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-valor]'); if(!b)return;
+  document.getElementById('pend-repetir').value=b.dataset.valor; pintarResumenPend();
+});
 
 function renderPendientes(){
   const list=document.getElementById('pendientes-list');
   if(!list)return;
   list.innerHTML=new PendienteListRenderer(pendientes, todayStr()).render();
-  // Resumen de un vistazo: cuántos vencidos y cuántos vencen en 3 días; sin pendientes, el formulario va abierto
+  // Resumen de un vistazo: cuántos vencidos y cuántos vencen en 3 días; 
   const r=new PendienteListRenderer(pendientes, todayStr());
   const venc=pendientes.filter(p=>r.estadoDe(p)==='vencido').length, prox=pendientes.filter(p=>r.estadoDe(p)==='proximo').length;
   const resumen=document.getElementById('pend-resumen');
   if(resumen)resumen.innerHTML=[venc?`<span class="chip-estado vencido">${venc} vencido${venc===1?'':'s'}</span>`:'',prox?`<span class="chip-estado proximo">${prox} próximo${prox===1?'':'s'}</span>`:''].join('');
-  const form=document.getElementById('nuevo-pendiente-card');
-  if(form&&pendientes.length===0)form.classList.remove('plegada');
   if(typeof actualizarBadgePendientes==='function') actualizarBadgePendientes();
 }
 
@@ -66,9 +114,9 @@ async function addPendiente(){
   const isIncome=_pendTipo==='ingreso';
   const repetirEl=document.getElementById('pend-repetir');
   const veces=Math.max(1,Math.min(24,parseInt(repetirEl&&repetirEl.value,10)||1));
-  if(!name){ toastError('⚠ Escribe una descripción'); marcarInvalido(document.getElementById('pend-name')); return; }
-  if(isNaN(amount)||amount<=0){ toastError('⚠ El monto debe ser mayor a 0'); marcarInvalido(document.getElementById('pend-amount')); return; }
-  if(veces>1&&!date){ toastError('⚠ Elige la fecha del primer pendiente para repetirlo'); marcarInvalido(document.getElementById('pend-date')); return; }
+  if(!name){ toastError('Escribe qué es el pendiente'); marcarInvalido(document.getElementById('pend-name')); return; }
+  if(isNaN(amount)||amount<=0){ toastError('Escribe un monto mayor a 0'); marcarInvalido(document.getElementById('pend-amount')); return; }
+  if(veces>1&&!date){ toastError('Elige la fecha del primero para repetirlo'); marcarInvalido(document.getElementById('pend-date')); return; }
   const fechas=veces>1?fechasRepeticion(date,veces):[date];
   const nuevos=fechas.map(f=>({name,amount,date:f,acc,cat,isIncome}));
   try{
@@ -86,6 +134,7 @@ async function addPendiente(){
     filas.forEach((fila,i)=>{ nuevos[i].id=fila.id; });
   }catch(e){
     registrarErrorDiagnostico('fin_pendientes (crear)',e);
+    toastError('No se guardó el pendiente. Lo que escribiste sigue aquí: inténtalo otra vez.');
     return; // no lo agregamos localmente si no se pudo guardar en la nube
   }
   nuevos.forEach(n=>pendientes.push(n));
@@ -95,8 +144,10 @@ async function addPendiente(){
   const suggestEl=document.getElementById('pend-suggest');
   if(suggestEl) suggestEl.style.display='none';
   setTipoPend('gasto');
+  cerrarNuevoPendiente();
   renderPendientes();
   updateNetWorth();
+  avisarGuardado(nuevos.length>1?`✓ ${nuevos.length} pendientes guardados`:'✓ Pendiente guardado');
 }
 
 async function deletePendiente(id){
@@ -130,12 +181,14 @@ function onPendAccountChange(){
   const acc=document.getElementById('pend-account').value;
   const meta=ACCOUNTS_META[acc];
   const amountInp=document.getElementById('pend-amount');
-  setAmountInputMode(amountInp,meta.currency==='USD','Monto');
+  setAmountInputMode(amountInp,meta.currency==='USD','0');
+  const nota=document.getElementById('pend-monto-nota');
+  nota.textContent=meta.type==='credito'?'Es lo que debes hoy en la tarjeta. Cámbialo si vas a pagar otro monto.':meta.currency==='USD'?'En dólares. Usa coma para los centavos.':'';
+  nota.style.display=nota.textContent?'block':'none';
   // Sugerencia de conveniencia: si eliges una tarjeta y el campo está vacío, sugerimos el saldo actual
   // — pero lo puedes cambiar antes de guardar (ej. para poner el pago mínimo en vez del total).
   if(meta&&meta.type==='credito'&&!amountInp.value){
     amountInp.value=Math.round(accounts[acc]).toLocaleString('es-CO');
-    amountInp.placeholder='Saldo actual sugerido — edítalo si vas a pagar otro monto';
   }
 }
 

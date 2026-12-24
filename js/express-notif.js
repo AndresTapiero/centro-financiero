@@ -291,7 +291,7 @@ function revisarUmbrales(inicializar = false) {
 async function avisarTope(texto, pasado) {
   if (pasado) toastError('⚠ ' + texto); else avisarGuardado('⚠ ' + texto);
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  const opciones = { body: texto, icon: 'icon-192.png', badge: 'icon-192.png', tag: 'tope-' + texto.slice(0, 24) };
+  const opciones = { body: texto, icon: 'icon-192-v2.png', badge: 'icon-192-v2.png', tag: 'tope-' + texto.slice(0, 24) };
   try {
     // En el celular (app instalada) las notificaciones deben salir por el service worker
     const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.ready : null;

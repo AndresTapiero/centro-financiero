@@ -8,22 +8,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="C. Financiero" />
-<link rel="icon" type="image/svg+xml" href="icon.svg" />
-<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="icon" type="image/png" href="icon-192-v2.png" />
+<link rel="apple-touch-icon" href="icon-180-v2.png" />
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero · Andrés</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=7a6b805792"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=6d6d3cb932"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=7a6b805792">
-<link rel="stylesheet" href="css/layout.css?v=7a6b805792">
-<link rel="stylesheet" href="css/hero.css?v=7a6b805792">
-<link rel="stylesheet" href="css/cards.css?v=7a6b805792">
-<link rel="stylesheet" href="css/forms.css?v=7a6b805792">
-<link rel="stylesheet" href="css/buttons.css?v=7a6b805792">
-<link rel="stylesheet" href="css/entries-list.css?v=7a6b805792">
-<link rel="stylesheet" href="css/presupuesto.css?v=7a6b805792">
-<link rel="stylesheet" href="css/metricas.css?v=7a6b805792">
+<link rel="stylesheet" href="css/tokens.css?v=6d6d3cb932">
+<link rel="stylesheet" href="css/layout.css?v=6d6d3cb932">
+<link rel="stylesheet" href="css/hero.css?v=6d6d3cb932">
+<link rel="stylesheet" href="css/cards.css?v=6d6d3cb932">
+<link rel="stylesheet" href="css/forms.css?v=6d6d3cb932">
+<link rel="stylesheet" href="css/buttons.css?v=6d6d3cb932">
+<link rel="stylesheet" href="css/entries-list.css?v=6d6d3cb932">
+<link rel="stylesheet" href="css/presupuesto.css?v=6d6d3cb932">
+<link rel="stylesheet" href="css/metricas.css?v=6d6d3cb932">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -171,6 +171,13 @@
     <div id="filtro-sheet-lista" class="filtro-sheet-lista" onclick="clickHojaFiltro(event)"></div>
   </div>
 </div>
+<div id="sel-sheet" class="hoja" role="dialog" aria-modal="true" aria-labelledby="sel-sheet-titulo" style="display:none;z-index:1350">
+  <div class="hoja-fondo" onclick="cerrarHojaSelect()"></div>
+  <div class="hoja-caja"><div class="hoja-asa"></div>
+    <div class="hoja-titulo" id="sel-sheet-titulo"></div>
+    <div id="sel-sheet-lista"></div>
+  </div>
+</div>
 <div id="express-modal" role="dialog" aria-modal="true" aria-label="Registro rápido" style="display:none;position:fixed;inset:0;z-index:1100;align-items:flex-end;justify-content:center">
   <div onclick="cerrarModalExpress()" style="position:absolute;inset:0;background:rgba(0,0,0,.55)"></div>
   <div style="position:relative;background:var(--surface);border-radius:20px 20px 0 0;padding:20px 20px calc(36px + env(safe-area-inset-bottom));width:100%;max-width:480px;box-shadow:0 -8px 40px rgba(0,0,0,.3)">
@@ -200,6 +207,114 @@
       <button class="btn-add" style="flex:1;margin:0" onclick="addEntryExpress()">Registrar</button>
       <button class="btn-add is-ghost" style="margin:0;padding:0 14px;width:auto;font-size:13px" onclick="expandirAModalCompleto()" title="Más campos">+ campos</button>
     </div>
+  </div>
+</div>
+<div id="pend-modal" class="hoja" role="dialog" aria-modal="true" aria-labelledby="pend-modal-titulo" style="display:none;z-index:1100">
+  <div class="hoja-fondo" onclick="cerrarNuevoPendiente()"></div>
+  <div class="hoja-caja"><div class="hoja-asa"></div>
+    <div class="hoja-cabeza"><span class="hoja-titulo" id="pend-modal-titulo">Nuevo pendiente</span><button type="button" class="hoja-cerrar" onclick="cerrarNuevoPendiente()" aria-label="Cerrar">×</button></div>
+    <div class="fseg pend-tipo">
+      <button type="button" id="pend-tab-gasto" class="active" aria-pressed="true" onclick="setTipoPend('gasto')">Por pagar</button>
+      <button type="button" id="pend-tab-ingreso" aria-pressed="false" onclick="setTipoPend('ingreso')">Por recibir</button>
+    </div>
+    <input class="inp inp-num pend-monto" id="pend-amount" type="text" inputmode="decimal" placeholder="0" aria-label="Monto del pendiente" data-currency="COP" oninput="formatearInputMonto(this);pintarResumenPend()">
+    <div id="pend-monto-nota" class="pend-nota" style="display:none"></div>
+    <label class="campo" for="pend-name">¿Qué es?</label>
+    <input class="inp" id="pend-name" type="text" placeholder="Internet, arriendo, seguro…" oninput="suggestCategoryPend()" autocomplete="off">
+    <span class="campo" id="pend-fecha-lbl">¿Cuándo?</span>
+    <div class="opciones" id="pend-fechas" role="group" aria-labelledby="pend-fecha-lbl"></div>
+    <input class="inp" id="pend-date" type="date" onchange="pintarResumenPend()">
+    <div class="pend-par">
+      <div><label class="campo" for="pend-account" id="pend-cuenta-lbl">Sale de</label>
+        <select class="inp" id="pend-account" onchange="onPendAccountChange()">
+          <optgroup label="Cuentas en pesos (COP)">
+            <option value="debito">Davivienda</option>
+            <option value="nequi">Nequi</option>
+            <option value="nu">Nu cajitas</option>
+            <option value="lulo">Lulo (Ahorro Vivienda)</option>
+          </optgroup>
+          <optgroup label="Tarjetas de crédito">
+            <option value="davtc">Davivienda TC</option>
+            <option value="rappitc">Rappi Card</option>
+          </optgroup>
+          <optgroup label="Dólares (USD)">
+            <option value="arq">ARQ</option>
+            <option value="ontop">Ontop</option>
+          </optgroup>
+        </select></div>
+      <div><span class="campo">Categoría</span>
+        <button type="button" id="cat-btn-pend-cat" class="inp pend-cat-btn" onclick="abrirCatPicker('pend-cat')">
+          <span id="cat-dot-pend-cat" class="cp-punto"></span><span id="cat-label-pend-cat">Categoría</span><span aria-hidden="true">▾</span>
+        </button></div>
+    </div>
+    <div id="pend-suggest" class="pend-nota" style="display:none">Categoría sugerida. Puedes cambiarla.</div>
+    <span class="campo" id="pend-rep-lbl">¿Se repite cada mes?</span>
+    <div class="opciones" id="pend-reps" role="group" aria-labelledby="pend-rep-lbl"></div>
+    <select id="pend-repetir" style="display:none" aria-hidden="true"><option value="1">No</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select>
+    <select id="pend-cat" style="display:none">
+        <optgroup label="💰 Ingresos">
+          <option value="Ingreso · Salario">Salario</option>
+          <option value="Ingreso · Freelance/Media">Freelance / Media</option>
+          <option value="Ingreso · Donación">Donación</option>
+          <option value="Ingreso · Otro">Otro ingreso</option>
+        </optgroup>
+        <optgroup label="🥦 Alimentación">
+          <option value="Alimentación · Comidas afuera · Fin de semana">Comidas (finde)</option>
+          <option value="Alimentación · Comidas afuera · Entre semana">Comidas (semana)</option>
+          <option value="Alimentación · Mercado">Mercado</option>
+        </optgroup>
+        <optgroup label="🏍️ Vehículo">
+          <option value="Vehículo · Gasolina">Gasolina</option>
+          <option value="Vehículo · Lavada">Lavada</option>
+          <option value="Vehículo · Parqueadero">Parqueadero</option>
+          <option value="Vehículo · Seguros">Seguros</option>
+          <option value="Vehículo · Taller">Taller</option>
+        </optgroup>
+        <optgroup label="🚴 Deportes">
+          <option value="Deportes · Ciclismo">Ciclismo</option>
+        </optgroup>
+        <optgroup label="🧳 Turismo">
+          <option value="Turismo · Alojamiento">Alojamiento</option>
+          <option value="Turismo · Transporte">Transporte</option>
+          <option value="Turismo · Actividades">Actividades</option>
+          <option value="Turismo · Alimentación">Alimentación</option>
+          <option value="Turismo · Compras">Compras (souvenirs)</option>
+        </optgroup>
+        <optgroup label="🎬 Media">
+          <option value="Media · Cámaras">Cámaras</option>
+          <option value="Media · Lentes">Lentes</option>
+          <option value="Media · Iluminación">Iluminación</option>
+          <option value="Media · Audio">Audio</option>
+          <option value="Media · Accesorios">Accesorios</option>
+        </optgroup>
+        <optgroup label="🏦 Costos financieros">
+          <option value="Costos financieros · Intereses">Intereses</option>
+          <option value="Costos financieros · Cuota de manejo">Cuota de manejo</option>
+          <option value="Costos financieros · Comisiones">Comisiones</option>
+          <option value="Costos financieros · 4x1000">4x1000</option>
+        </optgroup>
+        <optgroup label="Otras">
+          <option value="Arriendo">Arriendo</option>
+          <option value="Cuidado personal">Cuidado personal</option>
+          <option value="Cuidado personal · Skin Care">Skin Care</option>
+          <option value="Donación">Donación</option>
+          <option value="Entretenimiento">Entretenimiento</option>
+          <option value="Hogar">Hogar</option>
+          <option value="Inversiones">Inversiones</option>
+          <option value="Pago Deuda">Pago Deuda</option>
+          <option value="Regalos">Regalos</option>
+          <option value="Ropa">Ropa</option>
+          <option value="Salud">Salud</option>
+          <option value="Servicios">Servicios</option>
+          <option value="Suscripciones">Suscripciones</option>
+          <option value="Tecnología">Tecnología</option>
+          <option value="Transporte">Transporte</option>
+          <option value="TAM">TAM (te lo reembolsan)</option>
+          <option value="Otro" selected>Otro</option>
+        </optgroup>
+      </select>
+    <div class="pend-final" id="pend-final" aria-live="polite"></div>
+    <button type="button" class="btn-add pend-guardar" onclick="addPendiente()">Guardar pendiente</button>
   </div>
 </div>
 <div id="nuevo-movimiento-modal" role="dialog" aria-modal="true" aria-labelledby="nuevo-movimiento-title" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;height:100dvh;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center;padding:16px;overflow-y:auto" class="nuevo-movimiento-modal">
@@ -631,7 +746,7 @@
       <div id="estado-mes-body"></div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg>Para gastar</span></div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg>Para gastar</span><img class="render-mini" src="img/billetera.webp" alt=""></div>
       <div class="accounts-grid" id="liquid-accounts-grid">
         <div class="acc-card" id="card-nequi"><div class="acc-label"><span class="avatar-square" style="background:#C147E9">N</span><span>Nequi</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-nequi" onblur="handleAccountFieldBlur('nequi')"></div>
         <div class="acc-card" id="card-debito"><div class="acc-label"><span class="avatar-square" style="background:#EF4444">D</span><span>Davivienda</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-debito" onblur="handleAccountFieldBlur('debito')"></div>
@@ -641,7 +756,7 @@
       </div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>Ahorro</span></div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>Ahorro</span><img class="render-mini" src="img/alcancia.webp" alt="" id="render-ahorro"></div>
       <div class="accounts-grid" id="metas-accounts-grid">
         <div class="acc-card" id="card-lulo"><div class="acc-label"><span class="avatar-square" style="background:#0E9F6E">L</span><span>Lulo</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-lulo" onblur="handleAccountFieldBlur('lulo')"></div>
       </div>
@@ -658,7 +773,7 @@
       </div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Tarjetas</span></div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Tarjetas</span><img class="render-mini" src="img/tarjeta.webp" alt=""></div>
       <div class="accounts-grid accounts-grid-2">
         <div class="acc-card debt" data-abono="davtc"><div class="acc-label"><span class="avatar-square" style="background:#DC2626">D</span><span>Davivienda TC</span><span class="currency-badge">Crédito</span></div><input class="acc-value debt" id="acc-davtc" onblur="handleAccountFieldBlur('davtc')"><div id="due-davtc" style="font-size:12px;color:var(--text3);margin-top:4px"></div></div>
         <div class="acc-card debt" data-abono="rappitc"><div class="acc-label"><span class="avatar-square" style="background:#FF8C42">R</span><span>Rappi Card</span><span class="currency-badge">Crédito</span></div><input class="acc-value" style="color:#FF8C42" id="acc-rappitc" onblur="handleAccountFieldBlur('rappitc')"><div id="due-rappitc" style="font-size:12px;color:var(--text3);margin-top:4px"></div></div>
@@ -781,119 +896,14 @@
 
   <div id="tab-pendientes" class="tab-content">
     <div class="entries-wrap">
-      <div class="entries-header" style="flex-direction:row;justify-content:space-between;align-items:center"><span class="entries-title">Pendientes por pagar</span><span id="pend-resumen" class="pend-resumen"></span></div>
+      <div class="entries-header pend-cabeza"><div><span class="entries-title">Pendientes</span><span id="pend-resumen" class="pend-resumen"></span></div><button type="button" class="btn-add" onclick="abrirNuevoPendiente()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Agregar</button></div>
       <div class="entries-list" id="pendientes-list" style="max-height:none"></div>
-    </div>
-    <div class="card input-section" id="nuevo-pendiente-card">
-      <div class="card-title colapsable" data-colapsable="nuevo-pendiente" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Agregar pendiente</span></div>
-      <div style="display:flex;gap:6px;margin-bottom:14px">
-        <button type="button" id="pend-tab-gasto" class="tipo-tab tipo-tab-gasto active" onclick="setTipoPend('gasto')"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg> Gasto</button>
-        <button type="button" id="pend-tab-ingreso" class="tipo-tab tipo-tab-ingreso" onclick="setTipoPend('ingreso')"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Ingreso</button>
-      </div>
-      <input class="inp inp-num" id="pend-amount" type="text" inputmode="decimal" placeholder="0" data-currency="COP" oninput="formatearInputMonto(this)" style="font-size:30px;font-weight:800;height:60px;text-align:center;margin-bottom:12px;letter-spacing:-1px">
-      <input class="inp" id="pend-name" type="text" placeholder="¿Qué pendiente?" oninput="suggestCategoryPend()" autocomplete="off" style="margin-bottom:6px">
-      <div id="pend-suggest" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida. Puedes cambiarla.</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-        <select class="inp" id="pend-account" onchange="onPendAccountChange()" style="height:38px;font-size:13px">
-          <optgroup label="Cuentas en pesos (COP)">
-            <option value="debito">Davivienda</option>
-            <option value="nequi">Nequi</option>
-            <option value="nu">Nu cajitas</option>
-            <option value="lulo">Lulo (Ahorro Vivienda)</option>
-          </optgroup>
-          <optgroup label="Tarjetas de crédito">
-            <option value="davtc">Davivienda TC</option>
-            <option value="rappitc">Rappi Card</option>
-          </optgroup>
-          <optgroup label="Dólares (USD)">
-            <option value="arq">ARQ</option>
-            <option value="ontop">Ontop</option>
-          </optgroup>
-        </select>
-        <button id="cat-btn-pend-cat" class="inp" onclick="abrirCatPicker('pend-cat')" style="height:38px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left;background:var(--surface3)">
-          <span id="cat-dot-pend-cat" style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--text3)"></span>
-          <span id="cat-label-pend-cat" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Categoría</span>
-          <span style="opacity:.4;font-size:12px;flex-shrink:0">▾</span>
-        </button>
-      </div>
-      <input class="inp" id="pend-date" type="date" style="margin-bottom:8px">
-      <label for="pend-repetir" style="display:block;font-size:12px;color:var(--text3);margin:0 0 4px">Repetir</label>
-      <select class="inp" id="pend-repetir" style="height:38px;font-size:13px;margin-bottom:8px">
-        <option value="1">Solo este mes</option>
-        <option value="2">Este y el mes siguiente (2 meses)</option>
-        <option value="3">Cada mes durante 3 meses</option>
-        <option value="6">Cada mes durante 6 meses</option>
-        <option value="12">Cada mes durante 12 meses</option>
-      </select>
-      <select id="pend-cat" style="display:none">
-        <optgroup label="💰 Ingresos">
-          <option value="Ingreso · Salario">Salario</option>
-          <option value="Ingreso · Freelance/Media">Freelance / Media</option>
-          <option value="Ingreso · Donación">Donación</option>
-          <option value="Ingreso · Otro">Otro ingreso</option>
-        </optgroup>
-        <optgroup label="🥦 Alimentación">
-          <option value="Alimentación · Comidas afuera · Fin de semana">Comidas (finde)</option>
-          <option value="Alimentación · Comidas afuera · Entre semana">Comidas (semana)</option>
-          <option value="Alimentación · Mercado">Mercado</option>
-        </optgroup>
-        <optgroup label="🏍️ Vehículo">
-          <option value="Vehículo · Gasolina">Gasolina</option>
-          <option value="Vehículo · Lavada">Lavada</option>
-          <option value="Vehículo · Parqueadero">Parqueadero</option>
-          <option value="Vehículo · Seguros">Seguros</option>
-          <option value="Vehículo · Taller">Taller</option>
-        </optgroup>
-        <optgroup label="🚴 Deportes">
-          <option value="Deportes · Ciclismo">Ciclismo</option>
-        </optgroup>
-        <optgroup label="🧳 Turismo">
-          <option value="Turismo · Alojamiento">Alojamiento</option>
-          <option value="Turismo · Transporte">Transporte</option>
-          <option value="Turismo · Actividades">Actividades</option>
-          <option value="Turismo · Alimentación">Alimentación</option>
-          <option value="Turismo · Compras">Compras (souvenirs)</option>
-        </optgroup>
-        <optgroup label="🎬 Media">
-          <option value="Media · Cámaras">Cámaras</option>
-          <option value="Media · Lentes">Lentes</option>
-          <option value="Media · Iluminación">Iluminación</option>
-          <option value="Media · Audio">Audio</option>
-          <option value="Media · Accesorios">Accesorios</option>
-        </optgroup>
-        <optgroup label="🏦 Costos financieros">
-          <option value="Costos financieros · Intereses">Intereses</option>
-          <option value="Costos financieros · Cuota de manejo">Cuota de manejo</option>
-          <option value="Costos financieros · Comisiones">Comisiones</option>
-          <option value="Costos financieros · 4x1000">4x1000</option>
-        </optgroup>
-        <optgroup label="Otras">
-          <option value="Arriendo">Arriendo</option>
-          <option value="Cuidado personal">Cuidado personal</option>
-          <option value="Cuidado personal · Skin Care">Skin Care</option>
-          <option value="Donación">Donación</option>
-          <option value="Entretenimiento">Entretenimiento</option>
-          <option value="Hogar">Hogar</option>
-          <option value="Inversiones">Inversiones</option>
-          <option value="Pago Deuda">Pago Deuda</option>
-          <option value="Regalos">Regalos</option>
-          <option value="Ropa">Ropa</option>
-          <option value="Salud">Salud</option>
-          <option value="Servicios">Servicios</option>
-          <option value="Suscripciones">Suscripciones</option>
-          <option value="Tecnología">Tecnología</option>
-          <option value="Transporte">Transporte</option>
-          <option value="TAM">TAM (te lo reembolsan)</option>
-          <option value="Otro" selected>Otro</option>
-        </optgroup>
-      </select>
-      <button class="btn-add" style="width:100%;margin:0" onclick="addPendiente()">Agregar pendiente</button>
     </div>
   </div>
 
   <div id="tab-presupuesto" class="tab-content">
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>Topes mensuales</span><span id="budget-month-label"></span></div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>Tu presupuesto</span><span id="budget-month-label"></span></div>
       <div id="budget-list"></div>
     </div>
     <div class="card" id="comparar-card">
@@ -903,13 +913,14 @@
         <button data-v="6">6 ciclos</button>
         <button data-v="12">12 ciclos</button>
       </div>
+      <div id="comparar-grafica"></div>
       <div id="comparar-filas"></div>
       <details class="comparar-ver-tabla" id="comparar-details">
         <summary>Ver tabla</summary>
         <div class="comparar-hint" id="comparar-hint" style="display:none">Desliza para ver los ciclos anteriores</div>
         <div class="comparar-scroll" id="comparar-tabla"></div>
       </details>
-      <div class="comparar-nota">▲▼ frente al ciclo anterior · toca un grupo para ver su detalle</div>
+      <div class="comparar-nota" id="comparar-nota">▲ gastaste más que el ciclo anterior · ▼ gastaste menos. Toca un grupo para ver su detalle.</div>
     </div>
   </div>
 
@@ -1130,29 +1141,30 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=7a6b805792"></script>
-<script src="js/filtros-busqueda.js?v=7a6b805792"></script>
-<script src="js/modales.js?v=7a6b805792"></script>
-<script src="js/guardado-core.js?v=7a6b805792"></script>
-<script src="js/metas.js?v=7a6b805792"></script>
-<script src="js/cuentas-carga.js?v=7a6b805792"></script>
-<script src="js/balances-formato.js?v=7a6b805792"></script>
-<script src="js/movimientos.js?v=7a6b805792"></script>
-<script src="js/render-metricas.js?v=7a6b805792"></script>
-<script src="js/pendientes-transferencias.js?v=7a6b805792"></script>
-<script src="js/movimiento-list-renderer.js?v=7a6b805792"></script>
-<script src="js/pendiente-list-renderer.js?v=7a6b805792"></script>
-<script src="js/swipe-delete.js?v=7a6b805792"></script>
-<script src="js/accesibilidad.js?v=7a6b805792"></script>
-<script src="js/respaldo.js?v=7a6b805792"></script>
-<script src="js/verificacion-sync.js?v=7a6b805792"></script>
-<script src="js/offline-sync.js?v=7a6b805792"></script>
-<script src="js/prestamos.js?v=7a6b805792"></script>
-<script src="js/dolar-fisico.js?v=7a6b805792"></script>
-<script src="js/express-notif.js?v=7a6b805792"></script>
-<script src="js/demo-mode.js?v=7a6b805792"></script>
-<script src="js/experiencia.js?v=7a6b805792"></script>
-<script src="js/auth-arranque.js?v=7a6b805792"></script>
+<script src="js/constantes.js?v=6d6d3cb932"></script>
+<script src="js/filtros-busqueda.js?v=6d6d3cb932"></script>
+<script src="js/modales.js?v=6d6d3cb932"></script>
+<script src="js/guardado-core.js?v=6d6d3cb932"></script>
+<script src="js/metas.js?v=6d6d3cb932"></script>
+<script src="js/cuentas-carga.js?v=6d6d3cb932"></script>
+<script src="js/balances-formato.js?v=6d6d3cb932"></script>
+<script src="js/movimientos.js?v=6d6d3cb932"></script>
+<script src="js/render-metricas.js?v=6d6d3cb932"></script>
+<script src="js/pendientes-transferencias.js?v=6d6d3cb932"></script>
+<script src="js/movimiento-list-renderer.js?v=6d6d3cb932"></script>
+<script src="js/pendiente-list-renderer.js?v=6d6d3cb932"></script>
+<script src="js/swipe-delete.js?v=6d6d3cb932"></script>
+<script src="js/accesibilidad.js?v=6d6d3cb932"></script>
+<script src="js/respaldo.js?v=6d6d3cb932"></script>
+<script src="js/verificacion-sync.js?v=6d6d3cb932"></script>
+<script src="js/offline-sync.js?v=6d6d3cb932"></script>
+<script src="js/prestamos.js?v=6d6d3cb932"></script>
+<script src="js/dolar-fisico.js?v=6d6d3cb932"></script>
+<script src="js/express-notif.js?v=6d6d3cb932"></script>
+<script src="js/demo-mode.js?v=6d6d3cb932"></script>
+<script src="js/selectores.js?v=6d6d3cb932"></script>
+<script src="js/experiencia.js?v=6d6d3cb932"></script>
+<script src="js/auth-arranque.js?v=6d6d3cb932"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })
