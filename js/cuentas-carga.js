@@ -78,7 +78,7 @@ async function loadData(){
 
     let resFallo=false;
     try{
-      const {data:movs,error:errMovs}=await sb.from('fin_movimientos').select('*').order('fecha',{ascending:false});
+      const {data:movs,error:errMovs}=await leerTodosLosMovimientos();
       if(errMovs)throw errMovs;
       entries=(movs||[]).map(m=>({
         id:m.id,
@@ -169,6 +169,7 @@ async function loadData(){
   if(typeof mostrarNotificacionPendientes==='function') mostrarNotificacionPendientes();
   if(typeof actualizarBtnNotif==='function') actualizarBtnNotif();
   document.getElementById('loading-gate').style.display='none';
+  revisarMetasCumplidas(true);
   revisarUmbrales(true); // deja registrado el estado de hoy sin avisar de lo que ya estaba
 }
 
@@ -260,7 +261,7 @@ function fillAccountInputs(){
   document.getElementById('acc-lulo').value=fmtCOP(accounts.lulo);
   document.getElementById('acc-arq').value=fmtUSD(accounts.arq);
   document.getElementById('acc-ontop').value=fmtUSD(accounts.ontop);
-  document.getElementById('acc-trm').value='$'+accounts.trm;
+  document.getElementById('acc-trm').value=textoTRM(accounts.trm);
   document.getElementById('acc-davtc').value=fmtCOP(accounts.davtc);
   document.getElementById('acc-rappitc').value=fmtCOP(accounts.rappitc);
   const trInp=document.getElementById('tr-trm');
@@ -346,8 +347,11 @@ function checkLowBalances(){
 // así que "$3.039.260" se leía como 3.039: bastaba con entrar y salir de un campo de saldo
 // para que la app creyera que la cuenta había bajado a $3. Ahora limpia el símbolo de moneda
 // y delega en parseMontoFormateado(), que ya distingue separador de miles de decimal.
+/** TRM para el campo editable. Con decimales va sin separador de miles: así parseNum la lee igual que se escribió. */
+function textoTRM(trm){ return Number.isInteger(Number(trm))?fmtCOP(Number(trm)):'$'+trm; }
+
 function parseNum(str){
-  const limpio=String(str).replace(/[^\d.,-]/g,'').replace(/,/g,'');
+  const limpio=String(str).replace(/−/g,'-').replace(/[^\d.,-]/g,'').replace(/,/g,'');
   return parseMontoFormateado(limpio);
 }
 

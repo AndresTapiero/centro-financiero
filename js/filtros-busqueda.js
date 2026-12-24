@@ -326,7 +326,7 @@ function renderSearchResults(matches,q){
     return;
   }
   const sorted=[...matches].sort((a,b)=>b.date.localeCompare(a.date));
-  resultsEl.innerHTML=`<div style="font-size:11px;color:var(--text3);margin-bottom:6px">${sorted.length} resultado(s) en todo tu historial${sorted.length>LIMITE_BUSQUEDA?` · mostrando los ${LIMITE_BUSQUEDA} más recientes, afina la búsqueda para ver el resto`:''}</div>`+
+  resultsEl.innerHTML=`<div style="font-size:12px;color:var(--text3);margin-bottom:6px">${sorted.length} resultado(s) en todo tu historial${sorted.length>LIMITE_BUSQUEDA?` · mostrando los ${LIMITE_BUSQUEDA} más recientes, afina la búsqueda para ver el resto`:''}</div>`+
     sorted.slice(0,LIMITE_BUSQUEDA).map(e=>{
       const meta=ACCOUNTS_META[e.acc]||{label:'Cuenta eliminada',currency:'COP'};
       const c=col(e.cat);
@@ -335,7 +335,7 @@ function renderSearchResults(matches,q){
       return `<div class="entry-row" style="cursor:pointer" onclick="irAMes('${mes}')">
         <div class="entry-row-top">
           <span class="entry-date">${fmtDate(e.date)}</span>
-          <span class="avatar-square" style="background:${c};width:28px;height:28px;font-size:11px;border-radius:8px">${iconoCategoria(e.cat)}</span>
+          <span class="avatar-square" style="background:${c};width:28px;height:28px;font-size:12px;border-radius:8px">${iconoCategoria(e.cat)}</span>
           <div class="entry-name">${esc(e.name)}</div>
           <span class="entry-amount">${montoStr}</span>
         </div>

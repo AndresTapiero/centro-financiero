@@ -1,34 +1,33 @@
-/* hero.css — la tarjeta de resumen de liquidez (arriba del todo), el elemento
-   más importante de la pantalla de Cuentas. */
-.ats-card{background:var(--hero-bg);color:var(--hero-text);border-radius:var(--r);padding:1.75rem;margin-bottom:1rem;text-align:center;box-shadow:0 8px 24px rgba(20,20,31,.18);border:1px solid transparent}
-:root.dark .ats-card{border-color:rgba(31,111,235,.35);box-shadow:0 0 0 1px rgba(31,111,235,.08),0 10px 34px rgba(31,111,235,.16),0 10px 26px rgba(0,0,0,.5)}
-.ats-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--hero-text2);margin-bottom:6px;font-weight:600}
-.ats-value{font-family:var(--mono);font-size:38px;font-weight:700;color:var(--safe);line-height:1;white-space:nowrap}
-.ats-flow-value{font-family:var(--mono);font-size:20px;font-weight:700;line-height:1;white-space:nowrap}
-.ats-flow-value-lg{font-family:var(--mono);font-weight:700;line-height:1;white-space:nowrap;font-size:24px}
-.ats-flow-value-xl{font-family:var(--mono);font-weight:700;line-height:1;white-space:nowrap;font-size:28px}
-.ats-sub{font-size:11px;color:var(--hero-text2);margin-top:8px;line-height:1.5}
+/* hero.css — la tarjeta de resumen (arriba del todo): cuánto puedes gastar y de dónde sale. */
+.ats-card{--accent:#5FE0B0;--safe:#5FE0B0;--warn:#FFC27A;--danger:#FFA8A0;background:var(--hero-bg);color:var(--hero-text);border-radius:24px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 16px 40px rgba(27,59,209,.30)}
+:root.dark .ats-card{box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.hero-top{display:flex;justify-content:center;margin-bottom:14px}
+#month-select{width:auto;height:40px;font-size:13px;font-weight:600;color:#fff;background-color:rgba(255,255,255,.12);border-color:transparent;border-radius:99px;padding-left:16px}
+#month-select option{color:#0F172A;background:#fff}
+.hero-foco{text-align:center}
+.hero-etq{font-size:14px;font-weight:600;color:var(--hero-text2)}
+/* La cifra protagonista: nunca se parte y se encoge antes de salirse */
+.hero-cifra{font-size:clamp(30px,11.5vw,46px);font-weight:800;letter-spacing:-1.2px;line-height:1.15;white-space:nowrap}
+.hero-nota{font-size:13px;color:var(--hero-text2);line-height:1.45;margin-top:4px;text-align:center}
+.hero-par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.hero-par>div{background:rgba(255,255,255,.10);border-radius:14px;padding:10px 12px;min-width:0}
+.hero-par span,.hero-ciclo span{display:block;font-size:12px;color:var(--hero-text2)}
+.hero-par strong{font-size:16px;white-space:nowrap}
+.hero-ciclo{display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}
+.hero-ciclo strong{font-size:14px;font-weight:700;white-space:nowrap}
+.hero-mas{display:block;width:100%;min-height:44px;margin:4px 0 -6px;background:none;border:0;color:var(--hero-text);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hero-puente{font-size:13px;margin-top:6px}
+.hero-puente>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;color:var(--hero-text2)}
+.hero-puente>div span:last-child{white-space:nowrap;color:var(--hero-text)}
+.hero-puente .total{border-top:1px solid rgba(255,255,255,.2);font-weight:700;color:var(--hero-text)}
 
+/* Fuera de Cuentas, en el celular: solo el libre real en una línea */
 @media(max-width:640px){
-  .ats-card{padding:1.25rem}
-  .ats-value{font-size:26px}
-  .ats-flow-value{font-size:16px}
-  .ats-flow-value-lg{font-size:17px}
-  .ats-flow-value-xl{font-size:19px}
+  body:not([data-tab="cuentas"]) .ats-card{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px}
+  body:not([data-tab="cuentas"]) :is(.hero-par,.hero-ciclo,.hero-mas,.hero-puente,.ats-card .hero-nota){display:none!important}
+  body:not([data-tab="cuentas"]) .hero-top{margin:0;min-width:0;flex:0 1 auto}
+  body:not([data-tab="cuentas"]) #month-select{max-width:46vw;text-overflow:ellipsis}
+  body:not([data-tab="cuentas"]) .hero-foco{text-align:left}
+  body:not([data-tab="cuentas"]) .hero-etq{font-size:12px}
+  body:not([data-tab="cuentas"]) .hero-cifra{font-size:20px;letter-spacing:-.4px}
 }
-@media(max-width:400px){
-  .ats-flow-value{font-size:13px}
-  .ats-flow-value-lg{font-size:16px}
-  .ats-flow-value-xl{font-size:17px}
-}
-/* La tarjeta del resumen es oscura en ambos temas: ahí el verde y el ámbar claros son los que contrastan */
-.ats-card{--safe:#2FBF8A;--warn:#E09A44;--danger:#F27A72}
-
-/* Las cifras del resumen no se parten (nowrap): si no caben tres en fila, bajan de línea en vez de salirse de la tarjeta */
-.ats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:16px}
-.ats-grid>*{min-width:0}
-
-/* Look actual: sobre el degradado azul, el verde de ingresos se aclara y el resumen no lleva fórmula ni mayúsculas */
-.ats-card{--accent:#5FE0B0;border:none;box-shadow:0 16px 40px rgba(27,59,209,.30)}
-.ats-label{text-transform:none;letter-spacing:.2px;font-size:12px}
-@media(max-width:640px){.ats-card{border-radius:24px}}

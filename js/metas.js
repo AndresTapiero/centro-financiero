@@ -651,18 +651,18 @@ function renderGoals(){
     if(g.target){
       const faltanteCOP=targetCOP-actualCOP;
       if(faltanteCOP<=0){
-        proyeccionHTML=`<div style="font-size:11px;color:var(--safe);margin-top:8px;font-weight:600">Meta alcanzada.</div>`;
+        proyeccionHTML=`<div style="font-size:12px;color:var(--safe);margin-top:8px;font-weight:600">Meta alcanzada.</div>`;
       }else{
         const ritmo=calcularRitmoMeta(g);
         if(!ritmo||ritmo.promedioMensual<=0){
-          proyeccionHTML=`<div style="font-size:11px;color:var(--text3);margin-top:8px">Sin ritmo de ahorro positivo en tus últimos movimientos — todavía no se puede proyectar cuándo la alcanzas.</div>`;
+          proyeccionHTML=`<div style="font-size:12px;color:var(--text3);margin-top:8px">Sin ritmo de ahorro positivo en tus últimos movimientos — todavía no se puede proyectar cuándo la alcanzas.</div>`;
         }else{
           const mesesRestantes=Math.ceil(faltanteCOP/ritmo.promedioMensual);
           const fechaProyectada=new Date();
           fechaProyectada.setMonth(fechaProyectada.getMonth()+mesesRestantes);
           const monthNamesLower=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
           const fechaTexto=`${monthNamesLower[fechaProyectada.getMonth()]} ${fechaProyectada.getFullYear()}`;
-          proyeccionHTML=`<div style="font-size:11px;color:var(--text2);margin-top:8px">A tu ritmo de los últimos ${ritmo.mesesConsiderados} mes(es) (~${fmtCOP(ritmo.promedioMensual)}/mes), llegarías en <strong style="color:var(--text)">~${mesesRestantes} mes(es) (${fechaTexto})</strong>.</div>`;
+          proyeccionHTML=`<div style="font-size:12px;color:var(--text2);margin-top:8px">A tu ritmo de los últimos ${ritmo.mesesConsiderados} mes(es) (~${fmtCOP(ritmo.promedioMensual)}/mes), llegarías en <strong style="color:var(--text)">~${mesesRestantes} mes(es) (${fechaTexto})</strong>.</div>`;
         }
       }
     }
@@ -677,7 +677,7 @@ function renderGoals(){
           ${pct!==null?`<span class="meta-estado" style="color:${colorMeta}">${mensajeMeta}</span>`:''}
         </div>
       </div>
-      <div style="font-size:11px;color:var(--text3);margin-top:8px">${g.type==='cuenta'?'Vinculada a: '+esc((ACCOUNTS_META[g.acc]||{}).label||'Cuenta eliminada'):'Acumula movimientos categorizados como "'+esc(g.name)+'"'}</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:8px">${g.type==='cuenta'?'Vinculada a: '+esc((ACCOUNTS_META[g.acc]||{}).label||'Cuenta eliminada'):'Acumula movimientos categorizados como "'+esc(g.name)+'"'}</div>
       ${g.deadline&&g.target?htmlConsejoMeta(g):proyeccionHTML}
     </div>`;
   }).join('');

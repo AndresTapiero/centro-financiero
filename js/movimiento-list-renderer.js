@@ -29,10 +29,10 @@ class MovimientoListRenderer {
     return grupos;
   }
 
-  /** Subtotal neto del grupo: gastos suman, ingresos restan, transferencias no cuentan */
+  /** Subtotal neto del grupo: gastos suman, ingresos restan, transferencias y pagos de tarjeta no cuentan */
   subtotalDelDia(itemsDelDia){
     return itemsDelDia.reduce((suma, e) => {
-      if(e.cat === 'Transferencia' || e.cat === 'TAM' || e.cat === 'Préstamo') return suma;
+      if(e.cat === 'Transferencia' || e.cat === 'TAM' || e.cat === 'Préstamo' || e.cat === 'Pago Deuda') return suma;
       const cop = entryCOP(e);
       return suma + (e.txType === 'ingreso' ? -cop : cop);
     }, 0);

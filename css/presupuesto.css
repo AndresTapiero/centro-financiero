@@ -2,11 +2,11 @@
 .budget-row{padding:10px 0;border-bottom:1px solid var(--border)}
 .budget-row:last-child{border-bottom:none}
 .budget-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-.budget-name{font-size:12px;font-weight:500}
-.budget-nums{font-family:var(--mono);font-size:11px;color:var(--text2)}
+.budget-name{font-size:13px;font-weight:500}
+.budget-nums{font-family:var(--mono);font-size:12px;color:var(--text2)}
 .budget-track{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden}
 .budget-fill{height:6px;border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1)}
-.budget-status{font-size:11px;margin-top:3px;text-align:right}
+.budget-status{font-size:12px;margin-top:3px;text-align:right}
 .budget-status.ok{color:var(--text3)}.budget-status.warn{color:var(--warn)}.budget-status.over{color:var(--danger);font-weight:600}
 
 @media(max-width:640px){
@@ -20,6 +20,6 @@
 .mover-cat-btn:hover{border-color:var(--brand);color:var(--brand)}
 
 /* Look actual: cifras en Inter, nombres de familia con su ícono */
-.budget-nums{font-family:var(--sans);font-weight:600;font-size:12px}
+.budget-nums{font-family:var(--sans);font-weight:600;font-size:13px}
 .budget-name .ico-cat{width:16px;height:16px;margin:0 6px -3px 0;color:var(--text2) !important}
 .budget-track{height:8px}.budget-fill{height:8px}
