@@ -355,12 +355,18 @@ function irAMes(mes){
   render();
 }
 
+const _detallesPresupuesto=new Set(); // los que están abiertos, por nombre: al repintar se vuelven a abrir
+function reabrirDetallesPresupuesto(){
+  const abiertos=[..._detallesPresupuesto]; _detallesPresupuesto.clear();
+  abiertos.forEach(toggleBudgetDetail);
+}
 function toggleBudgetDetail(detailId){
   const el=document.getElementById(detailId);
   const arrow=document.getElementById(detailId+'-arrow');
   if(!el)return;
   const abierto=el.style.display==='block';
   el.style.display=abierto?'none':'block';
+  _detallesPresupuesto[abierto?'delete':'add'](detailId);
   if(arrow)arrow.textContent=abierto?'▾':'▴';
 }
 

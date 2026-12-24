@@ -74,7 +74,7 @@ function renderPrestamos(){
     </div>`;
   };
   lista.innerHTML=
-    (activos.length?activos.map(fila).join(''):'<div class="prest-vacio">Nadie te debe nada ahora.</div>')+
+    (activos.length?activos.map(fila).join(''):'<div class="con-render"><div class="prest-vacio">Nadie te debe nada ahora.</div><img class="render-mini" src="img/mano.webp" alt=""></div>')+
     (saldados.length?`<details class="prest-saldados"><summary>Saldados (${saldados.length})</summary>${saldados.map(fila).join('')}</details>`:'');
   // Resumen patrimonial: aparte de la liquidez, porque aún no es plata disponible
   const nwRow=document.getElementById('nw-porcobrar-row');

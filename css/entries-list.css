@@ -80,3 +80,8 @@
 .tag-estado{display:inline-block;font-size:10px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:6px;vertical-align:1px}
 .tag-estado.vencido{background:rgba(217,45,45,.14);color:var(--danger)}
 .tag-estado.proximo{background:rgba(180,83,9,.14);color:var(--warn)}
+
+.entries-header.pend-cabeza{flex-direction:row;justify-content:space-between;align-items:center;gap:12px}
+.pend-cabeza .pend-resumen{flex-wrap:wrap;margin-top:6px}
+.pend-cabeza .pend-resumen:empty{display:none}
+.pend-cabeza .btn-add{width:auto;flex:none;height:44px;margin:0;padding:0 16px}

@@ -1,25 +1,40 @@
 /* presupuesto.css — filas de topes mensuales por categoría, pestaña Presupuesto. */
-.budget-row{padding:10px 0;border-bottom:1px solid var(--border)}
+.pre-total{padding-bottom:16px;border-bottom:1px solid var(--border2)}
+.pre-etq{font-size:13px;color:var(--text2)}
+.pre-cifra{font-size:28px;font-weight:800;letter-spacing:-.6px;line-height:1.25;margin-bottom:10px}
+.pre-cifra.over{color:var(--danger)}
+.pre-barra{position:relative}
+.pre-barra .budget-track{height:12px}
+.pre-hoy{position:absolute;top:-4px;width:2px;height:20px;margin-left:-1px;background:var(--text);border-radius:2px;box-shadow:0 0 0 2px var(--surface)}
+.pre-pie{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--text3);margin-top:6px;font-weight:400}
+.budget-row{border-bottom:1px solid var(--border)}
 .budget-row:last-child{border-bottom:none}
-.budget-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-.budget-name{font-size:13px;font-weight:500}
-.budget-nums{font-family:var(--mono);font-size:12px;color:var(--text2)}
-.budget-track{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden}
-.budget-fill{height:6px;border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1)}
-.budget-status{font-size:12px;margin-top:3px;text-align:right}
-.budget-status.ok{color:var(--text3)}.budget-status.warn{color:var(--warn)}.budget-status.over{color:var(--danger);font-weight:600}
-
-@media(max-width:640px){
-  .budget-top{flex-wrap:wrap}
-  .budget-name{flex:1 1 auto;min-width:0}
-  .budget-nums{margin-left:auto;white-space:nowrap}
-}
+.budget-row.sub{margin-left:12px;padding-left:12px;border-left:2px solid var(--border2)}
+.pre-fila{display:block;width:100%;padding:14px 0;background:none;border:0;text-align:left;color:inherit;cursor:pointer}
+.pre-linea{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-size:13px}
+.pre-fila .pre-linea:last-child{margin-bottom:0}
+.pre-linea strong{font-weight:600;white-space:nowrap}
+.pre-linea strong.warn{color:var(--warn)}.pre-linea strong.over{color:var(--danger)}
+.budget-name{font-size:14px;font-weight:600;min-width:0}
+.sub .budget-name{font-size:13px;font-weight:500}
+.budget-name .ico-cat{width:16px;height:16px;margin:0 6px -3px 0;color:var(--text2) !important}
+.pre-flecha{font-size:12px;color:var(--text3)}
+.budget-track{height:8px;background:var(--surface3);border-radius:99px;overflow:hidden}
+.budget-fill{height:100%;background:var(--brand);border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.budget-fill.warn{background:var(--warn)}.budget-fill.over{background:var(--danger)}
+.pre-detalle{margin:0 0 14px;padding:4px 12px;background:var(--surface2);border-radius:12px}
+.pre-tope{display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:13px;font-weight:600;border-bottom:1px solid var(--border)}
+.cap-edit-input{width:110px;height:36px;padding:0 10px;text-align:right;font:600 16px var(--sans);color:var(--text);background:var(--surface);border:1px solid var(--border2);border-radius:10px}
+.cap-edit-input:focus{outline:none;border-color:var(--brand)}
+.pre-mas{width:100%;min-height:48px;background:none;border:0;text-align:left;font:600 13px var(--sans);color:var(--text2);cursor:pointer}
 
 /* Botón para mover un gasto a otra categoría desde el detalle del Presupuesto */
 .mover-cat-btn{flex:0 0 auto;margin-left:8px;min-height:30px;padding:0 10px;border-radius:99px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font:600 11px var(--sans);cursor:pointer}
 .mover-cat-btn:hover{border-color:var(--brand);color:var(--brand)}
 
-/* Look actual: cifras en Inter, nombres de familia con su ícono */
-.budget-nums{font-family:var(--sans);font-weight:600;font-size:13px}
-.budget-name .ico-cat{width:16px;height:16px;margin:0 6px -3px 0;color:var(--text2) !important}
-.budget-track{height:8px}.budget-fill{height:8px}
+.pre-gasto{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.pre-gasto:last-child{border-bottom:none}
+.pre-gasto>span{flex:1;min-width:0;font-weight:500}
+.pre-gasto small{display:block;font-size:12px;font-weight:400;color:var(--text3)}
+.pre-gasto strong{white-space:nowrap}
+.pre-gasto .mover-cat-btn{min-height:40px;margin:0;font-size:12px}

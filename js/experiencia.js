@@ -154,6 +154,21 @@ function alternarDetalleHero(btn){
   btn.textContent=abrir?'Ocultar detalle':'Ver de dónde sale';
 }
 
+// ─── Ilustración de la tarjeta Ahorro: una distinta cada vez que abres la app ─
+
+const RENDERS_AHORRO=['alcancia','planta','frasco','cohete','casa'];
+function elegirRenderAhorro(azar=Math.random()){
+  let ultima=null;
+  try{ ultima=localStorage.getItem('cf_render_ahorro'); }catch(e){}
+  const opciones=RENDERS_AHORRO.filter(n=>n!==ultima);
+  const elegida=opciones[Math.floor(azar*opciones.length)];
+  try{ localStorage.setItem('cf_render_ahorro',elegida); }catch(e){}
+  const img=document.getElementById('render-ahorro');
+  if(img)img.src=`img/${elegida}.webp`;
+  return elegida;
+}
+elegirRenderAhorro();
+
 // ─── Métricas por secciones ─────────────────────────────────────────────────
 
 function verSeccionMetricas(sec){

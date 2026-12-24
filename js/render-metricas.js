@@ -19,6 +19,27 @@ function calcularResumenMes(mes){
   return {gastos,bycat,total,today,pct,conteo:gastos.length};
 }
 
+/** Cómo va un tope: 'over' si se pasó, 'warn' desde el 80 % (igual que los avisos) y 'ok'. El estado nunca va solo en color. */
+function estadoTope(gastado,tope){
+  if(gastado>tope)return {clase:'over',texto:`Te pasaste por ${fmtCOP(gastado-tope)}`};
+  if(gastado===tope)return {clase:'warn',texto:'Llegaste al tope'};
+  return {clase:nivelUmbral(gastado,tope)>=1?'warn':'ok',texto:`Quedan ${fmtCOP(tope-gastado)}`};
+}
+/** Id estable y seguro para atributos: el mismo aunque cambie el orden de la lista. */
+function idDeCategoria(cat){ return [...String(cat)].map(c=>/[a-z0-9]/i.test(c)?c:'_'+c.codePointAt(0).toString(36)).join(''); }
+function barraTope(gastado,tope){
+  const p=tope>0?Math.min(100,gastado/tope*100):100;
+  return `<div class="budget-track"><div class="budget-fill ${estadoTope(gastado,tope).clase}" style="width:${gastado>0?Math.max(p,1.5):0}%"></div></div>`;
+}
+/** Encabezado de una categoría o familia: nombre, cuánto queda, barra y gastado de tope. */
+function cabezaTope(id,icono,nombre,gastado,tope){
+  const e=estadoTope(gastado,tope);
+  return `<button type="button" class="pre-fila" onclick="toggleBudgetDetail('${id}')">
+      <span class="pre-linea"><span class="budget-name">${icono}${esc(nombre)} <span id="${id}-arrow" class="pre-flecha">▾</span></span><strong class="${e.clase}">${e.texto}</strong></span>
+      ${barraTope(gastado,tope)}
+      <span class="pre-pie"><span>${fmtCOP(gastado)} de ${fmtCOP(tope)}</span><span>${tope>0?Math.round(gastado/tope*100):100}%</span></span></button>`;
+}
+
 const TANDA_MOVIMIENTOS=100;
 let limiteMovimientos=TANDA_MOVIMIENTOS;
 let firmaListaMovimientos='';
@@ -81,14 +102,17 @@ function _render(){
 
   const CAPS_TOTAL=Object.values(CAPS).reduce((s,v)=>s+v,0);
   const totalConsumidoCaps=Object.keys(CAPS).reduce((s,cat)=>s+(bycat[cat]||0),0);
-  const pctTotal=Math.min(100,Math.round(totalConsumidoCaps/CAPS_TOTAL*100));
-  const overTotal=totalConsumidoCaps>CAPS_TOTAL;
-  const nearTotal=pctTotal>=75&&!overTotal;
-  const colorTotal=overTotal?'var(--danger)':nearTotal?'var(--warn)':'var(--accent)';
-  const resumenHTML=`<div class="budget-row" style="border-bottom:2px solid var(--border2);margin-bottom:10px;padding-bottom:14px">
-    <div class="budget-top"><span class="budget-name" style="font-weight:700;font-size:14px">Total de todos los topes</span><span class="budget-nums" style="font-size:13px;font-weight:700">${fmtCOP(totalConsumidoCaps)} / ${fmtCOP(CAPS_TOTAL)}</span></div>
-    <div class="budget-track" style="height:8px"><div class="budget-fill" style="width:${pctTotal}%;background:${colorTotal};height:8px"></div></div>
-    <div class="budget-status" style="color:${colorTotal};font-weight:600">${pctTotal}% consumido ${overTotal?'— ⚠ sobre el total combinado':nearTotal?'— cerca del límite':'— vas bien'}</div>
+  const pctTotal=CAPS_TOTAL>0?Math.round(totalConsumidoCaps/CAPS_TOTAL*100):0;
+  const estadoTotal=estadoTope(totalConsumidoCaps,CAPS_TOTAL);
+  const enCurso=currentMonth===cicloActual();
+  const diaHoy=enCurso?diasCorridosDelCiclo(currentMonth):0, diasTotal=enCurso?diasDelCiclo(currentMonth):0;
+  const pctHoy=enCurso?Math.min(100,Math.round(diaHoy/diasTotal*100)):0;
+  const resumenHTML=`<div class="pre-total">
+    <div class="pre-etq">${estadoTotal.clase==='over'?'Te pasaste de tus topes por':enCurso?'Te queda de tus topes':'Te sobró de tus topes'}</div>
+    <div class="pre-cifra ${estadoTotal.clase}">${fmtCOP(Math.abs(CAPS_TOTAL-totalConsumidoCaps))}</div>
+    <div class="pre-barra">${barraTope(totalConsumidoCaps,CAPS_TOTAL)}${enCurso?`<i class="pre-hoy" style="left:${pctHoy}%"></i>`:''}</div>
+    <div class="pre-pie"><span>${fmtCOP(totalConsumidoCaps)} de ${fmtCOP(CAPS_TOTAL)}</span><span>${pctTotal}%</span></div>
+    ${enCurso?`<div class="pre-pie"><span>La línea marca hoy: día ${diaHoy} de ${diasTotal}.</span></div>`:''}
   </div>`;
 
   // Agrupar categorías por familia (ej. "Vehículo · Gasolina" → padre "Vehículo", hijo "Gasolina").
@@ -103,33 +127,22 @@ function _render(){
     grupos[llave].push(cat);
   });
 
-  function renderFilaCategoria(cat,idx,indentado){
+  function renderFilaCategoria(cat,indentado){
     const spent=bycat[cat]||0;const cap=CAPS[cat];
-    const p=Math.min(Math.round(spent/cap*100),100);
-    const over=spent>cap;const near=p>=75&&!over;
-    const bc=over?'var(--danger)':near?'var(--warn)':col(cat);
-    const sc=over?'over':near?'warn':'ok';
-    const st=over?'⚠ +'+fmtCOP(spent-cap)+' sobre tope':spent===0?'Sin consumo este mes':fmtCOP(cap-spent)+' disponible';
     const comprasCat=gastos.filter(e=>e.cat===cat).sort((a,b)=>b.date.localeCompare(a.date));
-    const detailId=`budget-detail-${idx}`;
+    const detailId='budget-detail-'+idDeCategoria(cat);
     const comprasHTML=comprasCat.length?comprasCat.map(e=>{
       const meta=ACCOUNTS_META[e.acc]||{label:'Cuenta eliminada',currency:'COP',type:'debito'};
       const displayCurrency=e.currency||meta.currency;
       const amtStr=displayCurrency==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);
-      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
-        <span style="color:var(--text3);font-family:var(--mono);min-width:34px">${fmtDate(e.date)}</span>
-        <span style="flex:1;padding:0 8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span>
-        <span style="color:var(--text3);font-size:12px;font-family:var(--mono);margin-right:8px">${esc(meta.label)}</span>
-        <span style="font-family:var(--mono);font-weight:600">${amtStr}</span>
-        <button class="mover-cat-btn" onclick="event.stopPropagation();abrirMoverCategoria('${e.id}')" title="Mover a otra categoría">Mover ▸</button>
-      </div>`;
-    }).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px 0">Sin compras registradas en esta categoría este mes.</div>';
+      return `<div class="pre-gasto"><span>${esc(e.name)}<small>${fmtDate(e.date)} · ${esc(meta.label)}</small></span><strong>${amtStr}</strong><button type="button" class="mover-cat-btn" onclick="event.stopPropagation();abrirMoverCategoria('${e.id}')">Mover</button></div>`;
+    }).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px 0">Sin gastos en este ciclo.</div>';
     const nombreVisible=indentado?cat.split(' · ').slice(1).join(' · '):cat;
-    return`<div class="budget-row" style="${indentado?'padding-left:16px;border-left:2px solid var(--border2);margin-left:4px':''}">
-      <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${detailId}')"><span class="budget-name" style="${indentado?'font-size:12px;color:var(--text2)':''}">${indentado?'└ ':''}${nombreVisible} <span id="${detailId}-arrow" style="font-size:12px;color:var(--text3)">▾</span></span><span class="budget-nums">${fmtCOP(spent)} / <input type="text" class="cap-edit-input" data-cat="${cat.replace(/"/g,'&quot;')}" value="${cap.toLocaleString('es-CO')}" oninput="formatearInputMonto(this)" onblur="updateCap(this)" onclick="event.stopPropagation()" style="width:70px;background:none;border:none;border-bottom:1px dashed var(--text3);color:inherit;font-family:var(--mono);font-size:12px;text-align:right"></span></div>
-      <div class="budget-track" style="${indentado?'height:4px':''}"><div class="budget-fill" style="width:${p}%;background:${bc}"></div></div>
-      <div class="budget-status ${sc}">${st}</div>
-      <div id="${detailId}" style="display:none;margin-top:8px;padding:8px 10px;background:var(--surface2);border-radius:8px">${comprasHTML}</div>
+    return`<div class="budget-row${indentado?' sub':''}">
+      ${cabezaTope(detailId,indentado?'':iconoCategoria(cat,'#fff'),nombreVisible,spent,cap)}
+      <div id="${detailId}" class="pre-detalle" style="display:none">
+        <label class="pre-tope">Tope mensual <span>$ <input type="text" inputmode="numeric" class="cap-edit-input" data-cat="${cat.replace(/"/g,'&quot;')}" value="${cap.toLocaleString('es-CO')}" oninput="formatearInputMonto(this)" onblur="updateCap(this)"></span></label>
+        ${comprasHTML}</div>
     </div>`;
   }
 
@@ -147,38 +160,27 @@ function _render(){
   const urgencia=llave=>{
     const cats=grupos[llave];
     const gastado=cats.reduce((t,c)=>t+(bycat[c]||0),0), tope=cats.reduce((t,c)=>t+CAPS[c],0);
-    return gastado>tope?0:(tope>0&&gastado/tope>=0.75)?1:2;
+    return {over:0,warn:1,ok:2}[estadoTope(gastado,tope).clase];
   };
   gruposActivos.sort((a,b)=>urgencia(a)-urgencia(b)); // Array.sort es estable: dentro de cada nivel no cambia el orden
 
-  let idxGlobal=0;
   const listaActivaHTML=gruposActivos.map(llave=>{
     const cats=grupos[llave];
     if(cats.length===1&&!cats[0].includes(' · ')){
       // Categoría suelta, sin familia — se muestra igual que antes
-      return renderFilaCategoria(cats[0],idxGlobal++,false);
+      return renderFilaCategoria(cats[0],false);
     }
     // Grupo con padre: encabezado con progreso combinado + hijos indentados
     const capTotal=cats.reduce((s,c)=>s+CAPS[c],0);
     const spentTotal=cats.reduce((s,c)=>s+(bycat[c]||0),0);
-    const p=Math.min(Math.round(spentTotal/capTotal*100),100);
-    const over=spentTotal>capTotal;const near=p>=75&&!over;
-    const bc=over?'var(--danger)':near?'var(--warn)':col(cats[0]);
-    const groupId=`budget-group-${llave.replace(/\s+/g,'')}`;
-    const encabezado=`<div class="budget-row" style="padding-bottom:6px">
-      <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${groupId}')"><span class="budget-name" style="font-weight:700">${iconoCategoria(llave,'#fff')}${llave} <span id="${groupId}-arrow" style="font-size:12px;color:var(--text3)">▾</span></span><span class="budget-nums" style="font-weight:700">${fmtCOP(spentTotal)} / ${fmtCOP(capTotal)}</span></div>
-      <div class="budget-track"><div class="budget-fill" style="width:${p}%;background:${bc}"></div></div>
-    </div>`;
-    const hijosHTML=`<div id="${groupId}" style="display:none">${cats.map(c=>renderFilaCategoria(c,idxGlobal++,true)).join('')}</div>`;
+    const groupId='budget-group-'+idDeCategoria(llave);
+    const encabezado=`<div class="budget-row">${cabezaTope(groupId,iconoCategoria(llave,'#fff'),llave,spentTotal,capTotal)}</div>`;
+    const hijosHTML=`<div id="${groupId}" style="display:none">${cats.map(c=>renderFilaCategoria(c,true)).join('')}</div>`;
     return encabezado+hijosHTML;
   }).join('');
 
   let sinConsumoHTML='';
   if(gruposSinConsumo.length){
-    const nombresSinConsumo=gruposSinConsumo.map(llave=>{
-      const cats=grupos[llave];
-      return cats.length===1&&!cats[0].includes(' · ')?cats[0]:llave;
-    });
     const detalleHTML=gruposSinConsumo.map(llave=>{
       const cats=grupos[llave];
       const capTotal=cats.reduce((s,c)=>s+CAPS[c],0);
@@ -187,11 +189,10 @@ function _render(){
         <span>${nombre}</span><span style="font-family:var(--mono)">tope ${fmtCOP(capTotal)}</span>
       </div>`;
     }).join('');
-    sinConsumoHTML=`<div class="budget-row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)">
-      <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('budget-sin-consumo')">
-        <span class="budget-name" style="color:var(--text3);font-size:12px">Sin consumo este mes: ${nombresSinConsumo.join(', ')} <span id="budget-sin-consumo-arrow" style="font-size:12px">▾</span></span>
-      </div>
-      <div id="budget-sin-consumo" style="display:none;margin-top:6px">${detalleHTML}</div>
+    const n=gruposSinConsumo.length;
+    sinConsumoHTML=`<div class="budget-row">
+      <button type="button" class="pre-mas" onclick="toggleBudgetDetail('budget-sin-consumo')">${n===1?'1 categoría sin gastos':`${n} categorías sin gastos`} <span id="budget-sin-consumo-arrow">▾</span></button>
+      <div id="budget-sin-consumo" style="display:none">${detalleHTML}</div>
     </div>`;
   }
 
@@ -202,36 +203,32 @@ function _render(){
   if(catsSinTope.length){
     const filas=catsSinTope.map(cat=>{
       const compras=gastos.filter(e=>e.cat===cat).sort((a,b)=>b.date.localeCompare(a.date));
-      const detailId=`budget-sintope-${idxGlobal++}`;
+      const detailId='budget-sintope-'+idDeCategoria(cat);
       const comprasHTML=compras.map(e=>{
         const meta=ACCOUNTS_META[e.acc]||{label:'Cuenta eliminada',currency:'COP'};
         const amtStr=(e.currency||meta.currency)==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);
-        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
-          <span style="color:var(--text3);font-family:var(--mono);min-width:34px">${fmtDate(e.date)}</span>
-          <span style="flex:1;padding:0 8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span>
-          <span style="font-family:var(--mono);font-weight:600">${amtStr}</span>
-          <button class="mover-cat-btn" onclick="event.stopPropagation();abrirMoverCategoria('${e.id}')" title="Mover a otra categoría">Mover ▸</button>
-        </div>`;
+        return `<div class="pre-gasto"><span>${esc(e.name)}<small>${fmtDate(e.date)} · ${esc(meta.label)}</small></span><strong>${amtStr}</strong><button type="button" class="mover-cat-btn" onclick="event.stopPropagation();abrirMoverCategoria('${e.id}')">Mover</button></div>`;
       }).join('');
       return `<div class="budget-row">
-        <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${detailId}')"><span class="budget-name">${esc(cat)} <span id="${detailId}-arrow" style="font-size:12px;color:var(--text3)">▾</span></span><span class="budget-nums">${fmtCOP(bycat[cat])}</span></div>
-        <div id="${detailId}" style="display:none;margin-top:8px;padding:8px 10px;background:var(--surface2);border-radius:8px">${comprasHTML}</div>
+        <button type="button" class="pre-fila" onclick="toggleBudgetDetail('${detailId}')"><span class="pre-linea"><span class="budget-name">${iconoCategoria(cat,'#fff')}${esc(cat)} <span id="${detailId}-arrow" class="pre-flecha">▾</span></span><strong>${fmtCOP(bycat[cat])}</strong></span></button>
+        <div id="${detailId}" class="pre-detalle" style="display:none">${comprasHTML}</div>
       </div>`;
     }).join('');
     sinTopeHTML=`<div class="budget-row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)">
       <div class="budget-name" style="font-weight:700">Sin tope asignado</div>
-      <div style="font-size:12px;color:var(--text3);margin-top:2px">Gastos sin tope. ¿Mal clasificado? Usa «Mover».</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:2px">Si alguno está mal clasificado, ábrelo y toca «Mover».</div>
     </div>${filas}`;
   }
 
   document.getElementById('budget-list').innerHTML=resumenHTML+listaActivaHTML+sinTopeHTML+sinConsumoHTML;
+  reabrirDetallesPresupuesto();
   renderComparacionCiclos();
 
 
   const monthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   if(currentMonth){
     const [y,mo]=currentMonth.split('-');
-    document.getElementById('budget-month-label').textContent='· '+monthNames[parseInt(mo)-1]+' '+y;
+    document.getElementById('budget-month-label').textContent=monthNames[parseInt(mo)-1]+' '+y;
   }
   renderPendientes();
   updateNetWorth();
@@ -419,7 +416,7 @@ function renderGastoTarjetasCategoria(){
   const monthNames=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   if(labelEl&&currentMonth){
     const [y,mo]=currentMonth.split('-');
-    labelEl.textContent='· '+monthNames[parseInt(mo)-1]+' '+y;
+    labelEl.textContent=monthNames[parseInt(mo)-1]+' '+y;
   }
 
   const monthEntries=entries.filter(e=>cicloDe(e.date)===currentMonth);
@@ -927,30 +924,62 @@ function cambioUltimoCiclo(valores){
 function ordenarPorCambio(filas){
   return [...filas].sort((a,b)=>Math.abs(cambioUltimoCiclo(b.valores))-Math.abs(cambioUltimoCiclo(a.valores))||b.valores[b.valores.length-1]-a.valores[a.valores.length-1]);
 }
-/** Barritas con el gasto de cada ciclo (la última, resaltada). Solo presentación. */
-function miniBarras(valores){
-  const max=Math.max(...valores,1), w=Math.max(4,Math.floor(60/valores.length)-2);
-  return `<svg class="cmp-spark" viewBox="0 0 ${valores.length*(w+2)} 22" preserveAspectRatio="none" aria-hidden="true">${valores.map((v,i)=>{const h=Math.max(1,Math.round(v/max*20));return `<rect x="${i*(w+2)}" y="${22-h}" width="${w}" height="${h}" rx="1.5" class="${i===valores.length-1?'ult':''}"/>`;}).join('')}</svg>`;
+/** ¿Hay con qué comparar? Sin gastos en el ciclo anterior, todo parecería una subida. */
+function hayCicloAnterior(totales){ return totales.length>1&&totales[totales.length-2]>0; }
+
+
+const MESES_CICLO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+/** Gasto total por ciclo: una barra por ciclo, la del seleccionado resaltada. Los ciclos sin datos lo dicen. */
+function graficaCiclos(ciclos,totales){
+  const max=Math.max(...totales,1), n=ciclos.length;
+  return `<div class="gc" role="img" aria-label="${ciclos.map((c,i)=>`${etiquetaCiclo(c)}: ${totales[i]?fmtCOP(totales[i]):'sin gastos'}`).join('. ')}">${ciclos.map((c,i)=>{
+    const ult=i===n-1, v=totales[i];
+    // Con 12 ciclos no caben todas las cifras: se rotulan el actual y el más alto
+    const rotulo=v&&(n<=6||ult||(v===max&&i<n-3))?fmtMillones(v):'';
+    return `<div class="gc-col${ult?' ult':''}" title="${etiquetaCiclo(c)} · ${v?fmtCOP(v):'sin gastos'}"><span class="gc-val">${rotulo}</span><span class="gc-zona"><i style="height:${v?Math.max(3,Math.round(v/max*100)):0}%"></i></span><span class="gc-mes">${MESES_CICLO[Number(c.split('-')[1])-1]}</span></div>`;
+  }).join('')}</div>`;
 }
 
-/** Vista principal: una fila por categoría con el gasto de este ciclo y cuánto cambió frente al anterior. */
+/** La gráfica en una frase. */
+function fraseComparacion(ciclos,totales){
+  const ult=totales[totales.length-1], enCurso=ciclos[ciclos.length-1]===cicloActual();
+  if(!hayCicloAnterior(totales))return 'No hay gastos en el ciclo anterior para comparar.';
+  const d=cambioUltimoCiclo(totales);
+  if(Math.abs(d)<1)return 'Gastaste lo mismo que en el ciclo anterior.';
+  return enCurso?`Llevas ${fmtCOP(ult)}: ${fmtCOP(Math.abs(d))} ${d>0?'más':'menos'} que en todo el ciclo anterior.`
+    :`Gastaste ${fmtCOP(Math.abs(d))} ${d>0?'más':'menos'} que en el ciclo anterior.`;
+}
+
+/** Una fila por categoría: gasto de este ciclo, barra para comparar entre categorías y cambio frente al anterior. */
 function renderComparacionFilas(ciclos,filas,porCiclo,totales){
   const cont=document.getElementById('comparar-filas');
   if(!cont)return;
-  const deltaHTML=d=>Math.abs(d)<1?'<span class="cmp-delta igual">igual</span>':`<span class="cmp-delta ${d>0?'sube':'baja'}">${d>0?'▲':'▼'} ${fmtMillones(Math.abs(d))}</span>`;
-  const filaHTML=(nombre,icono,valores,extra,sub)=>`<div class="cmp-fila${sub?' sub':''}" ${extra}>
-      <span class="cmp-nombre">${icono}${nombre}</span>${miniBarras(valores)}
-      <span class="cmp-cifras"><strong>${fmtCOP(valores[valores.length-1])}</strong>${deltaHTML(cambioUltimoCiclo(valores))}</span></div>`;
-  const total=`<div class="cmp-total"><span>Total este ciclo</span><span class="cmp-cifras"><strong>${fmtCOP(totales[totales.length-1])}</strong>${deltaHTML(cambioUltimoCiclo(totales))}</span></div>`;
-  const cuerpo=ordenarPorCambio(filas).map(f=>{
+  document.getElementById('comparar-grafica').innerHTML=graficaCiclos(ciclos,totales)+`<p class="gc-frase">${fraseComparacion(ciclos,totales)}</p>`;
+  const comparable=hayCicloAnterior(totales);
+  document.getElementById('comparar-nota').style.display=comparable?'':'none';
+  const cambio=v=>{
+    if(!comparable)return '';
+    const d=cambioUltimoCiclo(v);
+    if(Math.abs(d)<1)return '<span class="cmp-delta igual">igual</span>';
+    if(!v[v.length-2])return '<span class="cmp-delta igual">nuevo</span>';
+    return `<span class="cmp-delta ${d>0?'sube':'baja'}">${d>0?'▲':'▼'} ${fmtMillones(Math.abs(d))}</span>`;
+  };
+  const max=Math.max(...filas.map(f=>f.valores[f.valores.length-1]),1);
+  const filaHTML=(nombre,icono,valores,grupo,sub)=>{
+    const v=valores[valores.length-1], tag=grupo?'button type="button"':'div';
+    return `<${tag} class="cmp-fila${sub?' sub':''}"${grupo?` data-grupo="${esc(grupo)}"`:''}>
+      <span class="cmp-nombre">${icono}${nombre}</span><strong>${fmtCOP(v)}</strong>
+      <span class="cmp-barra"><i style="width:${v?Math.max(1.5,v/max*100):0}%"></i></span>${cambio(valores)}</${grupo?'button':'div'}>`;
+  };
+  const orden=comparable?ordenarPorCambio(filas):[...filas].sort((a,b)=>b.valores[b.valores.length-1]-a.valores[a.valores.length-1]);
+  cont.innerHTML=orden.filter(f=>f.valores[f.valores.length-1]||(comparable&&f.valores[f.valores.length-2])).map(f=>{
     const tieneSubs=f.cats.length>1||f.cats[0]!==f.grupo;
     const abierto=_gruposComparacionAbiertos.has(f.grupo);
-    const icono=EMOJI_GRUPO[f.grupo]?iconoCategoria(f.grupo,'#fff'):'';
-    const fila=filaHTML(esc(f.grupo)+(tieneSubs?` <span class="cmp-flecha">${abierto?'▾':'▸'}</span>`:''),icono,f.valores,tieneSubs?`data-grupo="${esc(f.grupo)}"`:'',false);
+    const fila=filaHTML(esc(f.grupo)+(tieneSubs?` <span class="cmp-flecha">${abierto?'▴':'▾'}</span>`:''),iconoCategoria(f.grupo,'#fff'),f.valores,tieneSubs?f.grupo:'',false);
     if(!tieneSubs||!abierto)return fila;
     return fila+f.cats.map(cat=>filaHTML(esc(scat(cat)),'',porCiclo.map(b=>b[cat]||0),'',true)).join('');
   }).join('');
-  cont.innerHTML=total+cuerpo;
 }
 
 function renderComparacionCiclos(){
@@ -959,14 +988,14 @@ function renderComparacionCiclos(){
   const ciclos=[];
   for(let i=compararN-1;i>=0;i--)ciclos.push(restarCiclos(currentMonth,i));
   const {filas,porCiclo,totales}=datosComparacion(ciclos);
-  if(!filas.length){ el.innerHTML=''; const c=document.getElementById('comparar-filas'); if(c)c.innerHTML='<div class="empty">Sin gastos en estos ciclos</div>'; return; }
+  if(!filas.length){ el.innerHTML=''; const g=document.getElementById('comparar-grafica'); if(g)g.innerHTML=''; const c=document.getElementById('comparar-filas'); if(c)c.innerHTML='<div class="empty">Sin gastos en estos ciclos</div>'; return; }
   renderComparacionFilas(ciclos,filas,porCiclo,totales);
   const meses=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const cab=c=>{ const [y,m]=c.split('-'); return `${meses[m-1]} ${y.slice(2)}`; };
   const celda=v=>v?`<td>${fmtCOP(v)}</td>`:'<td class="cero">—</td>';
   const delta=vals=>{
     const ult=vals[vals.length-1], ant=vals[vals.length-2];
-    if(vals.length<2||(!ult&&!ant))return '<td class="cero">—</td>';
+    if(!hayCicloAnterior(totales)||(!ult&&!ant))return '<td class="cero">—</td>';
     const d=ult-ant;
     if(Math.abs(d)<1)return '<td class="cero">=</td>';
     return `<td class="${d>0?'sube':'baja'}">${d>0?'▲':'▼'} ${fmtMillones(Math.abs(d))}</td>`;

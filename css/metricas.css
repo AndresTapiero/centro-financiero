@@ -80,19 +80,28 @@
 
 .comparar-tabla .ico-cat{width:14px;height:14px;margin:0 4px -2px 0;color:var(--text2) !important}
 
-/* Comparar ciclos: una fila por categoría (nombre · barritas · gasto y cambio) */
-.cmp-fila,.cmp-total{display:grid;grid-template-columns:minmax(0,1fr) 60px auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
-.cmp-fila[data-grupo]{cursor:pointer}
-.cmp-fila.sub{padding-left:18px;font-size:13px;color:var(--text2)}
-.cmp-total{font-weight:700;border-bottom:2px solid var(--border2)}
-.cmp-nombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+/* Comparar ciclos: total por ciclo en barras y una fila por categoría */
+.gc{display:flex;gap:6px;height:170px;margin-top:4px}
+.gc-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.gc-val{height:18px;font-size:12px;font-weight:600;color:var(--text2);white-space:nowrap}
+.gc-zona{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--border2)}
+.gc-zona i{width:100%;max-width:44px;background:var(--border2);border-radius:6px 6px 0 0}
+.gc-mes{font-size:12px;color:var(--text3);margin-top:6px}
+.gc-col.ult .gc-zona i{background:var(--brand)}
+.gc-col.ult :is(.gc-val,.gc-mes){color:var(--text);font-weight:700}
+.gc-frase{font-size:13px;color:var(--text2);line-height:1.45;margin:12px 0 4px}
+.cmp-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;width:100%;padding:12px 0;background:none;border:0;border-bottom:1px solid var(--border);text-align:left;color:var(--text);font-size:13px}
+button.cmp-fila{cursor:pointer}
+.cmp-fila.sub{padding-left:22px;color:var(--text2)}
+.cmp-nombre{min-width:0;font-size:14px;font-weight:600}
+.cmp-fila.sub .cmp-nombre{font-size:13px;font-weight:500}
 .cmp-nombre .ico-cat{width:16px;height:16px;margin:0 6px -3px 0;color:var(--text2) !important}
 .cmp-flecha{color:var(--text3);font-size:12px}
-.cmp-spark{width:60px;height:22px}
-.cmp-spark rect{fill:var(--border2)}.cmp-spark rect.ult{fill:var(--brand)}
-.cmp-cifras{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:13px}
-.cmp-cifras strong{font-weight:700}
-.cmp-delta{font-size:12px;font-weight:600}
+.cmp-fila strong{font-weight:700;text-align:right}
+.cmp-barra{height:6px;min-width:0}
+.cmp-barra:last-child{grid-column:1/-1}
+.cmp-barra i{display:block;height:100%;background:var(--brand);border-radius:0 99px 99px 0}
+.cmp-delta{font-size:12px;font-weight:600;text-align:right;min-width:58px}
 .cmp-delta.sube{color:var(--danger)}.cmp-delta.baja{color:var(--safe)}.cmp-delta.igual{color:var(--text3)}
 .comparar-ver-tabla{margin-top:12px}
 .comparar-ver-tabla summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--brand);padding:6px 0;list-style:none}

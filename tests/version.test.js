@@ -13,6 +13,7 @@ test('el service worker usa la misma versión', sw.includes(`const VERSION = '${
 const lista = [...sw.matchAll(/'\/centro-financiero\/((?:css|js)\/[^']+)'/g)].map(m => m[1]);
 const faltan = refs.map(r => r.split('?')[0]).filter(r => !lista.includes(r));
 test('todo lo que pide la página queda disponible sin internet', !faltan.length, String(faltan));
-const rotos = lista.filter(f => !existsSync(new URL(f, raiz)));
+const imagenes = [...sw.slice(sw.indexOf('const IMAGENES'), sw.indexOf('.map(n')).matchAll(/'(\w+)'/g)].map(m => `img/${m[1]}.webp`);
+const rotos = [...lista, ...imagenes, ...JSON.parse(readFileSync(new URL('manifest.json', raiz), 'utf8')).icons.map(i => i.src)].filter(f => !existsSync(new URL(f, raiz)));
 test('no se guarda ningún archivo que no exista', !rotos.length, String(rotos));
 if (failed) process.exit(1);
