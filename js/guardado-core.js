@@ -1,6 +1,6 @@
 let entries=[];
 let pendingSaves=0; // contador de guardados en curso — evita que la sincronización pise cambios recién hechos
-const BUILD_VERSION='2026-08-05.regla-50-y-utilizacion-cupo'; // súbelo cada vez que se publique una versión nueva — sirve para confirmar que celular y PC corren el mismo código
+const BUILD_VERSION='2026-12-24.subir-de-nivel'; // súbelo cada vez que se publique una versión nueva — sirve para confirmar que celular y PC corren el mismo código
 
 let ultimoErrorGuardado=null;
 
@@ -12,6 +12,24 @@ function registrarErrorDiagnostico(key,err,dataStr){
     tamKB:dataStr!==undefined?(new Blob([dataStr]).size/1024).toFixed(1):'—'
   };
   console.error(`Error real en ${key}:`,err);
+}
+
+/**
+ * Lee TODOS los movimientos. Supabase entrega como máximo 1.000 filas por consulta y no avisa
+ * cuando corta: sin esto, al pasar de mil los más viejos dejaban de cargarse.
+ * El segundo orden (id) es lo que evita que una fila se repita o se salte entre páginas.
+ */
+const FILAS_POR_PAGINA=1000;
+async function leerTodosLosMovimientos(){
+  const todos=[];
+  for(let desde=0;;desde+=FILAS_POR_PAGINA){
+    const {data,error}=await sb.from('fin_movimientos').select('*')
+      .order('fecha',{ascending:false}).order('id',{ascending:false})
+      .range(desde,desde+FILAS_POR_PAGINA-1);
+    if(error)return{data:null,error};
+    todos.push(...(data||[]));
+    if(!data||data.length<FILAS_POR_PAGINA)return{data:todos,error:null};
+  }
 }
 
 async function reintentarCarga(){
@@ -80,4 +98,4 @@ async function renderDiagnostico(){
   }
 }
 
-document.getElementById('build-version').textContent='build '+BUILD_VERSION;
+{ const el=document.getElementById('build-version'); if(el)el.textContent='build '+BUILD_VERSION; }

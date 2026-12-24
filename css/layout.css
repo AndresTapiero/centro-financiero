@@ -5,16 +5,16 @@
 
 .nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:.5rem}
 .nav-brand{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2)}
-.nav-month{font-family:var(--mono);font-size:12px;color:var(--brand);background:rgba(43,89,255,.1);padding:4px 12px;border-radius:99px;border:1px solid rgba(43,89,255,.25)}
-.user-menu-item{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);font-size:12px;padding:8px 10px;border-radius:6px;cursor:pointer}
+.nav-month{font-family:var(--mono);font-size:13px;color:var(--brand);background:rgba(43,89,255,.1);padding:4px 12px;border-radius:99px;border:1px solid rgba(43,89,255,.25)}
+.user-menu-item{display:block;width:100%;text-align:left;background:none;border:none;color:var(--text);font-size:13px;padding:8px 10px;border-radius:6px;cursor:pointer}
 .user-menu-item:hover{background:var(--surface3)}
-.sync-status{font-size:11px;color:var(--text3);text-align:center;margin-bottom:1rem;font-family:var(--mono);transition:opacity .5s}
+.sync-status{font-size:12px;color:var(--text3);text-align:center;margin-bottom:1rem;font-family:var(--mono);transition:opacity .5s}
 .sync-status.ok{color:var(--accent)}
 .sync-status.error{color:var(--danger)}
 
 .main-nav{display:flex;gap:2px;overflow-x:auto;margin-bottom:1.25rem;background:var(--surface);border-radius:12px;padding:4px;box-shadow:0 1px 3px rgba(23,23,31,.06);-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .main-nav::-webkit-scrollbar{display:none}
-.nav-item{display:flex;align-items:center;gap:6px;flex-shrink:0;padding:9px 14px;background:none;border:none;border-radius:8px;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.nav-item{display:flex;align-items:center;gap:6px;flex-shrink:0;padding:9px 14px;background:none;border:none;border-radius:8px;color:var(--text2);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
 .nav-icon{display:flex;align-items:center;justify-content:center}
 .nav-item:hover{background:var(--surface3)}
 .nav-item.active{background:var(--hero-bg);color:var(--hero-text)}
@@ -22,7 +22,7 @@
 .tab-content{display:none}
 .tab-content.active{display:block}
 
-.hint{font-size:11px;color:var(--text3);text-align:center;margin-top:1rem;line-height:1.7}
+.hint{font-size:12px;color:var(--text3);text-align:center;margin-top:1rem;line-height:1.7}
 
 /* Los hijos de un flex/grid tienen min-width:auto: un contenido ancho (chips, textos sin cortar) estira la caja
    más allá de la pantalla. Con min-width:0 la caja se queda en su sitio y el contenido hace scroll o salta de línea. */
@@ -45,23 +45,18 @@ html,body{overflow-x:clip}
   body.modo-demo .fab{bottom:calc(124px + env(safe-area-inset-bottom))}
   #adjust-banner{bottom:calc(72px + env(safe-area-inset-bottom)) !important}
   #demo-banner{bottom:calc(58px + env(safe-area-inset-bottom)) !important;padding-bottom:8px !important}
-  /* Hero compacto: fuera de Cuentas solo se deja "Pendientes / Libre real" */
-  .ats-sub{display:none}
-  body:not([data-tab="cuentas"]) #ats-breakdown>:not(:last-child){display:none}
-  body:not([data-tab="cuentas"]) .ats-card{padding:1rem}
 }
 
 /* Filtros de Movimientos: en móvil van plegados detrás de un botón */
 .filtros-toggle{display:none}
 @media(max-width:640px){
-  .filtros-toggle{font-family:inherit;display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
+  .filtros-toggle{font-family:inherit;display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
   .filtros-toggle .ft-estado{color:var(--brand);font-weight:500}
   .entries-header:not(.filtros-abiertos) .fbar{display:none}
 }
 
 /* Objetivos táctiles: mínimo ~44px en los controles que se tocan a menudo */
 .nav-item{min-height:44px}
-#month-select{min-height:40px}
 .acc-value{padding:10px 0;margin:-10px 0;position:relative}
 :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .acc-value:focus-visible{outline-offset:-2px;border-radius:6px}
@@ -76,3 +71,62 @@ html,body{overflow-x:clip}
 /* Cabecera: el selector de ciclo del resumen ya dice el mes, así que el chip se oculta y solo queda el menú a la derecha */
 .nav-month{display:none}
 .nav{justify-content:flex-end}
+
+/* La app instalada ocupa toda la pantalla (viewport-fit=cover): se respeta la barra de estado y los bordes */
+.app{padding-top:calc(1rem + env(safe-area-inset-top))}
+@media(max-width:640px){.app{padding-top:calc(.75rem + env(safe-area-inset-top))}.nav{margin-bottom:0}}
+
+/* Íconos de la barra: trazo de línea con relleno suave, igual que el resto de la app */
+.ico-nav{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:640px){.nav-item .nav-icon svg{width:24px;height:24px}}
+@media (prefers-reduced-motion:no-preference){.nav-item.active .ico-nav{animation:salta .32s cubic-bezier(.3,1.6,.5,1)}}
+@keyframes salta{from{transform:scale(.8)}to{transform:none}}
+
+/* Aviso de guardado: abajo, cerca del pulgar y por encima de la barra */
+#save-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;z-index:1500;align-items:center;gap:10px;max-width:min(92vw,460px);padding:10px 16px;border-radius:16px;font-size:14px;font-weight:600;line-height:1.35;box-shadow:0 10px 34px rgba(0,0,0,.35);transition:opacity .3s;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media(max-width:640px){#save-toast{bottom:calc(78px + env(safe-area-inset-bottom));width:max-content}}
+.toast-texto{min-width:0}
+.toast-deshacer{flex:none;min-height:40px;padding:0 12px;margin:-4px -8px -4px 4px;border:0;border-radius:10px;background:rgba(124,155,255,.25);color:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.chulo{width:24px;height:24px;flex:none;fill:none;stroke:#2FBF8A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.chulo circle{stroke-dasharray:63;stroke-dashoffset:0}
+.chulo path{stroke-dasharray:16;stroke-dashoffset:0}
+
+/* Botón mientras guarda */
+.ocupado{position:relative;color:transparent!important;pointer-events:none}
+.ocupado::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:gira .7s linear infinite}
+.is-ghost.ocupado::after{border-color:var(--border2);border-top-color:var(--brand)}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* Carga: la silueta de la pantalla en vez de un círculo girando */
+#loading-gate{position:fixed;inset:0;z-index:9998;background:var(--bg);overflow:hidden}
+.esq{max-width:1040px;margin:0 auto;padding:calc(56px + env(safe-area-inset-top)) 1rem 0;width:100%}
+.esq i{display:block;height:16px;border-radius:8px;background:var(--surface3);margin-bottom:12px}
+.esq-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;height:220px;border-radius:24px;background:var(--hero-bg);margin-bottom:1rem}
+.esq-hero i{background:rgba(255,255,255,.18)}
+.esq-acciones{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+.esq-acciones i{height:64px;border-radius:16px;margin:0;background:var(--surface);border:1px solid var(--border)}
+.esq-card{background:var(--surface);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem;border:1px solid var(--border)}
+.esq-texto{position:fixed;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:var(--text2)}
+
+/* Celebración de una meta */
+.celebra{position:fixed;inset:0;z-index:1600;display:flex;align-items:center;justify-content:center;background:rgba(11,16,32,.55);overflow:hidden}
+.celebra-caja{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surface);color:var(--text);padding:24px 32px;border-radius:24px;max-width:82vw;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.celebra-caja .chulo{width:56px;height:56px}
+.celebra-caja strong{font-size:20px}.celebra-caja span{font-size:14px;color:var(--text2)}
+.celebra i{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:cae 2.9s ease-in forwards}
+@keyframes cae{to{transform:translateY(110vh) rotate(var(--giro))}}
+
+@media (prefers-reduced-motion:no-preference){
+  .chulo circle{animation:traza63 .35s ease-out}
+  .chulo path{animation:traza16 .25s .25s ease-out backwards}
+  .esq i{animation:late 1.3s ease-in-out infinite alternate}
+  .celebra-caja{animation:salta .35s cubic-bezier(.3,1.5,.5,1)}
+  [id$="-modal"]>div:last-child{animation:sube .22s ease-out}
+}
+@keyframes traza63{from{stroke-dashoffset:63}}
+@keyframes traza16{from{stroke-dashoffset:16}}
+@keyframes late{from{opacity:.45}to{opacity:1}}
+@keyframes sube{from{transform:translateY(22px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ocupado::after{animation-duration:2s}}
+/* Con una ventana abierta el aviso sube, para no tapar los campos ni el botón de guardar */
+body:has([id$="-modal"][style*="display: flex"],[id$="-modal"][style*="display:flex"]) #save-toast{bottom:auto;top:calc(16px + env(safe-area-inset-top));background-color:var(--surface)!important}

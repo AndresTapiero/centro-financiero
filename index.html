@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="description" content="Tracker financiero personal — cuentas, movimientos, pendientes, presupuesto y metas" />
 <meta name="theme-color" content="#0B1B4D" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -25,23 +25,23 @@
 <link rel="stylesheet" href="css/presupuesto.css">
 <link rel="stylesheet" href="css/metricas.css">
 </head>
-<body>
+<body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <defs>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
-<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h12v4M3 7v10a2 2 0 0 0 2 2h14V9H5a2 2 0 0 1-2-2zM16 14h2"/></symbol>
-<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
-<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></symbol>
-<symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></symbol>
-<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 0-14-5.3L4 9M4 4v5h5M4 12a8 8 0 0 0 14 5.3L20 15M20 20v-5h-5"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".2" d="M3 8.5A2.5 2.5 0 0 1 5.5 6H18a2 2 0 0 1 2 2v9.5a2.5 2.5 0 0 1-2.5 2.5h-12A2.5 2.5 0 0 1 3 17.5z"/><path d="M6 6l9-3v3M20 11h-4.5a2 2 0 0 0 0 4H20"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle fill="currentColor" fill-opacity=".2" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".2" d="M12 3l7.5 2.8V11c0 5-3.2 8.3-7.5 10-4.3-1.7-7.5-5-7.5-10V5.8z"/><path d="M8.8 12l2.3 2.3 4.3-4.6"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect fill="currentColor" fill-opacity=".2" x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 9h15M15 5l4 4-4 4M20 15H5M9 11l-4 4 4 4"/></symbol>
 <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M6 20h12M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
-<symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9h9zM15 3.5A9 9 0 0 1 20.5 9H15z"/></symbol>
-<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></symbol>
-<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
-<symbol id="i-coins" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.6 2.5 1.7-1 1.4-2.5 1.8-2.5.7-2.5 1.8 1 1.7 2.5 1.7 2.5-.5 2.5-1.5"/></symbol>
+<symbol id="i-pie" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".2" d="M20.5 13.5A8.7 8.7 0 1 1 10.5 3.6v9.9z"/><path d="M14.5 3.2a8.7 8.7 0 0 1 6.3 6.3h-6.3z"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".2" d="M3 9.5L12 4l9 5.5z"/><path d="M5.5 9.5V17M10 9.5V17M14 9.5V17M18.5 9.5V17M3.5 20h17"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect fill="currentColor" fill-opacity=".2" x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24"><ellipse fill="currentColor" fill-opacity=".2" cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4.5c0 1.7 2.7 3 6 3M3 11.5V16c0 1.7 2.7 3 6 3"/><ellipse fill="currentColor" fill-opacity=".2" cx="15.5" cy="13" rx="5.5" ry="2.8"/><path d="M10 13v4.5c0 1.5 2.5 2.8 5.5 2.8s5.5-1.3 5.5-2.8V13"/></symbol>
 <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
 <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/></symbol>
@@ -51,7 +51,7 @@
 <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.7 2.7-2.4-.6-.6-2.4 2.7-2.7z"/></symbol>
 <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M16 8l4 4-4 4M20 12H9"/></symbol>
 <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v6h8V3M7 21v-7h10v7"/></symbol>
-<symbol id="i-bars" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-9"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><rect fill="currentColor" fill-opacity=".2" x="3.5" y="12" width="4" height="8" rx="1.2"/><rect fill="currentColor" fill-opacity=".2" x="10" y="7" width="4" height="13" rx="1.2"/><rect fill="currentColor" fill-opacity=".2" x="16.5" y="3.5" width="4" height="16.5" rx="1.2"/></symbol>
 <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12zM8 8h.01"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -70,6 +70,14 @@
 <symbol id="c-camara" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
 <symbol id="c-ingreso" viewBox="0 0 24 24"><path d="M12 4v14M6 13l6 6 6-6"/></symbol>
 <symbol id="c-brillo" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+<symbol id="i-mano" viewBox="0 0 24 24"><circle fill="currentColor" fill-opacity=".2" cx="14.5" cy="6.5" r="3.5"/><path fill="currentColor" fill-opacity=".2" d="M2.5 13h3.3l4.2 1.2h3.2a1.6 1.6 0 0 1 0 3.3H10"/><path d="M14.7 16l4.6-2a1.6 1.6 0 0 1 1.4 2.9l-6.8 3.6L2.5 19"/></symbol>
+<symbol id="i-dolar" viewBox="0 0 24 24"><rect fill="currentColor" fill-opacity=".2" x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M14 9.8c-.4-.6-1.1-.9-2-.9-1.2 0-2.1.5-2.1 1.5 0 2.1 4.3 1 4.3 3.2 0 1-1 1.5-2.2 1.5-1 0-1.7-.3-2.2-1M12 7.8v8.4"/></symbol>
+<symbol id="n-cuentas" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".2" d="M3 8.5A2.5 2.5 0 0 1 5.5 6H18a2 2 0 0 1 2 2v9.5a2.5 2.5 0 0 1-2.5 2.5h-12A2.5 2.5 0 0 1 3 17.5z"/><path d="M6 6l9-3v3M20 11h-4.5a2 2 0 0 0 0 4H20"/></symbol>
+<symbol id="n-movimientos" viewBox="0 0 24 24"><path d="M8 4v15M4.5 7.5L8 4l3.5 3.5M16 20V5M12.5 16.5L16 20l3.5-3.5"/></symbol>
+<symbol id="n-pendientes" viewBox="0 0 24 24"><rect fill="currentColor" fill-opacity=".2" x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M12 10v3.5l2.3 1.5"/></symbol>
+<symbol id="n-presupuesto" viewBox="0 0 24 24"><path fill="currentColor" fill-opacity=".2" d="M3.5 17a8.5 8.5 0 0 1 17 0z"/><path d="M12 17l4-5"/></symbol>
+<symbol id="n-metricas" viewBox="0 0 24 24"><rect fill="currentColor" fill-opacity=".2" x="3.5" y="12" width="4" height="8" rx="1.2"/><rect fill="currentColor" fill-opacity=".2" x="10" y="7" width="4" height="13" rx="1.2"/><rect fill="currentColor" fill-opacity=".2" x="16.5" y="3.5" width="4" height="16.5" rx="1.2"/></symbol>
+<symbol id="n-metas" viewBox="0 0 24 24"><path d="M6 21V4"/><path fill="currentColor" fill-opacity=".2" d="M6 4.5c4-2 7 2 12 0v9c-5 2-8-2-12 0z"/></symbol>
 </defs>
 </svg>
 
@@ -78,20 +86,21 @@
     <img src="icon.svg" alt="Centro Financiero" style="width:72px;height:72px;border-radius:18px;margin-bottom:22px;box-shadow:0 8px 32px rgba(43,89,255,.25)">
     <div id="login-title" style="font-size:22px;font-weight:800;color:#E6EDF3;letter-spacing:-.3px;margin-bottom:6px;text-align:center">Centro Financiero</div>
     <div style="font-size:13px;color:#6E7681;margin-bottom:36px;text-align:center">Bienvenido de nuevo</div>
-    <input id="login-email" aria-label="Correo electrónico" type="email" placeholder="Correo electrónico" autocomplete="email" style="width:100%;margin-bottom:10px;height:48px;padding:0 16px;border-radius:10px;border:1px solid #30363D;background:#161B22;color:#E6EDF3;font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#0E9F6E'" onblur="this.style.borderColor='#30363D'">
-    <input id="login-password" aria-label="Contraseña" type="password" placeholder="Contraseña" autocomplete="current-password" style="width:100%;margin-bottom:20px;height:48px;padding:0 16px;border-radius:10px;border:1px solid #30363D;background:#161B22;color:#E6EDF3;font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#0E9F6E'" onblur="this.style.borderColor='#30363D'" onkeydown="if(event.key==='Enter')intentarLogin()">
-    <button id="login-btn" style="width:100%;height:48px;border-radius:14px;border:none;background:#2B59FF;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.1px;transition:background .15s" onmouseover="this.style.background='#0B8259'" onmouseout="this.style.background='#0E9F6E'" onclick="intentarLogin()">Iniciar sesión</button>
-    <div id="login-error" role="alert" style="display:none;margin-top:14px;font-size:12px;color:#ff6b6b;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:8px;padding:10px 14px;width:100%;text-align:center;line-height:1.5"></div>
+    <input id="login-email" aria-label="Correo electrónico" type="email" placeholder="Correo electrónico" autocomplete="email" style="width:100%;margin-bottom:10px;height:48px;padding:0 16px;border-radius:10px;border:1px solid #30363D;background:#161B22;color:#E6EDF3;font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#2B59FF'" onblur="this.style.borderColor='#30363D'">
+    <input id="login-password" aria-label="Contraseña" type="password" placeholder="Contraseña" autocomplete="current-password" style="width:100%;margin-bottom:20px;height:48px;padding:0 16px;border-radius:10px;border:1px solid #30363D;background:#161B22;color:#E6EDF3;font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#2B59FF'" onblur="this.style.borderColor='#30363D'">
+    <button id="login-btn" style="width:100%;height:48px;border-radius:14px;border:none;background:#2B59FF;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.1px;transition:background .15s"  onclick="intentarLogin()">Iniciar sesión</button>
+    <div id="login-error" role="alert" style="display:none;margin-top:14px;font-size:13px;color:#ff6b6b;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:8px;padding:10px 14px;width:100%;text-align:center;line-height:1.5"></div>
   </div>
 </div>
-<div id="loading-gate" role="status" aria-live="polite" style="display:none;position:fixed;inset:0;background:#0B1020;z-index:9998;align-items:center;justify-content:center;padding:20px">
-  <div style="text-align:center;display:flex;flex-direction:column;align-items:center">
-    <img src="icon.svg" alt="" style="width:64px;height:64px;border-radius:16px;margin-bottom:28px;opacity:.95">
-    <div style="width:28px;height:28px;border:2.5px solid rgba(43,89,255,.2);border-top-color:#2B59FF;border-radius:50%;margin:0 auto 18px;animation:spin .8s linear infinite"></div>
-    <div style="font-size:12px;color:#6E7681;letter-spacing:.3px">Cargando tus datos…</div>
+<div id="loading-gate" role="status" aria-live="polite" style="display:none">
+  <div class="esq" aria-hidden="true">
+    <div class="esq-hero"><i style="width:42%;height:14px"></i><i style="width:68%;height:38px"></i><i style="width:54%;height:12px"></i></div>
+    <div class="esq-acciones"><i></i><i></i><i></i><i></i></div>
+    <div class="esq-card"><i style="width:38%"></i><i></i><i></i><i></i></div>
+    <div class="esq-card"><i style="width:30%"></i><i></i><i></i></div>
   </div>
+  <span class="esq-texto">Trayendo tus cuentas…</span>
 </div>
-<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
 <div id="confirm-modal" role="alertdialog" aria-modal="true" aria-describedby="confirm-modal-text" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1400;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="confirm-modal-text" style="font-size:13px;line-height:1.6;margin-bottom:16px;white-space:pre-line"></div>
@@ -105,7 +114,7 @@
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="pay-modal-text" style="font-size:13px;line-height:1.6;margin-bottom:12px"></div>
     <div style="margin-bottom:16px">
-      <label for="pay-modal-account" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">¿En qué cuenta?</label>
+      <label for="pay-modal-account" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">¿En qué cuenta?</label>
       <select class="inp" id="pay-modal-account" style="width:100%"></select>
     </div>
     <div style="display:flex;gap:8px">
@@ -118,18 +127,18 @@
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="nueva-cuenta-title" style="font-size:13px;line-height:1.6;margin-bottom:14px"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> <strong>Crear cuenta nueva</strong></div>
     <div style="margin-bottom:12px">
-      <label for="nueva-cuenta-nombre" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Nombre</label>
+      <label for="nueva-cuenta-nombre" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Nombre</label>
       <input class="inp" id="nueva-cuenta-nombre" type="text" placeholder="Ej: Lulo X, Cajita de rendimiento" style="width:100%">
     </div>
     <div style="margin-bottom:12px">
-      <label for="nueva-cuenta-tipo" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Tipo</label>
+      <label for="nueva-cuenta-tipo" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Tipo</label>
       <select class="inp" id="nueva-cuenta-tipo" style="width:100%">
         <option value="liquida">Cuenta líquida — para gastar</option>
         <option value="cajita">Cajita de rendimiento — ahorro</option>
       </select>
     </div>
     <div style="margin-bottom:16px">
-      <label for="nueva-cuenta-moneda" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Moneda</label>
+      <label for="nueva-cuenta-moneda" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Moneda</label>
       <select class="inp" id="nueva-cuenta-moneda" style="width:100%">
         <option value="COP">Pesos (COP)</option>
         <option value="USD">Dólares (USD)</option>
@@ -154,7 +163,7 @@
   <div onclick="cerrarHojaFiltro()" style="position:absolute;inset:0;background:rgba(0,0,0,.55)"></div>
   <div style="position:relative;background:var(--surface);border-radius:20px 20px 0 0;padding:20px 20px 40px;width:100%;max-width:520px;max-height:78vh;display:flex;flex-direction:column">
     <div style="width:40px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto 16px"></div>
-    <div id="filtro-sheet-titulo" style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:10px"></div>
+    <div id="filtro-sheet-titulo" style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:10px"></div>
     <input class="inp" id="filtro-sheet-buscar" type="search" placeholder="Buscar…" oninput="renderHojaFiltro()" style="width:100%;margin-bottom:12px">
     <div id="filtro-sheet-lista" class="filtro-sheet-lista" onclick="clickHojaFiltro(event)"></div>
   </div>
@@ -168,21 +177,21 @@
       <button type="button" id="express-tab-ingreso" class="tipo-tab tipo-tab-ingreso" onclick="setTipoExpress('ingreso')"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Ingreso</button>
     </div>
     <input class="inp inp-num" id="express-amount" type="text" inputmode="decimal" placeholder="0" data-currency="COP" oninput="formatearInputMonto(this)" style="font-size:30px;font-weight:800;height:60px;text-align:center;margin-bottom:6px;letter-spacing:-1px">
-    <div id="express-currency-hint" style="display:none;text-align:center;font-size:11px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px"></div>
+    <div id="express-currency-hint" style="display:none;text-align:center;font-size:12px;color:var(--text3);margin-bottom:8px;letter-spacing:.5px"></div>
     <input class="inp" id="express-name" type="text" placeholder="¿En qué?" oninput="suggestCategoryExpress()" autocomplete="off" style="margin-bottom:6px">
-    <div id="express-suggest" style="display:none;font-size:11px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida — cámbiala si no aplica</div>
+    <div id="express-suggest" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida — cámbiala si no aplica</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
-      <select class="inp" id="express-account" style="height:38px;font-size:12px" onchange="onExpressAccountChange()">
+      <select class="inp" id="express-account" style="height:38px;font-size:13px" onchange="onExpressAccountChange()">
         <optgroup label="Pesos (COP)"><option value="debito">Davivienda</option><option value="nequi">Nequi</option><option value="nu">Nu cajitas</option><option value="lulo">Lulo (Ahorro Vivienda)</option></optgroup>
         <optgroup label="Crédito"><option value="davtc">Davivienda TC</option><option value="rappitc">Rappi Card</option></optgroup>
         <optgroup label="USD"><option value="arq">ARQ</option><option value="ontop">Ontop</option></optgroup>
       </select>
-      <button id="cat-btn-express-category" class="inp" onclick="abrirCatPicker('express-category')" style="height:38px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left;background:var(--surface3)">
+      <button id="cat-btn-express-category" class="inp" onclick="abrirCatPicker('express-category')" style="height:38px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left;background:var(--surface3)">
         <span id="cat-dot-express-category" style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--text3)"></span>
         <span id="cat-label-express-category" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Categoría</span>
-        <span style="opacity:.4;font-size:11px;flex-shrink:0">▾</span>
+        <span style="opacity:.4;font-size:12px;flex-shrink:0">▾</span>
       </button>
-      <select id="express-category" style="display:none"></select>
+      <select id="express-category" style="display:none" onchange="onExpressCategoryChange()"></select>
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn-add" style="flex:1;margin:0" onclick="addEntryExpress()">Registrar</button>
@@ -205,7 +214,7 @@
           <input class="inp inp-num" id="inp-amount" type="text" inputmode="decimal" placeholder="Monto" data-currency="COP" oninput="formatearInputMonto(this)"/>
           <input class="inp inp-date" id="inp-date" type="date"/>
         </div>
-        <div id="suggest-badge" style="display:none;font-size:11px;color:var(--brand);margin-bottom:8px;padding:6px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.25)">Categoría sugerida — puedes cambiarla si no aplica</div>
+        <div id="suggest-badge" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:6px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.25)">Categoría sugerida — puedes cambiarla si no aplica</div>
         <div class="input-grid2" id="currency-override-row" style="display:none">
           <span class="acc-hint" style="align-self:center">Esta cuenta es USD por defecto — ¿en qué moneda fue realmente este gasto?</span>
           <select class="inp" id="inp-currency" onchange="onEntryCurrencyChange()">
@@ -234,7 +243,7 @@
           <button id="cat-btn-inp-cat" class="inp" onclick="abrirCatPicker('inp-cat')" style="cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 12px;text-align:left;background:var(--surface3)">
             <span id="cat-dot-inp-cat" style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--text3)"></span>
             <span id="cat-label-inp-cat" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Categoría</span>
-            <span style="opacity:.4;font-size:11px;flex-shrink:0">▾</span>
+            <span style="opacity:.4;font-size:12px;flex-shrink:0">▾</span>
           </button>
           <select id="inp-cat" style="display:none" onchange="onCategoryChange()">
             <optgroup label="💰 Ingresos">
@@ -324,24 +333,24 @@
       <span id="edit-entry-title" style="font-size:14px;font-weight:700"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg> Editar movimiento</span>
       <span id="edit-entry-tipo-badge" class="tipo-tab" style="flex:none;padding:5px 12px;cursor:default"></span>
     </div>
-    <div id="edit-entry-modal-text" style="font-size:11px;color:var(--text3);margin-bottom:14px"></div>
+    <div id="edit-entry-modal-text" style="font-size:12px;color:var(--text3);margin-bottom:14px"></div>
     <div style="margin-bottom:16px">
-      <label for="edit-entry-amount" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px" id="edit-entry-amount-label">Monto</label>
+      <label for="edit-entry-amount" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px" id="edit-entry-amount-label">Monto</label>
       <input class="inp inp-num" id="edit-entry-amount" type="text" inputmode="decimal" autocomplete="off" style="width:100%;font-size:20px;font-weight:700;height:52px">
     </div>
     <div style="margin-bottom:12px">
-      <label for="edit-entry-account" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Cuenta</label>
+      <label for="edit-entry-account" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Cuenta</label>
       <select class="inp" id="edit-entry-account" style="width:100%" onchange="onEditEntryAccountChange()"></select>
     </div>
     <div style="margin-bottom:12px" id="edit-entry-currency-row">
-      <label for="edit-entry-currency" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">¿En qué moneda fue este gasto realmente?</label>
+      <label for="edit-entry-currency" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">¿En qué moneda fue este gasto realmente?</label>
       <select class="inp" id="edit-entry-currency" style="width:100%">
         <option value="USD">Dólares (USD)</option>
         <option value="COP">Pesos (COP)</option>
       </select>
     </div>
     <div style="margin-bottom:16px">
-      <label for="edit-entry-category" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Categoría / etiqueta</label>
+      <label for="edit-entry-category" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">Categoría / etiqueta</label>
       <select class="inp" id="edit-entry-category" style="width:100%"></select>
     </div>
     <button class="btn-add" style="margin:0 0 8px" onclick="resolverEditEntryModal(true)">Guardar cambios</button>
@@ -354,7 +363,7 @@
 <div id="export-fallback-modal" role="dialog" aria-modal="true" aria-labelledby="export-fallback-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:420px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="export-fallback-title" style="font-size:13px;line-height:1.6;margin-bottom:10px"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg> <strong>Respaldo generado.</strong> Si la descarga automática no se guardó en tu celular, copia este texto y pégalo en una nota o correo para guardarlo tú mismo:</div>
-    <textarea id="export-fallback-text" readonly style="width:100%;height:140px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:var(--mono);font-size:11px;padding:8px;margin-bottom:12px" onclick="this.select()"></textarea>
+    <textarea id="export-fallback-text" readonly style="width:100%;height:140px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:var(--mono);font-size:12px;padding:8px;margin-bottom:12px" onclick="this.select()"></textarea>
     <button class="btn-add" style="margin:0" onclick="cerrarExportFallback()">Cerrar</button>
   </div>
 </div>
@@ -406,7 +415,7 @@
     <input class="inp" id="prestar-persona" type="text" list="prestar-personas" autocomplete="off" style="width:100%;margin-bottom:10px">
     <datalist id="prestar-personas"></datalist>
     <label for="prestar-cuenta" class="prest-label">Sale de</label>
-    <select class="inp" id="prestar-cuenta" onchange="onPrestarCuentaChange()" style="width:100%;height:38px;font-size:12px;margin-bottom:10px"></select>
+    <select class="inp" id="prestar-cuenta" onchange="onPrestarCuentaChange()" style="width:100%;height:38px;font-size:13px;margin-bottom:10px"></select>
     <label for="prestar-monto" class="prest-label">Monto</label>
     <input class="inp inp-num" id="prestar-monto" type="text" inputmode="decimal" data-currency="COP" oninput="formatearInputMonto(this)" style="width:100%;margin-bottom:10px">
     <label for="prestar-fecha" class="prest-label">Fecha</label>
@@ -421,19 +430,19 @@
 <div id="cobrar-modal" role="dialog" aria-modal="true" aria-labelledby="cobrar-titulo" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="cobrar-titulo" style="font-size:13px;margin-bottom:4px"><strong>Cobrar</strong></div>
-    <div id="cobrar-pendiente" style="font-size:12px;color:var(--text3);margin-bottom:12px"></div>
+    <div id="cobrar-pendiente" style="font-size:13px;color:var(--text3);margin-bottom:12px"></div>
     <label for="cobrar-cuenta" class="prest-label">Llega a</label>
-    <select class="inp" id="cobrar-cuenta" onchange="onCobrarCuentaChange()" style="width:100%;height:38px;font-size:12px;margin-bottom:10px"></select>
+    <select class="inp" id="cobrar-cuenta" onchange="onCobrarCuentaChange()" style="width:100%;height:38px;font-size:13px;margin-bottom:10px"></select>
     <label for="cobrar-recibido" class="prest-label">Recibes</label>
     <input class="inp inp-num" id="cobrar-recibido" type="text" inputmode="decimal" data-currency="COP" oninput="formatearInputMonto(this);actualizarCobrarAplicado()" style="width:100%;margin-bottom:10px">
     <div id="cobrar-aplicado-fila" style="display:none">
       <label for="cobrar-aplicado" class="prest-label" id="cobrar-aplicado-label">Descuenta de la deuda</label>
       <input class="inp inp-num" id="cobrar-aplicado" type="text" inputmode="decimal" data-currency="USD" oninput="actualizarCobrarAplicado(true)" style="width:100%;margin-bottom:4px">
-      <div id="cobrar-hint" style="font-size:11px;color:var(--text3);margin-bottom:10px"></div>
+      <div id="cobrar-hint" style="font-size:12px;color:var(--text3);margin-bottom:10px"></div>
     </div>
     <label for="cobrar-fecha" class="prest-label">Fecha</label>
     <input class="inp" id="cobrar-fecha" type="date" style="width:100%;margin-bottom:10px">
-    <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2);margin:0 0 14px;cursor:pointer"><input type="checkbox" id="cobrar-saldar"> Con esto queda saldado</label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:0 0 14px;cursor:pointer"><input type="checkbox" id="cobrar-saldar"> Con esto queda saldado</label>
     <div style="display:flex;gap:8px">
       <button class="btn-add" style="margin:0" onclick="confirmarCobrar()">Cobrar</button>
       <button class="btn-add is-ghost" style="margin:0" onclick="_cerrarModalPrestamo('cobrar-modal')">Cancelar</button>
@@ -449,15 +458,15 @@
 <div id="edit-pendiente-modal" role="dialog" aria-modal="true" aria-labelledby="edit-pendiente-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="edit-pendiente-title" style="font-size:13px;line-height:1.6;margin-bottom:10px"><svg class="ico" aria-hidden="true"><use href="#i-pencil"/></svg> <strong>Editar pendiente</strong></div>
-    <div id="edit-pendiente-hint" style="font-size:11px;color:var(--text3);margin-bottom:10px"></div>
+    <div id="edit-pendiente-hint" style="font-size:12px;color:var(--text3);margin-bottom:10px"></div>
     <input class="inp inp-num" id="edit-pendiente-amount" type="text" inputmode="decimal" oninput="formatearInputMonto(this)" style="width:100%;margin-bottom:10px">
-    <label for="edit-pendiente-cuenta" style="display:block;font-size:12px;font-weight:600;color:var(--text2);margin:0 0 4px">Cuenta</label>
-    <select class="inp" id="edit-pendiente-cuenta" style="width:100%;height:38px;font-size:12px;margin-bottom:10px"></select>
-    <label for="edit-pendiente-fecha" style="display:block;font-size:12px;font-weight:600;color:var(--text2);margin:0 0 4px">Fecha</label>
+    <label for="edit-pendiente-cuenta" style="display:block;font-size:13px;font-weight:600;color:var(--text2);margin:0 0 4px">Cuenta</label>
+    <select class="inp" id="edit-pendiente-cuenta" style="width:100%;height:38px;font-size:13px;margin-bottom:10px"></select>
+    <label for="edit-pendiente-fecha" style="display:block;font-size:13px;font-weight:600;color:var(--text2);margin:0 0 4px">Fecha</label>
     <input class="inp" id="edit-pendiente-fecha" type="date" style="width:100%;margin-bottom:10px">
 
-    <label id="edit-pendiente-recordar-fila" style="display:none;align-items:flex-start;gap:8px;font-size:11px;color:var(--text2);line-height:1.4;margin:0 0 14px;cursor:pointer"><input type="checkbox" id="edit-pendiente-recordar" style="margin-top:2px"><span id="edit-pendiente-recordar-texto">Usar este monto también en los próximos meses</span></label>
-    <button class="btn-add" id="edit-pendiente-usar-saldo" style="display:none;margin:0 0 14px;background:var(--surface3);color:var(--text2);font-size:11px;height:32px" onclick="usarSaldoActualEnEdicion()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Usar saldo actual de la tarjeta</button>
+    <label id="edit-pendiente-recordar-fila" style="display:none;align-items:flex-start;gap:8px;font-size:12px;color:var(--text2);line-height:1.4;margin:0 0 14px;cursor:pointer"><input type="checkbox" id="edit-pendiente-recordar" style="margin-top:2px"><span id="edit-pendiente-recordar-texto">Usar este monto también en los próximos meses</span></label>
+    <button class="btn-add" id="edit-pendiente-usar-saldo" style="display:none;margin:0 0 14px;background:var(--surface3);color:var(--text2);font-size:12px;height:32px" onclick="usarSaldoActualEnEdicion()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Usar saldo actual de la tarjeta</button>
     <div style="display:flex;gap:8px">
       <button class="btn-add" style="margin:0" onclick="resolverEditPendienteModal(true)">Guardar</button>
       <button class="btn-add is-ghost" style="margin:0" onclick="resolverEditPendienteModal(false)">Cancelar</button>
@@ -469,14 +478,14 @@
   <div class="abono-sheet" style="position:relative;background:var(--surface);border-radius:20px 20px 0 0;padding:20px 20px 36px;width:100%;max-width:480px;box-shadow:0 -8px 40px rgba(0,0,0,.3)">
     <div style="width:40px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto 16px"></div>
     <div id="abono-title" style="font-size:14px;font-weight:700;margin-bottom:6px"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg> Abonar a capital</div>
-    <div id="abono-hint" style="font-size:11px;color:var(--text3);line-height:1.5;margin-bottom:12px"></div>
-    <div id="abono-bloqueo" style="display:none;font-size:12px;line-height:1.5;color:var(--warn);background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:12px"></div>
+    <div id="abono-hint" style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:12px"></div>
+    <div id="abono-bloqueo" style="display:none;font-size:13px;line-height:1.5;color:var(--warn);background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:12px"></div>
     <div id="abono-campos">
-      <label for="abono-origen" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Pagar desde</label>
+      <label for="abono-origen" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Pagar desde</label>
       <select class="inp" id="abono-origen" style="width:100%;margin:4px 0 12px"></select>
-      <label for="abono-monto" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Monto a abonar</label>
+      <label for="abono-monto" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Monto a abonar</label>
       <input class="inp inp-num" id="abono-monto" type="text" inputmode="decimal" autocomplete="off" oninput="formatearInputMonto(this)" style="width:100%;margin:4px 0 8px">
-      <button type="button" class="btn-add is-ghost" style="margin:0 0 14px;font-size:11px;height:32px" onclick="abonoUsarTotal()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Pagar toda la deuda</button>
+      <button type="button" class="btn-add is-ghost" style="margin:0 0 14px;font-size:12px;height:32px" onclick="abonoUsarTotal()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Pagar toda la deuda</button>
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn-add" id="abono-confirmar" style="margin:0" onclick="resolverAbono(true)">Abonar</button>
@@ -487,14 +496,14 @@
 <div id="edit-meta-modal" role="dialog" aria-modal="true" aria-labelledby="edit-meta-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="edit-meta-title" style="font-size:13px;font-weight:700;margin-bottom:6px">Ajustar meta</div>
-    <div id="edit-meta-hint" style="font-size:11px;color:var(--text3);line-height:1.5;margin-bottom:12px"></div>
+    <div id="edit-meta-hint" style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:12px"></div>
     <div id="edit-meta-nombre-fila">
-      <label for="edit-meta-nombre" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Nombre de la meta</label>
+      <label for="edit-meta-nombre" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Nombre de la meta</label>
       <input class="inp" id="edit-meta-nombre" type="text" maxlength="40" autocomplete="off" style="width:100%;margin:4px 0 12px">
     </div>
-    <label for="edit-meta-target" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Monto objetivo</label>
+    <label for="edit-meta-target" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Monto objetivo</label>
     <input class="inp inp-num" id="edit-meta-target" type="text" inputmode="decimal" autocomplete="off" oninput="formatearInputMonto(this)" style="width:100%;margin:4px 0 8px">
-    <label for="edit-meta-fecha" style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Fecha límite (opcional)</label>
+    <label for="edit-meta-fecha" style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Fecha límite (opcional)</label>
     <div style="display:flex;gap:8px;align-items:center;margin:4px 0 14px">
       <input class="inp" id="edit-meta-fecha" type="date" style="flex:1;min-width:0">
       <button type="button" class="btn-link-sm" onclick="document.getElementById('edit-meta-fecha').value=''">Quitar</button>
@@ -514,9 +523,9 @@
 <div id="renombrar-cuenta-modal" role="dialog" aria-modal="true" aria-labelledby="renombrar-cuenta-title" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center">
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:340px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="renombrar-cuenta-title" style="font-size:14px;font-weight:700;margin-bottom:12px">Editar cuenta</div>
-    <label for="renombrar-cuenta-nombre" style="display:block;font-size:12px;font-weight:600;color:var(--text2);margin:0 0 4px">Nombre</label>
+    <label for="renombrar-cuenta-nombre" style="display:block;font-size:13px;font-weight:600;color:var(--text2);margin:0 0 4px">Nombre</label>
     <input class="inp" id="renombrar-cuenta-nombre" type="text" maxlength="40" autocomplete="off" onkeydown="if(event.key==='Enter')resolverRenombrarCuenta(true)" style="width:100%;margin-bottom:10px">
-    <label for="renombrar-cuenta-saldo" style="display:block;font-size:12px;font-weight:600;color:var(--text2);margin:0 0 4px">Saldo</label>
+    <label for="renombrar-cuenta-saldo" style="display:block;font-size:13px;font-weight:600;color:var(--text2);margin:0 0 4px">Saldo</label>
     <input class="inp inp-num" id="renombrar-cuenta-saldo" type="text" inputmode="decimal" autocomplete="off" oninput="formatearInputMonto(this)" onkeydown="if(event.key==='Enter')resolverRenombrarCuenta(true)" style="width:100%;margin-bottom:14px">
     <div style="display:flex;gap:8px">
       <button class="btn-add" style="margin:0" onclick="resolverRenombrarCuenta(true)">Guardar</button>
@@ -534,7 +543,7 @@
     <button class="btn-add is-text" style="margin:0" onclick="document.getElementById('opciones-modal').style.display='none'">Cerrar</button>
   </div>
 </div>
-<div id="save-toast" style="display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:1100;padding:8px 16px;border-radius:99px;font-size:12px;font-family:var(--mono);font-weight:600;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:opacity .3s"></div>
+<div id="save-toast" role="status" aria-live="polite" style="display:none"></div>
 <div class="app">
   <div class="nav">
     <div style="display:flex;align-items:center;gap:10px">
@@ -542,7 +551,7 @@
       <div style="position:relative">
         <button id="user-menu-btn" onclick="toggleUserMenu()" aria-haspopup="true" aria-expanded="false" aria-label="Menú de cuenta" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brand),#7C3AED);color:#0B1020;border:none;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center" title="Cuenta"></button>
         <div id="user-menu" role="menu" aria-label="Menú de cuenta" style="display:none;position:absolute;top:38px;right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:6px;min-width:190px;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:500">
-          <div id="user-menu-email" style="font-size:11px;color:var(--text2);padding:8px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+          <div id="user-menu-email" style="font-size:12px;color:var(--text2);padding:8px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
           <button class="user-menu-item" id="tema-menu-item" onclick="toggleDarkMode()"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg> Tema: Automático</button>
           <button class="user-menu-item" onclick="toggleUserMenu();document.getElementById('opciones-modal').style.display='flex'"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg> Opciones</button>
           <button class="user-menu-item" onclick="toggleUserMenu();switchTab('diagnostico')"><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg> Diagnóstico</button>
@@ -565,79 +574,60 @@
   </div>
 
   <div class="ats-card">
-    <div style="display:flex;justify-content:center;margin-bottom:20px">
-      <select class="inp" id="month-select" style="width:auto;height:34px;font-size:12px" onchange="onMonthChange()"></select>
+    <div class="hero-top">
+      <select class="inp" id="month-select" aria-label="Ciclo de pago" onchange="onMonthChange()"></select>
     </div>
     <div id="ats-breakdown" style="display:none">
-      <div class="ats-grid" style="text-align:center">
-        <div>
-          <div class="ats-label" style="font-size:11px;margin-bottom:8px">Ingresos</div>
-          <div class="ats-flow-value" id="ats-ingresos" style="color:var(--accent)">$0</div>
-        </div>
-        <div>
-          <div class="ats-label" style="font-size:11px;margin-bottom:8px">− Gastos</div>
-          <div class="ats-flow-value" id="ats-gastos" style="color:#FF9999">$0</div>
-        </div>
-        <div>
-          <div class="ats-label" style="font-size:11px;margin-bottom:8px">= Saldo actual</div>
-          <div class="ats-flow-value-lg" id="ats-saldo-final">$0</div>
-        </div>
+      <div class="hero-foco">
+        <div class="hero-etq">Libre real</div>
+        <div class="hero-cifra" id="ats-libre-real">$0</div>
+        <div class="hero-nota" id="ats-nota"></div>
       </div>
-      <div id="ats-vacio" style="display:none;text-align:center;font-size:12px;color:var(--hero-text2);margin-top:12px">Sin ingresos ni gastos en este ciclo todavía</div>
-      <div id="ats-ahorro-row" style="display:none;text-align:center;margin-top:12px">
-        <span class="ats-label" style="font-size:11px">− Apartado a ahorro</span>
-        <span class="ats-flow-value" id="ats-ahorro" style="color:var(--hero-text2);margin-left:8px">$0</span>
+      <div class="hero-par">
+        <div><span>En tus cuentas</span><strong id="ats-saldo-final">$0</strong></div>
+        <div><span>Por pagar</span><strong id="ats-pendientes-actual">$0</strong></div>
       </div>
-      <div style="display:flex;align-items:center;justify-content:center;margin:16px 0">
-        <div style="height:1px;flex:1;background:rgba(255,255,255,.15)"></div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center">
-        <div>
-          <div class="ats-label" style="font-size:11px;margin-bottom:8px">− Pendientes</div>
-          <div class="ats-flow-value" id="ats-pendientes-actual" style="color:var(--warn)">$0</div>
-        </div>
-        <div>
-          <div class="ats-label" style="font-size:11px;margin-bottom:8px">= Libre real</div>
-          <div class="ats-flow-value-xl" id="ats-libre-real" style="color:var(--safe)">$0</div>
-        </div>
-      </div>
+      <button type="button" class="hero-mas" aria-expanded="false" aria-controls="ats-puente" onclick="alternarDetalleHero(this)">Ver de dónde sale</button>
+      <div class="hero-puente" id="ats-puente" hidden></div>
     </div>
     <div id="ats-simple" style="display:none">
-      <div class="ats-grid">
-        <div style="text-align:center">
-          <div class="ats-label" style="font-size:11px;margin-bottom:8px">Liquidez bruta</div>
-          <div class="ats-value" id="ats-bruto" style="font-size:clamp(14px,4.2vw,26px);color:var(--hero-text2)">$0</div>
-        </div>
-        <div style="text-align:center">
-          <div class="ats-label" style="font-size:11px;margin-bottom:8px">− Pendientes</div>
-          <div class="ats-value" id="ats-pendientes" style="font-size:clamp(14px,4.2vw,26px);color:var(--warn)">$0</div>
-        </div>
-        <div style="text-align:center">
-          <div class="ats-label" style="font-size:11px;margin-bottom:8px">= Libre real</div>
-          <div class="ats-value" id="ats-value" style="font-size:clamp(14px,4.2vw,26px)">$0</div>
-        </div>
+      <div class="hero-foco">
+        <div class="hero-etq" id="ats-simple-titulo">Cerraste el ciclo con</div>
+        <div class="hero-cifra" id="ats-value">$0</div>
+        <div class="hero-nota" id="ats-sub"></div>
       </div>
     </div>
-    <div class="ats-sub" id="ats-sub" style="margin-top:16px;font-size:11px">Liquidez en pesos y dólares, menos compromisos pendientes del mes</div>
+    <div class="hero-ciclo">
+      <div><span>Entró</span><strong id="ats-ingresos">$0</strong></div>
+      <div><span>Gastaste</span><strong id="ats-gastos">$0</strong></div>
+      <div id="ats-tarjetas-caja" style="display:none"><span>Pagaste a tarjetas</span><strong id="ats-tarjetas">$0</strong></div>
+    </div>
+    <div class="hero-nota" id="ats-vacio" style="display:none">Aún no registras nada en este ciclo</div>
   </div>
   <div id="alerta-montos" class="alerta-montos" style="display:none"></div>
 
   <nav class="main-nav">
-    <button class="nav-item active" aria-current="page" onclick="switchTab('cuentas',this)"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="m8 0 6.61 3h.89a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5H15v7a.5.5 0 0 1 .485.38l.5 2a.498.498 0 0 1-.485.62H.5a.498.498 0 0 1-.485-.62l.5-2A.5.5 0 0 1 1 13V6H.5a.5.5 0 0 1-.5-.5v-2A.5.5 0 0 1 .5 3h.89zM3.777 3h8.447L8 1zM2 6v7h1V6zm2 0v7h2.5V6zm3.5 0v7h1V6zm2 0v7H12V6zM13 6v7h1V6zm2-1V4H1v1zm-.39 9H1.39l-.25 1h13.72z"/></svg></span><span>Cuentas</span></button>
-    <button class="nav-item" onclick="switchTab('movimientos',this)"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/><path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5z"/></svg></span><span>Movimientos</span></button>
-    <button class="nav-item" onclick="switchTab('pendientes',this)" style="position:relative"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 15a.5.5 0 1 1 0-1h1v-1a4.5 4.5 0 0 1 2.557-4.06c.29-.139.443-.377.443-.59v-.7c0-.213-.154-.451-.443-.59A4.5 4.5 0 0 1 3.5 3V2h-1a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1h-1v1a4.5 4.5 0 0 1-2.557 4.06c-.29.139-.443.377-.443.59v.7c0 .213.154.451.443.59A4.5 4.5 0 0 1 12.5 13v1h1a.5.5 0 0 1 0 1zm2-13v1c0 .537.12 1.045.337 1.5h6.326c.216-.455.337-.963.337-1.5V2zm3 6.35c0 .701-.478 1.236-1.011 1.492A3.5 3.5 0 0 0 4.5 13s.866-1.299 3-1.48zm1 0v3.17c2.134.181 3 1.48 3 1.48a3.5 3.5 0 0 0-1.989-3.158C8.978 9.586 8.5 9.052 8.5 8.351z"/></svg></span><span>Pendientes</span><span id="pendientes-badge" style="display:none;position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--warn);border-radius:50%"></span></button>
-    <button class="nav-item" onclick="switchTab('presupuesto',this)"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M8 13A5 5 0 1 1 8 3a5 5 0 0 1 0 10m0 1A6 6 0 1 0 8 2a6 6 0 0 0 0 12"/><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/><path d="M9.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/></svg></span><span>Presupuesto</span></button>
-    <button class="nav-item" onclick="switchTab('metricas',this)"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="M4 11H2v3h2zm5-4H7v7h2zm5-5v12h-2V2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1z"/></svg></span><span>Métricas</span></button>
-    <button class="nav-item" onclick="switchTab('metas',this)"><span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5.5A.5.5 0 0 1 3 0h10a.5.5 0 0 1 .5.5q0 .807-.034 1.536a3 3 0 1 1-1.133 5.89c-.79 1.865-1.878 2.777-2.833 3.011v2.173l1.425.356c.194.048.377.135.537.255L13.3 15.1a.5.5 0 0 1-.3.9H3a.5.5 0 0 1-.3-.9l1.838-1.379c.16-.12.343-.207.537-.255L6.5 13.11v-2.173c-.955-.234-2.043-1.146-2.833-3.012a3 3 0 1 1-1.132-5.89A33 33 0 0 1 2.5.5m.099 2.54a2 2 0 0 0 .72 3.935c-.333-1.05-.588-2.346-.72-3.935m10.083 3.935a2 2 0 0 0 .72-3.935c-.133 1.59-.388 2.885-.72 3.935M3.504 1q.01.775.056 1.469c.13 2.028.457 3.546.87 4.667C5.294 9.48 6.484 10 7 10a.5.5 0 0 1 .5.5v2.61a1 1 0 0 1-.757.97l-1.426.356a.5.5 0 0 0-.179.085L4.5 15h7l-.638-.479a.5.5 0 0 0-.18-.085l-1.425-.356a1 1 0 0 1-.757-.97V10.5A.5.5 0 0 1 9 10c.516 0 1.706-.52 2.57-2.864.413-1.12.74-2.64.87-4.667q.045-.694.056-1.469z"/></svg></span><span>Metas</span></button>
+    <button class="nav-item active" aria-current="page" onclick="switchTab('cuentas',this)"><span class="nav-icon"><svg class="ico-nav" aria-hidden="true"><use href="#n-cuentas"/></svg></span><span>Cuentas</span></button>
+    <button class="nav-item" onclick="switchTab('movimientos',this)"><span class="nav-icon"><svg class="ico-nav" aria-hidden="true"><use href="#n-movimientos"/></svg></span><span>Movimientos</span></button>
+    <button class="nav-item" onclick="switchTab('pendientes',this)" style="position:relative"><span class="nav-icon"><svg class="ico-nav" aria-hidden="true"><use href="#n-pendientes"/></svg></span><span>Pendientes</span><span id="pendientes-badge" style="display:none;position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--warn);border-radius:50%"></span></button>
+    <button class="nav-item" onclick="switchTab('presupuesto',this)"><span class="nav-icon"><svg class="ico-nav" aria-hidden="true"><use href="#n-presupuesto"/></svg></span><span>Presupuesto</span></button>
+    <button class="nav-item" onclick="switchTab('metricas',this)"><span class="nav-icon"><svg class="ico-nav" aria-hidden="true"><use href="#n-metricas"/></svg></span><span>Métricas</span></button>
+    <button class="nav-item" onclick="switchTab('metas',this)"><span class="nav-icon"><svg class="ico-nav" aria-hidden="true"><use href="#n-metas"/></svg></span><span>Metas</span></button>
   </nav>
 
   <div id="tab-cuentas" class="tab-content active">
+    <div class="acciones">
+      <button type="button" onclick="abrirTransferModal()"><span><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></span>Transferir</button>
+      <button type="button" onclick="abrirPrestarModal()"><span><svg class="ico" aria-hidden="true"><use href="#i-mano"/></svg></span>Prestar</button>
+      <button type="button" onclick="cuentaDolarFisico()?comprarDolarFisico():activarDolarFisico()"><span><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg></span>Dólares</button>
+      <button type="button" onclick="abrirNuevaCuentaModal()"><span><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span>Cuenta nueva</button>
+    </div>
     <div class="card" id="estado-mes-card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Estado del mes</span><span id="estado-mes-semaforo"></span></div>
       <div id="estado-mes-body"></div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg>Líquidas</span></div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg>Para gastar</span></div>
       <div class="accounts-grid" id="liquid-accounts-grid">
         <div class="acc-card" id="card-nequi"><div class="acc-label"><span class="avatar-square" style="background:#C147E9">N</span><span>Nequi</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-nequi" onblur="handleAccountFieldBlur('nequi')"></div>
         <div class="acc-card" id="card-debito"><div class="acc-label"><span class="avatar-square" style="background:#EF4444">D</span><span>Davivienda</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-debito" onblur="handleAccountFieldBlur('debito')"></div>
@@ -651,26 +641,26 @@
       <div class="accounts-grid" id="metas-accounts-grid">
         <div class="acc-card" id="card-lulo"><div class="acc-label"><span class="avatar-square" style="background:#0E9F6E">L</span><span>Lulo</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-lulo" onblur="handleAccountFieldBlur('lulo')"></div>
       </div>
-      <div style="font-size:11px;color:var(--text3);margin-top:8px">Crea una cajita con <svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Crear cuenta nueva (tipo «Cajita de rendimiento») o desde la pestaña Metas.</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:8px">Para otra cajita toca Cuenta nueva, arriba, y elige «Cajita de rendimiento».</div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Fondo</span></div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Fondo de emergencia</span></div>
       <div class="accounts-grid" style="grid-template-columns:1fr">
         <div class="acc-card" id="card-nu"><div class="acc-label"><span class="avatar-square" style="background:#8A05BE">N</span><span>Nu cajitas</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-nu" onblur="handleAccountFieldBlur('nu')"></div>
       </div>
       <div style="margin-top:12px">
         <div class="debt-track"><div class="debt-fill" id="emergency-mini-fill" style="width:0%"></div></div>
-        <div style="font-size:11px;color:var(--text3);margin-top:4px;text-align:right" id="emergency-mini-label">0% de la meta ($7,000,000)</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px;text-align:right" id="emergency-mini-label">0% de la meta ($7,000,000)</div>
       </div>
     </div>
     <div class="card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Tarjetas</span></div>
       <div class="accounts-grid accounts-grid-2">
-        <div class="acc-card debt" data-abono="davtc"><div class="acc-label"><span class="avatar-square" style="background:#DC2626">D</span><span>Davivienda TC</span><span class="currency-badge">Crédito</span></div><input class="acc-value debt" id="acc-davtc" onblur="handleAccountFieldBlur('davtc')"><div id="due-davtc" style="font-size:11px;color:var(--text3);margin-top:4px"></div></div>
-        <div class="acc-card debt" data-abono="rappitc"><div class="acc-label"><span class="avatar-square" style="background:#FF8C42">R</span><span>Rappi Card</span><span class="currency-badge">Crédito</span></div><input class="acc-value" style="color:#FF8C42" id="acc-rappitc" onblur="handleAccountFieldBlur('rappitc')"><div id="due-rappitc" style="font-size:11px;color:var(--text3);margin-top:4px"></div></div>
+        <div class="acc-card debt" data-abono="davtc"><div class="acc-label"><span class="avatar-square" style="background:#DC2626">D</span><span>Davivienda TC</span><span class="currency-badge">Crédito</span></div><input class="acc-value debt" id="acc-davtc" onblur="handleAccountFieldBlur('davtc')"><div id="due-davtc" style="font-size:12px;color:var(--text3);margin-top:4px"></div></div>
+        <div class="acc-card debt" data-abono="rappitc"><div class="acc-label"><span class="avatar-square" style="background:#FF8C42">R</span><span>Rappi Card</span><span class="currency-badge">Crédito</span></div><input class="acc-value" style="color:#FF8C42" id="acc-rappitc" onblur="handleAccountFieldBlur('rappitc')"><div id="due-rappitc" style="font-size:12px;color:var(--text3);margin-top:4px"></div></div>
       </div>
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Deuda total en tarjetas</span>
+        <span style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Deuda total en tarjetas</span>
         <span id="deuda-total-tarjetas" style="font-family:var(--mono);font-weight:700;font-size:16px;color:#FF6B6B"></span>
       </div>
     </div>
@@ -680,44 +670,36 @@
       <button class="btn-add is-ghost btn-wrap" style="margin:10px 0 0;width:100%" onclick="abrirPrestarModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Prestar dinero</button>
     </div>
     <div class="card" id="dolar-fisico-card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Dólar físico</span><span id="dolar-fisico-total" class="prest-total"></span></div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg>Dólar físico</span><span id="dolar-fisico-total" class="prest-total"></span></div>
       <div class="acc-hint" id="dolar-fisico-hint" style="margin-bottom:10px"></div>
       <div id="dolar-fisico-botones" style="display:flex;gap:8px;flex-wrap:wrap"></div>
     </div>
-    <div class="card" id="transfer-card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg>Transferir entre cuentas</span></div>
-      <div class="acc-hint" style="margin-bottom:10px">Mueve plata entre tus cuentas, también entre pesos y dólares con TRM.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn-add is-ghost btn-wrap" style="margin:0;flex:1" onclick="abrirTransferModal()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Transferir</button>
-        <button class="btn-add is-ghost btn-wrap" style="margin:0;flex:1" onclick="abrirNuevaCuentaModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Crear cuenta</button>
-      </div>
-    </div>
     <div class="card">
-      <div class="card-title colapsable" data-colapsable="patrimonial" role="button" tabindex="0" aria-expanded="true"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Resumen patrimonial</span></div>
-      <div class="networth-row"><span class="networth-label">Liquidez total (COP)</span><span class="networth-value" id="nw-liquid">$0</span></div>
-      <div class="networth-row"><span class="networth-label">Deuda total TC</span><span class="networth-value" style="color:var(--danger)" id="nw-debt">$0</span></div>
+      <div class="card-title colapsable" data-colapsable="patrimonial" role="button" tabindex="0" aria-expanded="true"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Tu patrimonio</span></div>
+      <div class="networth-row"><span class="networth-label">Plata en tus cuentas, con ahorro</span><span class="networth-value" id="nw-liquid">$0</span></div>
+      <div class="networth-row"><span class="networth-label">Deuda en tarjetas</span><span class="networth-value" style="color:var(--danger)" id="nw-debt">$0</span></div>
       <div class="networth-row" id="nw-porcobrar-row" style="display:none"><span class="networth-label">Por cobrar (aparte)</span><span class="networth-value" id="nw-porcobrar" style="color:var(--brand)">$0</span></div>
-      <div class="networth-row networth-total"><span class="networth-label">Patrimonio neto líquido</span><span class="networth-value" id="nw-net">$0</span></div>
+      <div class="networth-row networth-total"><span class="networth-label">Lo que tienes menos lo que debes</span><span class="networth-value" id="nw-net">$0</span></div>
     </div>
   </div>
 
   <div id="tab-movimientos" class="tab-content">
     <div class="input-section">
       <input class="inp" id="quick-search" type="text" placeholder="Buscar por nombre" oninput="actualizarBuscador()" style="width:100%;margin-bottom:12px">
-      <button id="search-historico-btn" style="display:none;background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;text-decoration:underline;margin-bottom:10px" onclick="toggleBuscadorHistorico()"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Buscar en todo tu historial</button>
+      <button id="search-historico-btn" style="display:none;background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;text-decoration:underline;margin-bottom:10px" onclick="toggleBuscadorHistorico()"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Buscar en todo tu historial</button>
       <div id="search-historico" style="display:none;padding-top:10px;border-top:1px solid var(--border)">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 8px">
           <div>
             <label for="search-desde" class="filtro-label">Desde</label>
-            <input class="inp" id="search-desde" type="date" style="width:100%;height:36px;font-size:11px" onchange="buscarEnHistorial()">
+            <input class="inp" id="search-desde" type="date" style="width:100%;height:36px;font-size:12px" onchange="buscarEnHistorial()">
           </div>
           <div>
             <label for="search-hasta" class="filtro-label">Hasta</label>
-            <input class="inp" id="search-hasta" type="date" style="width:100%;height:36px;font-size:11px" onchange="buscarEnHistorial()">
+            <input class="inp" id="search-hasta" type="date" style="width:100%;height:36px;font-size:12px" onchange="buscarEnHistorial()">
           </div>
           <div>
             <label for="search-tipo" class="filtro-label">Tipo</label>
-            <select class="inp" id="search-tipo" style="width:100%;height:36px;font-size:11px" onchange="buscarEnHistorial()">
+            <select class="inp" id="search-tipo" style="width:100%;height:36px;font-size:12px" onchange="buscarEnHistorial()">
               <option value="todos">Todo tipo</option>
               <option value="gasto">Gastos</option>
               <option value="ingreso">Ingresos</option>
@@ -725,17 +707,17 @@
           </div>
           <div>
             <label for="search-cuenta" class="filtro-label">Cuenta</label>
-            <select class="inp" id="search-cuenta" style="width:100%;height:36px;font-size:11px" onchange="buscarEnHistorial()">
+            <select class="inp" id="search-cuenta" style="width:100%;height:36px;font-size:12px" onchange="buscarEnHistorial()">
               <option value="todas">Toda cuenta</option>
             </select>
           </div>
         </div>
-        <button id="search-limpiar-btn" style="display:none;background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;text-decoration:underline;margin-top:10px" onclick="limpiarBusqueda()">Limpiar búsqueda</button>
+        <button id="search-limpiar-btn" style="display:none;background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;text-decoration:underline;margin-top:10px" onclick="limpiarBusqueda()">Limpiar búsqueda</button>
         <div id="search-results" style="margin-top:10px"></div>
       </div>
     </div>
     <div id="filter-balance-banner" style="display:none;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:11px;color:var(--text2)" id="filter-balance-label"></span>
+      <span style="font-size:12px;color:var(--text2)" id="filter-balance-label"></span>
       <span style="font-family:var(--mono);font-size:16px;font-weight:700" id="filter-balance-value"></span>
     </div>
     <div class="entries-wrap">
@@ -768,23 +750,23 @@
           <div class="fchips" id="fchips-cat" onclick="clickChipFiltro(event,'cat')"></div>
         </div>
         <div style="display:flex;gap:6px;align-items:center">
-          <button class="tab" id="sort-fecha" style="padding:4px 10px;font-size:11px" onclick="setSortMode('fecha')"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Fecha</button>
-          <button class="tab" id="sort-cuenta" style="padding:4px 10px;font-size:11px" onclick="setSortMode('cuenta')"><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg> Cuenta</button>
-          <button id="clear-filters-btn" style="display:none;background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;text-decoration:underline;margin-left:auto" onclick="limpiarFiltros()">Limpiar filtros</button>
+          <button class="tab" id="sort-fecha" style="padding:4px 10px;font-size:12px" onclick="setSortMode('fecha')"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Fecha</button>
+          <button class="tab" id="sort-cuenta" style="padding:4px 10px;font-size:12px" onclick="setSortMode('cuenta')"><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg> Cuenta</button>
+          <button id="clear-filters-btn" style="display:none;background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;text-decoration:underline;margin-left:auto" onclick="limpiarFiltros()">Limpiar filtros</button>
         </div>
       </div>
       <div id="entries-summary" style="background:var(--surface2);border-top:1px solid var(--border);padding:12px 16px;display:none">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;font-size:12px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;font-size:13px">
           <div>
-            <div style="color:var(--text3);font-size:11px;margin-bottom:4px">Total movimientos</div>
+            <div style="color:var(--text3);font-size:12px;margin-bottom:4px">Total movimientos</div>
             <div style="font-family:var(--mono);font-weight:700;font-size:16px" id="summary-count">0</div>
           </div>
           <div>
-            <div style="color:var(--text3);font-size:11px;margin-bottom:4px">Ingresos</div>
+            <div style="color:var(--text3);font-size:12px;margin-bottom:4px">Ingresos</div>
             <div style="font-family:var(--mono);font-weight:700;font-size:16px;color:var(--accent)" id="summary-ingresos">$0</div>
           </div>
           <div>
-            <div style="color:var(--text3);font-size:11px;margin-bottom:4px">Gastos</div>
+            <div style="color:var(--text3);font-size:12px;margin-bottom:4px">Gastos</div>
             <div style="font-family:var(--mono);font-weight:700;font-size:16px;color:var(--danger)" id="summary-gastos">$0</div>
           </div>
         </div>
@@ -806,9 +788,9 @@
       </div>
       <input class="inp inp-num" id="pend-amount" type="text" inputmode="decimal" placeholder="0" data-currency="COP" oninput="formatearInputMonto(this)" style="font-size:30px;font-weight:800;height:60px;text-align:center;margin-bottom:12px;letter-spacing:-1px">
       <input class="inp" id="pend-name" type="text" placeholder="¿Qué pendiente?" oninput="suggestCategoryPend()" autocomplete="off" style="margin-bottom:6px">
-      <div id="pend-suggest" style="display:none;font-size:11px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida — cámbiala si no aplica</div>
+      <div id="pend-suggest" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida — cámbiala si no aplica</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
-        <select class="inp" id="pend-account" onchange="onPendAccountChange()" style="height:38px;font-size:12px">
+        <select class="inp" id="pend-account" onchange="onPendAccountChange()" style="height:38px;font-size:13px">
           <optgroup label="Cuentas en pesos (COP)">
             <option value="debito">Davivienda</option>
             <option value="nequi">Nequi</option>
@@ -824,15 +806,15 @@
             <option value="ontop">Ontop</option>
           </optgroup>
         </select>
-        <button id="cat-btn-pend-cat" class="inp" onclick="abrirCatPicker('pend-cat')" style="height:38px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left;background:var(--surface3)">
+        <button id="cat-btn-pend-cat" class="inp" onclick="abrirCatPicker('pend-cat')" style="height:38px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left;background:var(--surface3)">
           <span id="cat-dot-pend-cat" style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--text3)"></span>
           <span id="cat-label-pend-cat" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Categoría</span>
-          <span style="opacity:.4;font-size:11px;flex-shrink:0">▾</span>
+          <span style="opacity:.4;font-size:12px;flex-shrink:0">▾</span>
         </button>
       </div>
       <input class="inp" id="pend-date" type="date" style="margin-bottom:8px">
-      <label for="pend-repetir" style="display:block;font-size:11px;color:var(--text3);margin:0 0 4px">Repetir</label>
-      <select class="inp" id="pend-repetir" style="height:38px;font-size:12px;margin-bottom:8px">
+      <label for="pend-repetir" style="display:block;font-size:12px;color:var(--text3);margin:0 0 4px">Repetir</label>
+      <select class="inp" id="pend-repetir" style="height:38px;font-size:13px;margin-bottom:8px">
         <option value="1">Solo este mes</option>
         <option value="2">Este y el mes siguiente (2 meses)</option>
         <option value="3">Cada mes durante 3 meses</option>
@@ -928,21 +910,26 @@
   </div>
 
   <div id="tab-metricas" class="tab-content">
-    <div class="metrics-grid">
+    <div class="fseg" id="metricas-secciones">
+      <button type="button" class="active" aria-pressed="true" data-sec="resumen" onclick="verSeccionMetricas('resumen')">Resumen</button>
+      <button type="button" aria-pressed="false" data-sec="deuda" onclick="verSeccionMetricas('deuda')">Deuda</button>
+      <button type="button" aria-pressed="false" data-sec="tendencias" onclick="verSeccionMetricas('tendencias')">Tendencias</button>
+    </div>
+    <div data-seccion="resumen" class="metrics-grid">
       <div class="metric-box">
-        <div class="metric-label">Total gastado (mes)</div>
+        <div class="metric-label">Gastado en el ciclo</div>
         <div class="metric-value red" id="m-total">$0</div>
         <div class="metric-sub" id="m-total-sub">en 0 movimientos</div>
       </div>
       <div class="metric-box">
         <div class="metric-label">Gastado hoy</div>
         <div class="metric-value" id="m-today" style="color:var(--warn)">$0</div>
-        <div class="metric-sub">vs promedio diario</div>
+        <div class="metric-sub" id="m-today-sub">promedio diario</div>
       </div>
       <div class="metric-box">
-        <div class="metric-label">Variable vs tope</div>
+        <div class="metric-label">Gasto controlable</div>
         <div class="metric-value green" id="m-pct">0%</div>
-        <div class="metric-sub">del presupuesto controlable</div>
+        <div class="metric-sub">de tu tope</div>
       </div>
       <div class="metric-box">
         <div class="metric-label">Deuda total</div>
@@ -951,42 +938,42 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg>Regla del 50% — necesidades básicas</span><select class="inp" id="regla-periodo" style="width:auto;height:28px;font-size:11px;padding:0 8px" onchange="renderRegla503020()">
-          <option value="1">Mensual</option>
-          <option value="3">Trimestral</option>
-          <option value="6">Semestral</option>
-          <option value="12">Anual</option>
-        </select>
-      </div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:14px">% de tus ingresos que se va en necesidades básicas (Arriendo, Servicios, Mercado, Salud, Transporte y Gasolina). La meta es no superar el 50%.</div>
-      <div style="text-align:center;margin-bottom:16px">
-        <div id="regla-pct-actual" style="font-family:var(--mono);font-size:32px;font-weight:700">0%</div>
-        <div id="regla-mensaje" style="font-size:11px;margin-top:4px"></div>
-      </div>
-      <div id="regla-chart" style="display:flex;align-items:flex-end;gap:8px;height:100px;padding:0 8px 8px"></div>
-      <div id="regla-legend" style="display:flex;justify-content:space-around;font-size:11px;color:var(--text3);font-family:var(--mono);margin-bottom:14px"></div>
-      <div style="padding-top:12px;border-top:1px solid var(--border)">
-        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:8px">Desglose del período más reciente</div>
-        <div id="regla-desglose"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg>Costos financieros</span><span>— intereses, cuota de manejo, comisiones y 4x1000</span></div>
-      <div id="costos-financieros-body"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-pie"/></svg>Distribución del gasto por categoría</span></div>
+    <div class="card" data-seccion="resumen">
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-pie"/></svg>En qué se te va la plata</span></div>
       <div class="pie-wrap">
         <div class="pie" id="pie-chart"><div class="pie-center"><div class="pie-center-total" id="pie-center-total">$0</div><div class="pie-center-label">este mes</div></div></div>
         <div class="pie-legend" id="pie-legend"></div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Progreso de liquidación de deuda</span></div>
+    <div class="card" data-seccion="resumen">
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg>Lo básico: máximo 50%</span><select class="inp" id="regla-periodo" style="width:auto;height:28px;font-size:12px;padding:0 8px" onchange="renderRegla503020()">
+          <option value="1">Mensual</option>
+          <option value="3">Trimestral</option>
+          <option value="6">Semestral</option>
+          <option value="12">Anual</option>
+        </select>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:14px">Cuánto de lo que entra se va en arriendo, servicios, mercado, salud, transporte y gasolina.</div>
+      <div style="text-align:center;margin-bottom:16px">
+        <div id="regla-pct-actual" style="font-family:var(--mono);font-size:32px;font-weight:700">0%</div>
+        <div id="regla-mensaje" style="font-size:12px;margin-top:4px"></div>
+      </div>
+      <div id="regla-chart" style="display:flex;align-items:flex-end;gap:8px;height:100px;padding:0 8px 8px"></div>
+      <div id="regla-legend" style="display:flex;justify-content:space-around;font-size:12px;color:var(--text3);font-family:var(--mono);margin-bottom:14px"></div>
+      <div style="padding-top:12px;border-top:1px solid var(--border)">
+        <div style="font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);margin-bottom:8px">En el período más reciente</div>
+        <div id="regla-desglose"></div>
+      </div>
+    </div>
+
+    <div class="card" data-seccion="deuda" hidden>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg>Lo que te cobra el banco</span></div>
+      <div id="costos-financieros-body"></div>
+    </div>
+
+    <div class="card" data-seccion="deuda" hidden>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Cuánto has pagado de tu deuda</span></div>
       <div class="debt-progress">
         <div class="debt-top"><span class="debt-name">Davivienda TC</span><span id="dp-dav-pct">0%</span></div>
         <div class="debt-track"><div class="debt-fill" id="dp-dav-fill" style="width:0%"></div></div>
@@ -997,12 +984,12 @@
         <div class="debt-track"><div class="debt-fill" id="dp-rappi-fill" style="width:0%"></div></div>
         <div class="debt-nums"><span id="dp-rappi-current">$0</span><span id="dp-rappi-original">Pico: $0</span></div>
       </div>
-      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:12px;color:var(--text2)" id="debt-projection"></div>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--text2)" id="debt-projection"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Utilización de cupo</span></div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:14px">Qué tanto de tu cupo aprobado está usado. Bajo 30% es sano, entre 30-70% hay que vigilarlo, sobre 70% afecta tu historial crediticio.</div>
+    <div class="card" data-seccion="deuda" hidden>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Cupo usado</span></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:14px">Menos de 30% es sano. Más de 70% puede afectar tu historial de crédito.</div>
       <div class="debt-progress">
         <div class="debt-top"><span class="debt-name">Davivienda TC</span><span id="util-dav-pct">0%</span></div>
         <div class="debt-track"><div class="debt-fill" id="util-dav-fill" style="width:0%"></div></div>
@@ -1014,54 +1001,54 @@
         <div class="debt-nums"><span id="util-rappi-current">$0</span><span id="util-rappi-limite">Cupo: $0</span></div>
       </div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Utilización combinada</span>
+        <span style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Entre las dos tarjetas</span>
         <span id="util-total-pct" style="font-family:var(--mono);font-weight:700;font-size:16px">0%</span>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>En qué se va el crédito</span><span id="credit-cat-month-label" style="font-weight:400;font-size:11px"></span></div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Solo cargos a Davivienda TC y Rappi Card este mes, por categoría.</div>
+    <div class="card" data-seccion="deuda" hidden>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Qué compras con tarjeta</span><span id="credit-cat-month-label" style="font-weight:400;font-size:12px"></span></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Compras del ciclo con Davivienda TC y Rappi Card.</div>
       <div id="credit-cat-list"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg>Crédito vs líquido, por categoría</span></div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">De lo que gastaste este mes en cada categoría, cuánto fue con tarjeta de crédito vs efectivo/débito. Útil para ver dónde estás financiando con crédito lo que podrías pagar de contado.</div>
+    <div class="card" data-seccion="deuda" hidden>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg>Tarjeta o plata tuya</span></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Cuánto de cada categoría pagaste con tarjeta y cuánto de contado.</div>
       <div id="credit-vs-liquido-list"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Comparativa mes a mes — ¿gastas más o menos?</span></div>
+    <div class="card" data-seccion="tendencias" hidden>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>¿Gastas más o menos que antes?</span></div>
       <div id="month-compare-chart" style="display:flex;align-items:flex-end;gap:12px;height:140px;padding:0 8px 8px"></div>
-      <div id="month-compare-legend" style="display:flex;justify-content:space-around;font-size:11px;color:var(--text3);font-family:var(--mono)"></div>
+      <div id="month-compare-legend" style="display:flex;justify-content:space-around;font-size:12px;color:var(--text3);font-family:var(--mono)"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Patrimonio neto — últimos meses</span></div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Líquido menos deuda, al cierre de cada mes. Reconstruido desde tus movimientos — mismo método que el saldo histórico de Cuentas.</div>
+    <div class="card" data-seccion="tendencias" hidden>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Tu patrimonio mes a mes</span></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Lo que tienes menos lo que debes, al cierre de cada ciclo.</div>
       <div id="networth-history-chart" class="barras-chart"></div>
       <div id="networth-history-legend" hidden></div>
       <div style="padding-top:14px;border-top:1px solid var(--border)">
-        <div class="card-title" style="margin-bottom:10px"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Tasa de ahorro por mes</span></div>
-        <div id="savings-rate-list" style="font-size:12px;line-height:2"></div>
+        <div class="card-title" style="margin-bottom:10px"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Cuánto ahorraste de lo que entró</span></div>
+        <div id="savings-rate-list" style="font-size:13px;line-height:2"></div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title colapsable" data-colapsable="m-gastohormiga" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Gasto hormiga y suscripciones</span></div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Compras pequeñas que repites mes a mes, proyectadas a un año. El arriendo, la EPS o los aportes no salen aquí: se repiten, pero no son plata que se te escape.</div>
+    <div class="card" data-seccion="resumen">
+      <div class="card-title colapsable" data-colapsable="m-gastohormiga" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Gastos hormiga y suscripciones</span></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Compras pequeñas que repites cada mes, y lo que suman en un año.</div>
       <div id="gasto-hormiga-list"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title colapsable" data-colapsable="m-tendenciapor" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>Tendencia por categoría — últimos 6 meses</span></div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Cada barra es un mes, del más viejo al más reciente.</div>
+    <div class="card" data-seccion="tendencias" hidden>
+      <div class="card-title colapsable" data-colapsable="m-tendenciapor" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>Cada categoría en 6 meses</span></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Cada barra es un mes, del más viejo al más reciente.</div>
       <div id="category-trend-chart"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title colapsable" data-colapsable="m-crecimientod" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Crecimiento del fondo de emergencia</span></div>
+    <div class="card" data-seccion="tendencias" hidden>
+      <div class="card-title colapsable" data-colapsable="m-crecimientod" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Tu fondo de emergencia</span></div>
       <div id="emergency-growth" style="font-size:13px;line-height:2"></div>
     </div>
   </div>
@@ -1110,31 +1097,31 @@
   <div id="tab-diagnostico" class="tab-content">
     <div class="card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>Sesión</span></div>
-      <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Conectado como <strong id="diagnostico-email" style="color:var(--text)"></strong></div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:12px">Conectado como <strong id="diagnostico-email" style="color:var(--text)"></strong></div>
       <button class="btn-add is-danger-bordered" onclick="cerrarSesion()"><svg class="ico" aria-hidden="true"><use href="#i-logout"/></svg> Cerrar sesión</button>
     </div>
     <div class="card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Datos en Supabase</span></div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Cantidad de filas por tabla — compáralo con lo que ves en pantalla si algo no cuadra.</div>
-      <div id="diagnostico-conteos" style="font-size:12px;font-family:var(--mono)"></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Cantidad de filas por tabla — compáralo con lo que ves en pantalla si algo no cuadra.</div>
+      <div id="diagnostico-conteos" style="font-size:13px;font-family:var(--mono)"></div>
       <button class="btn-add is-ghost" style="margin-top:14px" onclick="renderDiagnostico()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Recalcular ahora</button>
     </div>
     <div class="card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg>Último error real registrado</span></div>
-      <div id="diagnostico-ultimo-error" style="font-size:11px;color:var(--text3);font-family:var(--mono);white-space:pre-wrap"></div>
+      <div id="diagnostico-ultimo-error" style="font-size:12px;color:var(--text3);font-family:var(--mono);white-space:pre-wrap"></div>
     </div>
     <div class="card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg>Reintentar carga de datos</span></div>
-      <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Si al abrir viste el aviso de "guardado bloqueado" o estás viendo datos de ejemplo en vez de los tuyos, la conexión falló al cargar. Presiona aquí para reintentar traer tus datos reales — si funciona, el guardado se desbloquea automáticamente.</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Si al abrir viste el aviso de "guardado bloqueado" o estás viendo datos de ejemplo en vez de los tuyos, la conexión falló al cargar. Presiona aquí para reintentar traer tus datos reales — si funciona, el guardado se desbloquea automáticamente.</div>
       <button class="btn-add" onclick="reintentarCarga()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Reintentar carga</button>
     </div>
   </div>
 
-  <div class="hint"><span id="build-version" style="opacity:.5;font-size:11px;letter-spacing:0;display:block"></span></div>
+  <div class="hint"><span id="build-version" style="opacity:.5;font-size:12px;letter-spacing:0;display:block"></span></div>
 </div>
-<div id="demo-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#92400E;color:#FDE68A;z-index:950;align-items:center;justify-content:center;gap:8px 12px;flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font-size:12px;font-weight:600;text-align:center">
+<div id="demo-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#92400E;color:#FDE68A;z-index:950;align-items:center;justify-content:center;gap:8px 12px;flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom));font-size:13px;font-weight:600;text-align:center">
   Modo demo — los datos son ficticios, nada se guarda
-  <button onclick="desactivarModoDemo()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#FDE68A;font-size:11px;font-weight:700;padding:4px 12px;border-radius:6px;cursor:pointer;flex-shrink:0">Desactivar</button>
+  <button onclick="desactivarModoDemo()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#FDE68A;font-size:12px;font-weight:700;padding:4px 12px;border-radius:6px;cursor:pointer;flex-shrink:0">Desactivar</button>
 </div>
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
@@ -1160,6 +1147,7 @@
 <script src="js/dolar-fisico.js"></script>
 <script src="js/express-notif.js"></script>
 <script src="js/demo-mode.js"></script>
+<script src="js/experiencia.js"></script>
 <script src="js/auth-arranque.js"></script>
 <script>
 if ('serviceWorker' in navigator) {

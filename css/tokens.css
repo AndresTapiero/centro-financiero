@@ -12,6 +12,7 @@
   /* Verde fijo para semáforos financieros (Libre real, Saldo actual, Patrimonio neto...).
      No cambia con el tema ni con el acento: es la señal de "estás bien". */
   --safe:#087A54;
+  --toast-bg:#0F172A; --toast-text:#FFFFFF;
   --mono:'Inter',sans-serif; --sans:'Inter',sans-serif; /* las cifras usan Inter con números tabulares (ver body) */
   --r:20px; --rsm:12px;
   --sombra:0 8px 28px rgba(30,45,110,.07);
@@ -25,14 +26,14 @@
   --border:#1E2742; --border2:#2E3A5E;
   --text:#E8EDFB; --text2:#98A3C4; --text3:#A0AACB;
   --accent:#2FBF8A; --accent2:#22A576; --brand:#7C9BFF; --brand2:#5E82FF; --brand-fill:#3F5FE8;
-  --danger:#F27A72; --warn:#E09A44; --blue:#7C9BFF; --purple:#A78BFA; --safe:#2FBF8A;
+  --danger:#F27A72; --warn:#E09A44; --blue:#7C9BFF; --purple:#A78BFA; --safe:#2FBF8A; --toast-bg:#E8EDFB; --toast-text:#0B1020;
   --sombra:none; --danger-fill:#C93636;
   --hero-bg:linear-gradient(145deg,#12206B 0%,#2A3FBF 100%); --hero-text:#E8EDFB; --hero-text2:#B3BEE8;
 }
-/* Escala de diseño: tamaños de texto (mínimo 11 px), espaciado y estado.
+/* Escala de diseño: tamaños de texto (mínimo 12 px), espaciado y estado.
    Los estilos nuevos usan estas variables; no se inventan tamaños sueltos. */
 :root{
-  --fs-xs:11px; --fs-sm:12px; --fs-md:14px; --fs-lg:18px; --fs-xl:28px;
+  --fs-xs:12px; --fs-sm:13px; --fs-md:14px; --fs-lg:18px; --fs-xl:28px;
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
   --tap:44px; /* alto mínimo de un control táctil */
 }

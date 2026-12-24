@@ -22,11 +22,11 @@
 .btn-row{display:flex;gap:8px;width:100%}
 .btn-row .btn-add{flex:1;min-width:0}
 
-.btn-analyze{font-size:12px;font-weight:600;color:#5B8DEF;background:rgba(91,141,239,.12);border:1px solid rgba(91,141,239,.35);border-radius:10px;padding:6px 12px;cursor:pointer}
+.btn-analyze{font-size:13px;font-weight:600;color:#5B8DEF;background:rgba(91,141,239,.12);border:1px solid rgba(91,141,239,.35);border-radius:10px;padding:6px 12px;cursor:pointer}
 
-.entry-icon-btn{width:40px;height:40px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}
+.entry-icon-btn{width:40px;height:40px;border-radius:8px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}
 .entry-icon-btn:hover{background:var(--surface3)}
-.entry-primary-btn{height:40px;min-width:44px;padding:0 16px;border-radius:8px;border:none;background:var(--brand-fill);color:#fff;font-weight:700;font-size:12px;cursor:pointer;flex-shrink:0}
+.entry-primary-btn{height:40px;min-width:44px;padding:0 16px;border-radius:8px;border:none;background:var(--brand-fill);color:#fff;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
 .entry-primary-btn:hover{background:var(--brand2)}
 .entry-del-btn{width:40px;height:40px;border-radius:6px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0;transition:all .15s}
 .entry-del-btn:hover{background:rgba(220,38,38,.08);color:var(--danger);border-color:rgba(220,38,38,.3)}

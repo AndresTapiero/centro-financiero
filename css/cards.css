@@ -2,7 +2,7 @@
    de la pestaña Cuentas (líquidas, fondo de emergencia, ahorro, deuda), más
    el resumen patrimonial. */
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(23,23,31,.05)}
-.card-title{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.card-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
 
 .accounts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(min-width:1024px){.accounts-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -13,10 +13,10 @@
 .acc-card:hover{box-shadow:0 4px 12px rgba(23,23,31,.08)}
 .acc-card.low-balance{border-color:var(--warn)}
 .acc-card.debt{background:rgba(220,38,38,.04)}
-.low-balance-badge{display:inline-block;margin-top:8px;font-size:11px;background:transparent;color:var(--warn);border:1px solid var(--warn);padding:1px 7px;border-radius:99px;font-weight:600;letter-spacing:.2px}
+.low-balance-badge{display:inline-block;margin-top:8px;font-size:12px;background:transparent;color:var(--warn);border:1px solid var(--warn);padding:1px 7px;border-radius:99px;font-weight:600;letter-spacing:.2px}
 .avatar-square{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
-.currency-badge{font-size:11px;color:var(--text2);background:var(--surface3);padding:3px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
-.acc-label{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.currency-badge{font-size:12px;color:var(--text2);background:var(--surface3);padding:3px 8px;border-radius:99px;font-weight:600;white-space:nowrap}
+.acc-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .acc-label span:nth-child(2){flex:1}
 .acc-value{font-family:var(--mono);font-size:16px;font-weight:700;background:none;border:none;color:var(--text);width:100%;outline:none;padding:0}
 .acc-value.usd{color:var(--blue)}
@@ -40,8 +40,8 @@
 .alerta-montos{margin:12px 0;padding:14px 16px;border-radius:var(--r);background:#FEF2F2;border:1px solid #FCA5A5;color:#7F1D1D}
 .alerta-montos-titulo{font-weight:700;font-size:13px;margin-bottom:8px}
 .alerta-montos-fila{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #FECACA;font-size:13px}
-.alerta-montos-sub{font-size:11px;opacity:.75;margin-top:2px}
-.alerta-montos-cop{font-family:var(--mono);font-size:11px;opacity:.8}
+.alerta-montos-sub{font-size:12px;opacity:.75;margin-top:2px}
+.alerta-montos-cop{font-family:var(--mono);font-size:12px;opacity:.8}
 .alerta-montos-btn{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid #DC2626;background:#fff;color:#DC2626;font:700 12px var(--sans);cursor:pointer}
 :root.dark .alerta-montos{background:#3B1414;border-color:#7F1D1D;color:#FECACA}
 :root.dark .alerta-montos-fila{border-color:#7F1D1D}
@@ -67,10 +67,10 @@
 .abono-sheet{animation:abono-sube .22s ease-out}
 @media (prefers-reduced-motion:reduce){.abono-sheet{animation:none}}
 
-.btn-link-sm{background:none;border:none;padding:0;font:inherit;font-size:11px;font-weight:600;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.btn-link-sm{background:none;border:none;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--brand);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .btn-link-sm:hover{opacity:.8}
 .empty-estado{text-align:center;color:var(--text2);font-size:13px;line-height:1.6;padding:12px 8px}
-.empty-estado span{color:var(--text3);font-size:12px}
+.empty-estado span{color:var(--text3);font-size:13px}
 /* Secciones secundarias plegables: el título es el botón, el estado se recuerda en el dispositivo */
 .card-title.colapsable{cursor:pointer;display:flex;align-items:center;gap:var(--sp-2);user-select:none}
 .card-title.colapsable::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--text3);border-bottom:2px solid var(--text3);transform:rotate(225deg);transition:transform .2s;flex:none;margin-top:4px}
@@ -103,7 +103,7 @@
 .meta-consejo.ok{border-color:var(--safe)}
 .meta-consejo-cifra{font-family:var(--mono);font-size:var(--fs-lg);font-weight:700;color:var(--text);display:block;margin:2px 0}
 .meta-fecha{font-size:var(--fs-xs);color:var(--text3);margin-top:var(--sp-2)}
-.hint-gesto{font-size:11px;color:var(--text3);margin:-4px 0 10px}
+.hint-gesto{font-size:12px;color:var(--text3);margin:-4px 0 10px}
 
 /* Look actual: sombra suave en vez de borde, títulos en minúscula legibles */
 .card,.acc-card,.input-section,.entries-wrap{border-color:transparent;box-shadow:var(--sombra)}
@@ -120,8 +120,8 @@
 .meta-fila{display:flex;align-items:center;gap:16px;margin-bottom:8px}
 .meta-datos{display:flex;flex-direction:column;gap:2px;min-width:0}
 .meta-actual{font-size:22px;font-weight:800;color:var(--text)}
-.meta-objetivo{font-size:12px;color:var(--text3)}
-.meta-estado{font-size:12px;font-weight:600}
+.meta-objetivo{font-size:13px;color:var(--text3)}
+.meta-estado{font-size:13px;font-weight:600}
 .anillo{width:72px;height:72px;flex:none;transform:rotate(-90deg)}
 .anillo-fondo{fill:none;stroke:var(--surface3);stroke-width:7}
 .anillo-valor{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .6s ease}
@@ -130,7 +130,7 @@
 
 /* Valores que son frase y no cifra (p. ej. "Muy pronto para medir"): más pequeños para no competir con los números */
 .networth-texto{font-size:13px;font-weight:600;text-align:right}
-#estado-mes-semaforo{font-size:12px;font-weight:600;color:var(--text2)}
+#estado-mes-semaforo{font-size:13px;font-weight:600;color:var(--text2)}
 
 /* Por cobrar (préstamos) */
 .prest-total{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--brand)}
@@ -141,18 +141,40 @@
 .prest-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .prest-nombre{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prest-saldo{font-family:var(--mono);font-weight:700;font-size:14px;white-space:nowrap}
-.prest-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--text3);margin-top:2px}
+.prest-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--text3);margin-top:2px}
 .prest-track{height:4px;margin-top:6px}
-.prest-cobrar{background:none;border:1px solid var(--brand);color:var(--brand);border-radius:999px;font-size:11px;font-weight:600;padding:4px 12px;min-height:28px;cursor:pointer}
-.prest-vacio{font-size:12px;color:var(--text3);padding:6px 0}
+.prest-cobrar{background:none;border:1px solid var(--brand);color:var(--brand);border-radius:999px;font-size:12px;font-weight:600;padding:4px 12px;min-height:28px;cursor:pointer}
+.prest-vacio{font-size:13px;color:var(--text3);padding:6px 0}
 .prest-saldados{margin-top:8px}
-.prest-saldados summary{font-size:12px;color:var(--text3);cursor:pointer;padding:6px 0}
+.prest-saldados summary{font-size:13px;color:var(--text3);cursor:pointer;padding:6px 0}
 .prest-saldado{opacity:.7}
-.prest-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin:0 0 4px}
+.prest-label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin:0 0 4px}
 .prest-det-titulo{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px}
 .prest-det-titulo span{font-family:var(--mono);font-weight:700;color:var(--brand)}
-.prest-det-nota{font-size:12px;color:var(--text3);margin-bottom:8px}
-.prest-evento{display:flex;gap:10px;align-items:center;font-size:12px;padding:8px 0;border-top:1px solid var(--border)}
+.prest-det-nota{font-size:13px;color:var(--text3);margin-bottom:8px}
+.prest-evento{display:flex;gap:10px;align-items:center;font-size:13px;padding:8px 0;border-top:1px solid var(--border)}
 .prest-ev-fecha{color:var(--text3);font-family:var(--mono);min-width:44px}
 .prest-ev-txt{flex:1}
 .prest-ev-x{background:none;border:none;color:var(--text3);font-size:14px;cursor:pointer;min-width:32px;min-height:32px}
+
+/* Acciones rápidas de Cuentas */
+.acciones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:1rem}
+.acciones button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:72px;padding:8px 2px;border:0;background:none;color:var(--text);font-size:12px;font-weight:600;line-height:1.2;cursor:pointer}
+.acciones button>span{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:16px;background:var(--surface);color:var(--brand);box-shadow:var(--sombra);border:1px solid var(--border)}
+.acciones .ico{width:24px;height:24px;margin:0}
+.acciones button:active>span{transform:scale(.93)}
+
+/* En el celular cada cuenta es un renglón: nombre a la izquierda, saldo a la derecha */
+@media(max-width:640px){
+  .accounts-grid,.accounts-grid-2{grid-template-columns:1fr!important;gap:0}
+  .acc-card,:root.dark .acc-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;column-gap:10px;padding:4px 0;border:0;border-bottom:1px solid var(--border);border-radius:0;box-shadow:none;background:none!important}
+  .acc-card:last-child{border-bottom:0}
+  .acc-card:hover{box-shadow:none}
+  .acc-card>*{grid-column:1/-1}
+  .acc-card>.acc-label{grid-column:1;margin:0;font-size:14px;color:var(--text);flex-wrap:nowrap}
+  .acc-card>.acc-value{grid-column:2;width:37vw;text-align:right;margin:0;font-size:16px;min-height:44px}
+  .acc-card .currency-badge{display:none}
+  .acc-card>.low-balance-badge{justify-self:start;margin-top:2px}
+  .acc-card>.move-acc-btn{justify-self:start;margin:0 0 0 42px}
+  .acc-card>.acc-meta,.acc-card>.acc-util{margin:2px 0 8px}
+}

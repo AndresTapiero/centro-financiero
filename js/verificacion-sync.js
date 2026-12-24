@@ -55,7 +55,7 @@ async function syncNow(){
 
     let resE=null;
     try{
-      const {data:movs,error:errMovs}=await sb.from('fin_movimientos').select('*').order('fecha',{ascending:false});
+      const {data:movs,error:errMovs}=await leerTodosLosMovimientos();
       if(errMovs)throw errMovs;
       resE=movs;
       entries=(movs||[]).map(m=>({

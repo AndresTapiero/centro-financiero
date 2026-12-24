@@ -91,15 +91,20 @@ function cerrarModalNuevoMovimiento(){
   document.body.style.overflow='';
 }
 
-async function addEntry(seguirAgregando){
+/**
+ * Registra el movimiento del formulario. Devuelve true solo si quedó guardado, para que quien
+ * llama no cierre la ventana (y pierda lo escrito) cuando falla.
+ * alGuardar(movimiento): se llama apenas la base lo acepta.
+ */
+async function addEntry(seguirAgregando,alGuardar){
   const name=document.getElementById('inp-name').value.trim();
   const amount=redondear3(parseMontoFormateado(document.getElementById('inp-amount').value));
   const cat=document.getElementById('inp-cat').value;
   const date=document.getElementById('inp-date').value||todayStr();
   const acc=document.getElementById('inp-account').value;
   const type=document.getElementById('inp-type').value;
-  if(!name){ toastError('⚠ Escribe una descripción'); marcarInvalido(document.getElementById('inp-name')); return; }
-  if(isNaN(amount)||amount<=0){ toastError('⚠ El monto debe ser mayor a 0'); marcarInvalido(document.getElementById('inp-amount')); return; }
+  if(!name){ toastError('⚠ Escribe una descripción'); marcarInvalido(document.getElementById('inp-name')); return false; }
+  if(isNaN(amount)||amount<=0){ toastError('⚠ El monto debe ser mayor a 0'); marcarInvalido(document.getElementById('inp-amount')); return false; }
 
   const meta=ACCOUNTS_META[acc];
   const sign=type==='gasto'?1:-1;
@@ -186,7 +191,8 @@ async function addEntry(seguirAgregando){
         statusEl.style.display='block'; statusEl.style.opacity='1';
         statusEl.textContent='No se pudo guardar - revisa Diagnóstico';
         statusEl.className='sync-status error';
-        return;
+        toastError('No se guardó. Revisa tu conexión e inténtalo otra vez.');
+      return false;
       }
     }else{
       registrarErrorDiagnostico('fin_movimientos (crear)',e);
@@ -194,7 +200,8 @@ async function addEntry(seguirAgregando){
       statusEl.style.display='block'; statusEl.style.opacity='1';
       statusEl.textContent='No se pudo guardar el movimiento — revisa Diagnóstico';
       statusEl.className='sync-status error';
-      return;
+      toastError('No se guardó. Revisa tu conexión e inténtalo otra vez.');
+        return false;
     }
   }
 
@@ -205,6 +212,7 @@ async function addEntry(seguirAgregando){
   }
 
   entries.unshift({id:nuevoId,date,name,amount,cat,acc,txType:type,...(entryCurrency?{currency:entryCurrency}:{}),...(vehiculoTag?{vehiculo:vehiculoTag}:{})});
+  if(typeof alGuardar==='function')alGuardar(entries[0]);
 
   const metaGoal=goals.find(g=>g.type==='categoria'&&g.cat===cat);
   if(metaGoal){
@@ -234,6 +242,8 @@ async function addEntry(seguirAgregando){
   }else{
     cerrarModalNuevoMovimiento();
   }
+  if(typeof avisarMovimientoGuardado==='function')avisarMovimientoGuardado(nuevoId,isOffline);
+  return true;
 }
 
 /**
@@ -641,11 +651,13 @@ function parejaDeTransferencia(e){
 function _revertirSaldoDeEntry(e){
   const meta=ACCOUNTS_META[e.acc];
   const sign=e.txType==='gasto'?1:-1;
-  if(meta.type==='credito'){ accounts[e.acc]=redondear3(accounts[e.acc]-(sign*e.amount)); }
-  else{ accounts[e.acc]=redondear3(accounts[e.acc]+(sign*e.amount)); }
+  // En la moneda de la cuenta: 45.000 pesos gastados desde ARQ devuelven ~11 USD, no 45.000 USD
+  const movido=montoNativo(e,meta);
+  if(meta.type==='credito'){ accounts[e.acc]=redondear3(accounts[e.acc]-(sign*movido)); }
+  else{ accounts[e.acc]=redondear3(accounts[e.acc]+(sign*movido)); }
 }
 
-async function deleteEntry(id){
+async function deleteEntry(id,sinPreguntar=false){
   const e=entries.find(x=>x.id===id);
   if(!e)return false;
   if(esPrestamo(e)&&typeof prestamoDeMovimiento==='function'&&prestamoDeMovimiento(e)){ await avisarMovimientoDePrestamo(); return false; }
@@ -660,7 +672,7 @@ async function deleteEntry(id){
   const mensaje=pareja
     ? `¿Eliminar esta transferencia?\n\n"${e.name}"\n${fmtDate(e.date)}\n\nSe revertirá el saldo de ${meta.label} Y de ${metaPareja.label} — las dos cuentas que participaron.`
     : `¿Eliminar este movimiento?\n\n"${e.name}"\n${montoStr} — ${meta.label}\n${fmtDate(e.date)}\n\nEsto también revertirá el saldo de la cuenta afectada.`;
-  const confirmado=await customConfirm(mensaje);
+  const confirmado=sinPreguntar===true||await customConfirm(mensaje);
   if(!confirmado)return false;
 
   _revertirSaldoDeEntry(e);

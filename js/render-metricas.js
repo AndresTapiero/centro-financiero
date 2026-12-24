@@ -33,6 +33,7 @@ function render(){
   const r=_render();
   if(typeof renderPrestamos==='function')renderPrestamos();
   if(typeof renderDolarFisico==='function')renderDolarFisico();
+  if(typeof revisarMetasCumplidas==='function'&&document.getElementById('loading-gate').style.display==='none')revisarMetasCumplidas();
   return r;
 }
 function _render(){
@@ -114,17 +115,17 @@ function _render(){
       const meta=ACCOUNTS_META[e.acc]||{label:'Cuenta eliminada',currency:'COP',type:'debito'};
       const displayCurrency=e.currency||meta.currency;
       const amtStr=displayCurrency==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);
-      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px">
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
         <span style="color:var(--text3);font-family:var(--mono);min-width:34px">${fmtDate(e.date)}</span>
         <span style="flex:1;padding:0 8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span>
-        <span style="color:var(--text3);font-size:11px;font-family:var(--mono);margin-right:8px">${esc(meta.label)}</span>
+        <span style="color:var(--text3);font-size:12px;font-family:var(--mono);margin-right:8px">${esc(meta.label)}</span>
         <span style="font-family:var(--mono);font-weight:600">${amtStr}</span>
         <button class="mover-cat-btn" onclick="event.stopPropagation();abrirMoverCategoria('${e.id}')" title="Mover a otra categoría">Mover ▸</button>
       </div>`;
-    }).join(''):'<div style="font-size:11px;color:var(--text3);padding:8px 0">Sin compras registradas en esta categoría este mes.</div>';
+    }).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px 0">Sin compras registradas en esta categoría este mes.</div>';
     const nombreVisible=indentado?cat.split(' · ').slice(1).join(' · '):cat;
     return`<div class="budget-row" style="${indentado?'padding-left:16px;border-left:2px solid var(--border2);margin-left:4px':''}">
-      <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${detailId}')"><span class="budget-name" style="${indentado?'font-size:11px;color:var(--text2)':''}">${indentado?'└ ':''}${nombreVisible} <span id="${detailId}-arrow" style="font-size:11px;color:var(--text3)">▾</span></span><span class="budget-nums">${fmtCOP(spent)} / <input type="text" class="cap-edit-input" data-cat="${cat.replace(/"/g,'&quot;')}" value="${cap.toLocaleString('es-CO')}" oninput="formatearInputMonto(this)" onblur="updateCap(this)" onclick="event.stopPropagation()" style="width:70px;background:none;border:none;border-bottom:1px dashed var(--text3);color:inherit;font-family:var(--mono);font-size:11px;text-align:right"></span></div>
+      <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${detailId}')"><span class="budget-name" style="${indentado?'font-size:12px;color:var(--text2)':''}">${indentado?'└ ':''}${nombreVisible} <span id="${detailId}-arrow" style="font-size:12px;color:var(--text3)">▾</span></span><span class="budget-nums">${fmtCOP(spent)} / <input type="text" class="cap-edit-input" data-cat="${cat.replace(/"/g,'&quot;')}" value="${cap.toLocaleString('es-CO')}" oninput="formatearInputMonto(this)" onblur="updateCap(this)" onclick="event.stopPropagation()" style="width:70px;background:none;border:none;border-bottom:1px dashed var(--text3);color:inherit;font-family:var(--mono);font-size:12px;text-align:right"></span></div>
       <div class="budget-track" style="${indentado?'height:4px':''}"><div class="budget-fill" style="width:${p}%;background:${bc}"></div></div>
       <div class="budget-status ${sc}">${st}</div>
       <div id="${detailId}" style="display:none;margin-top:8px;padding:8px 10px;background:var(--surface2);border-radius:8px">${comprasHTML}</div>
@@ -164,7 +165,7 @@ function _render(){
     const bc=over?'var(--danger)':near?'var(--warn)':col(cats[0]);
     const groupId=`budget-group-${llave.replace(/\s+/g,'')}`;
     const encabezado=`<div class="budget-row" style="padding-bottom:6px">
-      <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${groupId}')"><span class="budget-name" style="font-weight:700">${iconoCategoria(llave,'#fff')}${llave} <span id="${groupId}-arrow" style="font-size:11px;color:var(--text3)">▾</span></span><span class="budget-nums" style="font-weight:700">${fmtCOP(spentTotal)} / ${fmtCOP(capTotal)}</span></div>
+      <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${groupId}')"><span class="budget-name" style="font-weight:700">${iconoCategoria(llave,'#fff')}${llave} <span id="${groupId}-arrow" style="font-size:12px;color:var(--text3)">▾</span></span><span class="budget-nums" style="font-weight:700">${fmtCOP(spentTotal)} / ${fmtCOP(capTotal)}</span></div>
       <div class="budget-track"><div class="budget-fill" style="width:${p}%;background:${bc}"></div></div>
     </div>`;
     const hijosHTML=`<div id="${groupId}" style="display:none">${cats.map(c=>renderFilaCategoria(c,idxGlobal++,true)).join('')}</div>`;
@@ -181,13 +182,13 @@ function _render(){
       const cats=grupos[llave];
       const capTotal=cats.reduce((s,c)=>s+CAPS[c],0);
       const nombre=cats.length===1&&!cats[0].includes(' · ')?cats[0]:llave;
-      return `<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:11px;color:var(--text3)">
+      return `<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12px;color:var(--text3)">
         <span>${nombre}</span><span style="font-family:var(--mono)">tope ${fmtCOP(capTotal)}</span>
       </div>`;
     }).join('');
     sinConsumoHTML=`<div class="budget-row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)">
       <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('budget-sin-consumo')">
-        <span class="budget-name" style="color:var(--text3);font-size:11px">Sin consumo este mes: ${nombresSinConsumo.join(', ')} <span id="budget-sin-consumo-arrow" style="font-size:11px">▾</span></span>
+        <span class="budget-name" style="color:var(--text3);font-size:12px">Sin consumo este mes: ${nombresSinConsumo.join(', ')} <span id="budget-sin-consumo-arrow" style="font-size:12px">▾</span></span>
       </div>
       <div id="budget-sin-consumo" style="display:none;margin-top:6px">${detalleHTML}</div>
     </div>`;
@@ -204,7 +205,7 @@ function _render(){
       const comprasHTML=compras.map(e=>{
         const meta=ACCOUNTS_META[e.acc]||{label:'Cuenta eliminada',currency:'COP'};
         const amtStr=(e.currency||meta.currency)==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);
-        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px">
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
           <span style="color:var(--text3);font-family:var(--mono);min-width:34px">${fmtDate(e.date)}</span>
           <span style="flex:1;padding:0 8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span>
           <span style="font-family:var(--mono);font-weight:600">${amtStr}</span>
@@ -212,13 +213,13 @@ function _render(){
         </div>`;
       }).join('');
       return `<div class="budget-row">
-        <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${detailId}')"><span class="budget-name">${esc(cat)} <span id="${detailId}-arrow" style="font-size:11px;color:var(--text3)">▾</span></span><span class="budget-nums">${fmtCOP(bycat[cat])}</span></div>
+        <div class="budget-top" style="cursor:pointer" onclick="toggleBudgetDetail('${detailId}')"><span class="budget-name">${esc(cat)} <span id="${detailId}-arrow" style="font-size:12px;color:var(--text3)">▾</span></span><span class="budget-nums">${fmtCOP(bycat[cat])}</span></div>
         <div id="${detailId}" style="display:none;margin-top:8px;padding:8px 10px;background:var(--surface2);border-radius:8px">${comprasHTML}</div>
       </div>`;
     }).join('');
     sinTopeHTML=`<div class="budget-row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)">
       <div class="budget-name" style="font-weight:700">Sin tope asignado</div>
-      <div style="font-size:11px;color:var(--text3);margin-top:2px">Gastos sin tope. ¿Mal clasificado? Usa «Mover».</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:2px">Gastos sin tope. ¿Mal clasificado? Usa «Mover».</div>
     </div>${filas}`;
   }
 
@@ -241,6 +242,7 @@ function renderMetrics(){
   document.getElementById('m-total').textContent=fmtCOP(total);
   document.getElementById('m-total-sub').textContent=`en ${conteo} movimientos`;
   document.getElementById('m-today').textContent=fmtCOP(today);
+  document.getElementById('m-today-sub').textContent=`promedio ${fmtCOP(total/diasCorridosDelCiclo(currentMonth))}/día`;
   document.getElementById('m-pct').textContent=pct+'%';
   document.getElementById('m-pct').style.color=pct>85?'var(--danger)':pct>65?'var(--warn)':'var(--accent)';
   const debtTotal=calcularDeudaTotal();
@@ -261,7 +263,7 @@ function renderMetrics(){
   document.getElementById('pie-legend').innerHTML=sorted.slice(0,8).map(([cat,val])=>{
     const pct=Math.round(val/sum*100);
     return `<div class="legend-row"><div class="legend-dot" style="background:${col(cat)}"></div><span class="legend-name">${esc(scat(cat))}${cat.includes(' · ')?` <span class="legend-grupo">${esc(cat.split(' · ')[0])}</span>`:''}</span><span class="legend-val">${pct}% · ${fmtCOP(val)}</span></div>`;
-  }).join('')||'<div style="color:var(--text3);font-size:12px">Sin datos aún</div>';
+  }).join('')||'<div style="color:var(--text3);font-size:13px">Sin datos aún</div>';
 
   const davPct=Math.max(0,Math.min(100,Math.round((1-accounts.davtc/DEBT_ORIGINAL.davtc)*100)));
   const rappiPct=Math.max(0,Math.min(100,Math.round((1-accounts.rappitc/DEBT_ORIGINAL.rappitc)*100)));
@@ -342,7 +344,7 @@ function renderRegla503020(){
       const h=d.pct===null?4:Math.max(4,Math.min(100,d.pct));
       const color=colorRegla(d.pct);
       return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%">
-        <div style="font-size:11px;font-family:var(--mono);color:var(--text2)">${d.pct===null?'—':d.pct+'%'}</div>
+        <div style="font-size:12px;font-family:var(--mono);color:var(--text2)">${d.pct===null?'—':d.pct+'%'}</div>
         <div style="width:100%;max-width:36px;height:${h}px;background:${color};border-radius:4px 4px 0 0;transition:height .5s"></div>
       </div>`;
     }).join('');
@@ -359,13 +361,13 @@ function renderRegla503020(){
 
   if(desgloseEl){
     if(ultimaConDatos.basicasEntries.length===0){
-      desgloseEl.innerHTML='<div style="color:var(--text3);font-size:12px">Sin gastos en categorías básicas en este período.</div>';
+      desgloseEl.innerHTML='<div style="color:var(--text3);font-size:13px">Sin gastos en categorías básicas en este período.</div>';
     }else{
       const porCat={};
       ultimaConDatos.basicasEntries.forEach(e=>{ porCat[e.cat]=(porCat[e.cat]||0)+entryCOP(e); });
       desgloseEl.innerHTML=Object.entries(porCat).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>{
         const c=col(cat);
-        return `<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0"><span style="color:${c}">${scat(cat)}</span><span style="font-family:var(--mono)">${fmtCOP(val)}</span></div>`;
+        return `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0"><span style="color:${c}">${scat(cat)}</span><span style="font-family:var(--mono)">${fmtCOP(val)}</span></div>`;
       }).join('');
     }
   }
@@ -436,13 +438,13 @@ function renderGastoTarjetasCategoria(){
     const c=col(cat);
     const pct=Math.round(val/total*100);
     return `<div style="margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
         <span style="color:${c}">${scat(cat)}</span>
         <span style="font-family:var(--mono)">${fmtCOP(val)} · ${pct}%</span>
       </div>
       <div class="budget-track"><div class="budget-fill" style="width:${pct}%;background:${c}"></div></div>
     </div>`;
-  }).join('')+`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>Total cargado este mes</span><span style="font-family:var(--mono)">${fmtCOP(total)}</span></div>`;
+  }).join('')+`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>Total cargado este mes</span><span style="font-family:var(--mono)">${fmtCOP(total)}</span></div>`;
 }
 
 /** Para cada categoría con gasto este mes, qué porción se pagó con tarjeta de crédito
@@ -483,7 +485,7 @@ function renderCreditoVsLiquidoPorCategoria(){
     const c=col(f.cat);
     const pctCredito=Math.round(f.credito/f.total*100);
     return `<div style="margin-bottom:12px">
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
         <span style="color:${c}">${scat(f.cat)}</span>
         <span style="font-family:var(--mono);color:var(--text2)">${pctCredito}% en tarjeta</span>
       </div>
@@ -491,7 +493,7 @@ function renderCreditoVsLiquidoPorCategoria(){
         <div style="width:${pctCredito}%;background:#FF8C42"></div>
         <div style="width:${100-pctCredito}%;background:var(--safe)"></div>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:3px;font-family:var(--mono)">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:3px;font-family:var(--mono)">
         <span>Crédito ${fmtCOP(f.credito)}</span>
         <span>Líquido ${fmtCOP(f.liquido)}</span>
       </div>
@@ -538,7 +540,7 @@ function renderPatrimonioHistorico(){
   }).filter(Boolean);
 
   if(datos.length<2){
-    chart.innerHTML='<div style="color:var(--text3);font-size:12px;margin:auto">Necesitas al menos 2 meses de historial para ver la tendencia</div>';
+    chart.innerHTML='<div style="color:var(--text3);font-size:13px;margin:auto">Necesitas al menos 2 meses de historial para ver la tendencia</div>';
     legend.innerHTML='';
     savingsList.innerHTML='';
     return;
@@ -681,7 +683,7 @@ function renderGastoHormiga(){
     .slice(0,10);
 
   if(recurrentes.length===0){
-    el.innerHTML=`<div style="color:var(--text3);font-size:12px;padding:8px 0">Sin fugas detectadas. Se cuentan compras de menos de ${fmtCOP(TOPE_HORMIGA_UNITARIO)} que repites en 2 o más meses — el arriendo, la EPS o los aportes no cuentan, porque no son gastos que se te escapen.</div>`;
+    el.innerHTML=`<div style="color:var(--text3);font-size:13px;padding:8px 0">Sin fugas detectadas. Se cuentan compras de menos de ${fmtCOP(TOPE_HORMIGA_UNITARIO)} que repites en 2 o más meses — el arriendo, la EPS o los aportes no cuentan, porque no son gastos que se te escapen.</div>`;
     return;
   }
 
@@ -689,12 +691,12 @@ function renderGastoHormiga(){
     const c=col(g.cat);
     return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
       <div style="min-width:0">
-        <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.nombre)}</div>
-        <div style="font-size:11px;color:var(--text3)"><span style="color:${c}">${scat(g.cat)}</span> · ${g.compras} compras de ~${fmtCOP(g.promedioPorCompra)} · ${g.mesesCount} meses · ~${fmtCOP(g.promedioMensual)}/mes</div>
+        <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.nombre)}</div>
+        <div style="font-size:12px;color:var(--text3)"><span style="color:${c}">${scat(g.cat)}</span> · ${g.compras} compras de ~${fmtCOP(g.promedioPorCompra)} · ${g.mesesCount} meses · ~${fmtCOP(g.promedioMensual)}/mes</div>
       </div>
       <div style="text-align:right;flex-shrink:0;padding-left:10px">
         <div style="font-family:var(--mono);font-weight:700;font-size:13px">${fmtCOP(g.anual)}</div>
-        <div style="font-size:11px;color:var(--text3);text-transform:uppercase">al año</div>
+        <div style="font-size:12px;color:var(--text3);text-transform:uppercase">al año</div>
       </div>
     </div>`;
   }).join('');
@@ -721,7 +723,7 @@ function renderDebtProjection(){
   const monthNames=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const fechaTexto=`${monthNames[fechaProyectada.getMonth()]} ${fechaProyectada.getFullYear()}`;
 
-  el.innerHTML=`<strong>Proyección de pago:</strong> a tu ritmo promedio de ${fmtCOP(promedioMensual)}/mes, terminarías de pagar en <strong style="color:var(--accent)">~${mesesRestantes} mes(es) (${fechaTexto})</strong>.<br><span style="font-size:11px;color:var(--text3)">Basado en ${mesesConPago} mes(es) con pagos registrados. Si aumentas el pago mensual, esta fecha se acorta.</span>`;
+  el.innerHTML=`<strong>Proyección de pago:</strong> a tu ritmo promedio de ${fmtCOP(promedioMensual)}/mes, terminarías de pagar en <strong style="color:var(--accent)">~${mesesRestantes} mes(es) (${fechaTexto})</strong>.<br><span style="font-size:12px;color:var(--text3)">Basado en ${mesesConPago} mes(es) con pagos registrados. Si aumentas el pago mensual, esta fecha se acorta.</span>`;
 }
 
 function renderMonthComparison(){
@@ -737,7 +739,7 @@ function renderMonthComparison(){
   const chart=document.getElementById('month-compare-chart');
   const legend=document.getElementById('month-compare-legend');
   if(meses.length===0){
-    chart.innerHTML='<div style="color:var(--text3);font-size:12px;margin:auto">Sin datos suficientes aún</div>';
+    chart.innerHTML='<div style="color:var(--text3);font-size:13px;margin:auto">Sin datos suficientes aún</div>';
     legend.innerHTML='';
     return;
   }
@@ -747,7 +749,7 @@ function renderMonthComparison(){
     const esMesActual=m===currentMonth;
     const color=esMesActual?'var(--accent)':'var(--brand)';
     return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
-      <div style="font-size:11px;font-family:var(--mono);color:var(--text2)">${(val/1000000).toFixed(1)}M</div>
+      <div style="font-size:12px;font-family:var(--mono);color:var(--text2)">${(val/1000000).toFixed(1)}M</div>
       <div style="width:100%;max-width:40px;height:${h}px;background:${color};border-radius:4px 4px 0 0;transition:height .5s"></div>
     </div>`;
   }).join('');
@@ -766,7 +768,7 @@ function renderCategoryTrend(){
   const todosLosMeses=[...new Set(gastosReales.map(e=>cicloDe(e.date)))].sort();
   const meses=todosLosMeses.slice(-6);
   if(meses.length===0){
-    el.innerHTML='<div style="color:var(--text3);font-size:12px">Sin datos suficientes aún</div>';
+    el.innerHTML='<div style="color:var(--text3);font-size:13px">Sin datos suficientes aún</div>';
     return;
   }
 
@@ -797,8 +799,8 @@ function renderCategoryTrend(){
     }).join('');
     return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
       <div style="width:110px;min-width:0;flex-shrink:0">
-        <div style="font-size:11px;color:${c};line-height:1.25">${scat(cat)}</div>
-        <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">${fmtCOP(totalPorCategoria[cat])}</div>
+        <div style="font-size:12px;color:${c};line-height:1.25">${scat(cat)}</div>
+        <div style="font-size:12px;color:var(--text3);font-family:var(--mono)">${fmtCOP(totalPorCategoria[cat])}</div>
       </div>
       <div style="flex:1;display:flex;align-items:flex-end;gap:3px;height:40px">${barras}</div>
     </div>`;
@@ -816,7 +818,7 @@ function renderEmergencyGrowth(){
   const meses=Object.keys(nuByMonth).sort();
   const container=document.getElementById('emergency-growth');
   if(meses.length===0){
-    container.innerHTML=`<div style="color:var(--text3);font-size:12px">Aún no hay movimientos registrados en Nu cajitas este período.</div>
+    container.innerHTML=`<div style="color:var(--text3);font-size:13px">Aún no hay movimientos registrados en Nu cajitas este período.</div>
       <div style="margin-top:10px"><strong>Saldo actual:</strong> ${fmtCOP(accounts.nu)}</div>`;
     return;
   }
@@ -832,7 +834,7 @@ function renderEmergencyGrowth(){
   html+=`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
     <div style="display:flex;justify-content:space-between;margin-bottom:6px"><strong>Saldo actual</strong><span style="font-family:var(--mono)">${fmtCOP(accounts.nu)}</span></div>
     <div class="debt-track"><div class="debt-fill" style="width:${pct}%"></div></div>
-    <div style="font-size:11px;color:var(--text3);margin-top:4px;text-align:right">${pct}% de la meta ($7,000,000)</div>
+    <div style="font-size:12px;color:var(--text3);margin-top:4px;text-align:right">${pct}% de la meta ($7,000,000)</div>
   </div>`;
   container.innerHTML=html;
 }
@@ -856,7 +858,7 @@ function renderCostosFinancieros(){
   const actual=costosFinancierosDe(currentMonth);
   const anterior=costosFinancierosDe(restarCiclos(currentMonth,1));
   if(actual.total===0&&anterior.total===0){
-    el.innerHTML='<div style="color:var(--text3);font-size:12px">Sin intereses, cuotas de manejo ni comisiones en este ciclo. </div>';
+    el.innerHTML='<div style="color:var(--text3);font-size:13px">Sin intereses, cuotas de manejo ni comisiones en este ciclo. </div>';
     return;
   }
   const diff=actual.total-anterior.total;

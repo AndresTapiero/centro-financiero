@@ -181,8 +181,12 @@ function esTAM(e){ return e.cat==='TAM'; }
 const CAT_PRESTAMO='Préstamo';
 function esPrestamo(e){ return e.cat===CAT_PRESTAMO; }
 
+/** Pago a una tarjeta: baja la deuda con plata tuya. La compra YA contó como gasto cuando pasaste la tarjeta. */
+const CAT_PAGO_TARJETA='Pago Deuda';
+function esPagoTarjeta(e){ return e.cat===CAT_PAGO_TARJETA && e.txType!=='ingreso'; }
+
 function esGastoReal(e){
-  return e.txType!=='ingreso' && e.cat!=='Transferencia' && e.cat!=='[Ajuste de saldo]' && !esTAM(e) && !esPrestamo(e);
+  return e.txType!=='ingreso' && e.cat!=='Transferencia' && e.cat!=='[Ajuste de saldo]' && !esTAM(e) && !esPrestamo(e) && !esPagoTarjeta(e);
 }
 
 /** TAM pendiente de reembolso: lo pagado menos lo ya reembolsado (un ingreso con categoría TAM es el reembolso). */

@@ -49,7 +49,7 @@ async function intentarLogin(){
   btn.textContent='Conectando…';
   const {data,error}=await sb.auth.signInWithPassword({email,password});
   btn.disabled=false;
-  btn.textContent='Entrar';
+  btn.textContent='Iniciar sesión';
   if(error){
     errEl.textContent=traducirErrorLogin(error);
     errEl.style.display='block';

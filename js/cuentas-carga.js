@@ -78,7 +78,7 @@ async function loadData(){
 
     let resFallo=false;
     try{
-      const {data:movs,error:errMovs}=await sb.from('fin_movimientos').select('*').order('fecha',{ascending:false});
+      const {data:movs,error:errMovs}=await leerTodosLosMovimientos();
       if(errMovs)throw errMovs;
       entries=(movs||[]).map(m=>({
         id:m.id,
@@ -169,6 +169,7 @@ async function loadData(){
   if(typeof mostrarNotificacionPendientes==='function') mostrarNotificacionPendientes();
   if(typeof actualizarBtnNotif==='function') actualizarBtnNotif();
   document.getElementById('loading-gate').style.display='none';
+  revisarMetasCumplidas();
   revisarUmbrales(true); // deja registrado el estado de hoy sin avisar de lo que ya estaba
 }
 
@@ -260,7 +261,7 @@ function fillAccountInputs(){
   document.getElementById('acc-lulo').value=fmtCOP(accounts.lulo);
   document.getElementById('acc-arq').value=fmtUSD(accounts.arq);
   document.getElementById('acc-ontop').value=fmtUSD(accounts.ontop);
-  document.getElementById('acc-trm').value='$'+accounts.trm;
+  document.getElementById('acc-trm').value='$'+Number(accounts.trm).toLocaleString('es-CO',{maximumFractionDigits:2});
   document.getElementById('acc-davtc').value=fmtCOP(accounts.davtc);
   document.getElementById('acc-rappitc').value=fmtCOP(accounts.rappitc);
   const trInp=document.getElementById('tr-trm');

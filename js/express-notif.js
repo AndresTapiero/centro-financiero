@@ -51,6 +51,28 @@ function setTipoExpress(tipo) {
   _expressTipo = tipo;
   document.getElementById('express-tab-gasto').classList.toggle('active', tipo === 'gasto');
   document.getElementById('express-tab-ingreso').classList.toggle('active', tipo === 'ingreso');
+  ajustarCategoriaAlTipo('express-category', tipo);
+}
+
+/** ¿Esta categoría sirve para este tipo? TAM sirve para los dos: gasto si lo pagas, ingreso si te lo devuelven. */
+function categoriaSirvePara(cat, tipo) {
+  return cat === 'TAM' || cat.startsWith('Ingreso ·') === (tipo === 'ingreso');
+}
+
+/** Al cambiar entre Gasto e Ingreso, una categoría del otro tipo se reemplaza por la última que usaste de este. */
+function ajustarCategoriaAlTipo(selId, tipo) {
+  const sel = document.getElementById(selId);
+  if (!sel || categoriaSirvePara(sel.value, tipo)) return;
+  const validas = [...sel.options].map(o => o.value).filter(v => v !== 'TAM' && categoriaSirvePara(v, tipo));
+  const ultima = entries.find(e => e.txType === tipo && validas.includes(e.cat));
+  sel.value = ultima ? ultima.cat : validas[0];
+  actualizarBtnCat(selId);
+}
+
+/** Elegir la categoría también acomoda el tipo: "Ingreso · Salario" no puede quedar como gasto. */
+function onExpressCategoryChange() {
+  const cat = document.getElementById('express-category').value;
+  if (!categoriaSirvePara(cat, _expressTipo)) setTipoExpress(_expressTipo === 'gasto' ? 'ingreso' : 'gasto');
 }
 
 function suggestCategoryExpress() {
@@ -113,8 +135,8 @@ async function addEntryExpress() {
   setTipoMovimiento(_expressTipo);
   onAccountChange(); // configura tipo de input antes de asignar el monto
   document.getElementById('inp-amount').value  = document.getElementById('express-amount').value;
-  cerrarModalExpress();
-  await addEntry();
+  // La ventana se cierra cuando la base lo acepta: si falla, lo escrito sigue ahí para reintentar
+  await addEntry(false, cerrarModalExpress);
 }
 
 // ─── Category picker ────────────────────────────────────────────────────────

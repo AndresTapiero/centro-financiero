@@ -162,7 +162,7 @@ function calcularSaldoHistorico(mesSeleccionado){
     if(cicloDe(e.date)<=mesSeleccionado)return; // solo deshacemos lo que pasó DESPUÉS del mes seleccionado
     if(!cuentas.includes(e.acc))return;
     const sign=e.txType==='gasto'?1:-1;
-    saldos[e.acc]+=sign*e.amount; // reversa exacta de la operación que hizo addEntry/deleteEntry en su momento
+    saldos[e.acc]+=sign*montoNativo(e,ACCOUNTS_META[e.acc]); // reversa exacta de la operación que hizo addEntry/deleteEntry en su momento
   });
   // Suma sobre las cuentas de gasto reales (no cuatro slugs fijos), convirtiendo las de dólares
   const bruto=cuentas.reduce((t,a)=>t+(ACCOUNTS_META[a].currency==='USD'?saldos[a]*accounts.trm:saldos[a]),0);
@@ -194,10 +194,10 @@ function calcularPatrimonioMes(mesISO){
     if(!(e.acc in saldos))return;
     if(debtAccs.includes(e.acc)){
       const sign=e.txType==='gasto'?-1:1; // gasto sube deuda, ingreso la baja — reversa es lo opuesto
-      saldos[e.acc]+=sign*e.amount;
+      saldos[e.acc]+=sign*montoNativo(e,ACCOUNTS_META[e.acc]);
     }else{
       const sign=e.txType==='gasto'?1:-1;
-      saldos[e.acc]+=sign*e.amount;
+      saldos[e.acc]+=sign*montoNativo(e,ACCOUNTS_META[e.acc]);
     }
   });
   const liquido=liquidAccs.reduce((s,a)=>s+saldos[a],0)+usdAccs.reduce((s,a)=>s+saldos[a]*accounts.trm,0);
@@ -292,6 +292,30 @@ function apartadoAAhorro(ciclo){
   },0);
 }
 
+/**
+ * De dónde sale el saldo de hoy en tus cuentas de gasto, renglón por renglón. Siempre suma exacto:
+ * inicio + ingresos − gastos − tarjetas − ahorro + otros = saldo.
+ *
+ * "Ingresos − Gastos" nunca daba el saldo, porque falta con cuánto empezaste y porque lo comprado
+ * con tarjeta es gasto pero no sale de estas cuentas (sale cuando pagas la tarjeta).
+ * `inicio` se obtiene por diferencia: es el saldo que ya había antes del primer movimiento del ciclo.
+ */
+function puenteDelCiclo(ciclo){
+  const cuentas=new Set(cuentasDeGastoDiario());
+  const p={ingresos:0,gastos:0,tarjetas:0,ahorro:0,otros:0};
+  entries.forEach(e=>{
+    if(cicloDe(e.date)!==ciclo||!cuentas.has(e.acc))return;
+    const v=e.txType==='ingreso'?entryCOP(e):-entryCOP(e);
+    if(esIngresoReal(e))p.ingresos+=v;
+    else if(esGastoReal(e))p.gastos+=v;
+    else if(esPagoTarjeta(e))p.tarjetas+=v;
+    else if(e.cat==='Transferencia')p.ahorro+=v; // entre cuentas de gasto se cancelan: queda lo que fue a ahorro
+    else p.otros+=v; // TAM, préstamos y ajustes de saldo
+  });
+  const saldo=calcularSaldoDisponible();
+  return{...p,saldo,inicio:saldo-p.ingresos-p.gastos-p.tarjetas-p.ahorro-p.otros};
+}
+
 /** Pendientes por pagar que saldrán de las cuentas de gasto diario, en COP. */
 function sumarPendientesDeGastoDiario(){
   return pendientes
@@ -333,66 +357,60 @@ function updateNetWorth(){
   const esMesActual=currentMonth===cicloActual();
   const saldoHist=calcularSaldoHistorico(currentMonth);
 
-  // Si es mes actual: mostrar desglose directo. Si es mes pasado: mostrar saldo reconstruido simple.
+  const poner=(id,valor)=>{
+    const el=document.getElementById(id);
+    if(typeof animarCifra==='function')animarCifra(el,valor,fmtCOP); else if(el)el.textContent=fmtCOP(valor);
+  };
+  const pagadoTarjetas=monthEntries.filter(esPagoTarjeta).reduce((s,e)=>s+entryCOP(e),0);
+  poner('ats-ingresos',ingresosMes);
+  poner('ats-gastos',gastosMes);
+  poner('ats-tarjetas',pagadoTarjetas);
+  document.getElementById('ats-tarjetas-caja').style.display=pagadoTarjetas>0?'block':'none';
+  const colorLibre=v=>v>500000?'var(--safe)':v>0?'var(--warn)':'var(--danger)';
+  const vacioEl=document.getElementById('ats-vacio');
+  if(vacioEl)vacioEl.style.display=(esMesActual&&ingresosMes===0&&gastosMes===0)?'block':'none';
+
+  // Mes actual: lo que puedes gastar y de dónde sale. Mes pasado: el saldo reconstruido.
   if(esMesActual){
     breakdownEl.style.display='block';
     simpleEl.style.display='none';
     const pendCOP=sumarPendientesDeGastoDiario();
     const libreReal=saldoFinal-pendCOP;
-    const ahorroApartado=apartadoAAhorro(currentMonth);
+    poner('ats-saldo-final',saldoFinal);
+    poner('ats-pendientes-actual',pendCOP);
+    poner('ats-libre-real',libreReal);
+    document.getElementById('ats-libre-real').style.color=colorLibre(libreReal);
 
-    const ingresosEl=document.getElementById('ats-ingresos');
-    const gastosEl=document.getElementById('ats-gastos');
-    const pendientesEl=document.getElementById('ats-pendientes-actual');
-    const libreEl=document.getElementById('ats-libre-real');
-    const finalEl=document.getElementById('ats-saldo-final');
+    const dias=diasDelCiclo(currentMonth)-diasCorridosDelCiclo(currentMonth)+1; // contando hoy
+    const quedan=dias===1?'Último día del ciclo':`Quedan ${dias} días de ciclo`;
+    document.getElementById('ats-nota').textContent=libreReal>0
+      ?(dias===1?quedan:`${quedan} · unos ${fmtCOP(Math.floor(libreReal/dias/1000)*1000)} al día`)
+      :`${quedan} · te faltan ${fmtCOP(Math.abs(libreReal))} para cubrir lo pendiente`;
 
-    const vacioEl=document.getElementById('ats-vacio');
-    if(vacioEl)vacioEl.style.display=(ingresosMes===0&&gastosMes===0)?'block':'none';
-    if(ingresosEl)ingresosEl.textContent=fmtCOP(ingresosMes);
-    if(gastosEl)gastosEl.textContent=fmtCOP(gastosMes);
-    if(finalEl){
-      finalEl.textContent=fmtCOP(saldoFinal);
-      finalEl.style.color=saldoFinal>=0?'var(--safe)':'var(--danger)';
-    }
-    if(pendientesEl)pendientesEl.textContent=fmtCOP(pendCOP);
-    if(libreEl){
-      libreEl.textContent=fmtCOP(libreReal);
-      libreEl.style.color=libreReal>500000?'var(--safe)':libreReal>0?'var(--warn)':'var(--danger)';
-    }
-
-    // La fila de ahorro solo aparece si de verdad apartaste algo: si no, sería un renglón en
-    // cero que estorba. Cuando aparece, el desglose sí cuadra — antes "Ingresos − Gastos"
-    // no daba el saldo actual y la diferencia (lo que moviste a ahorro) no salía por ningún lado.
-    const ahorroRow=document.getElementById('ats-ahorro-row');
-    const ahorroEl=document.getElementById('ats-ahorro');
-    if(ahorroRow&&ahorroEl){
-      const hay=Math.abs(ahorroApartado)>=1;
-      ahorroRow.style.display=hay?'block':'none';
-      if(hay)ahorroEl.textContent=fmtCOP(ahorroApartado);
-    }
-
-    const subEl=document.getElementById('ats-sub');
-    if(subEl)subEl.innerHTML=Math.abs(ahorroApartado)>=1
-      ? 'Ingresos − Gastos − Apartado a ahorro = Saldo actual · Menos pendientes = Libre real para gastar'
-      : 'Ingresos − Gastos = Saldo actual · Menos pendientes = Libre real para gastar';
+    const b=puenteDelCiclo(currentMonth);
+    const fila=(texto,v,clase='')=>`<div class="${clase}"><span>${texto}</span><span>${v<0?'−':''}${fmtCOP(Math.abs(v))}</span></div>`;
+    const siHay=(texto,v)=>Math.abs(v)>=1?fila(texto,v):'';
+    document.getElementById('ats-puente').innerHTML=
+      fila('Empezaste el ciclo con',b.inicio)+siHay('Entró a tus cuentas',b.ingresos)+siHay('Gastos pagados de tus cuentas',b.gastos)+
+      siHay('Pagos a tarjetas',b.tarjetas)+siHay(b.ahorro<0?'Pasaste a ahorro':'Trajiste de ahorro',b.ahorro)+
+      siHay('TAM, préstamos y ajustes',b.otros)+
+      fila('En tus cuentas hoy',b.saldo,'total')+siHay('Pendientes por pagar',-pendCOP)+fila('Libre real',libreReal,'total');
   }else{
     breakdownEl.style.display='none';
     simpleEl.style.display='block';
     const bruto=saldoHist.bruto;
     const pendCOP=saldoHist.esHistorico?0:sumarPendientesDeGastoDiario();
     const libre=bruto-pendCOP;
-    document.getElementById('ats-bruto').textContent=fmtCOP(bruto);
-    document.getElementById('ats-pendientes').textContent=fmtCOP(pendCOP);
-    document.getElementById('ats-value').textContent=fmtCOP(libre);
-    document.getElementById('ats-value').style.color=libre>500000?'var(--safe)':libre>0?'var(--warn)':'var(--danger)';
+    document.getElementById('ats-simple-titulo').textContent=saldoHist.esHistorico?'Cerraste el ciclo con':'Libre real';
+    poner('ats-value',libre);
+    document.getElementById('ats-value').style.color=colorLibre(libre);
     const subEl=document.getElementById('ats-sub');
     if(subEl){
       subEl.innerHTML=saldoHist.fallo
-        ?`⚠️ No se pudo reconstruir el saldo de ese mes — la carga de tus movimientos falló. Este es el saldo de <strong>hoy</strong>, no el de ese mes. Ve a Diagnóstico → "Reintentar carga" y vuelve a intentarlo.`
+        ?`⚠️ No pudimos reconstruir ese ciclo porque tus movimientos no cargaron. Este es tu saldo de <strong>hoy</strong>. Ve a Diagnóstico y toca "Reintentar carga".`
         :saldoHist.esHistorico
-        ?`Saldo reconstruido al cierre de ese mes (no se restan pendientes, ya resueltos). ARQ/Ontop con TRM de hoy, y las transferencias recibidas ese mes pueden no reflejarse del todo.`
-        :'Liquidez en pesos y dólares, menos compromisos pendientes del mes';
+        ?'Calculado hacia atrás desde tus movimientos. Los dólares van a la TRM de hoy.'
+        :'Lo que hay en tus cuentas menos lo que tienes por pagar.';
     }
   }
 
@@ -404,7 +422,7 @@ function updateNetWorth(){
   const miniFill=document.getElementById('emergency-mini-fill');
   const miniLabel=document.getElementById('emergency-mini-label');
   if(miniFill){ miniFill.style.width=pctEmergencia+'%'; miniFill.style.background=colorEmergencia; }
-  if(miniLabel){ miniLabel.innerHTML=`<span style="color:${colorEmergencia};font-weight:600">${mensajeEmergencia}</span> · ${pctEmergencia}% de la meta ($7,000,000)`; }
+  if(miniLabel){ miniLabel.innerHTML=`<span style="color:${colorEmergencia};font-weight:600">${mensajeEmergencia}</span> · ${pctEmergencia}% de $7.000.000`; }
 
   renderEstadoMes();
   updateFilterBalanceBanner();
@@ -444,7 +462,7 @@ function renderEstadoMes(){
   const body=document.getElementById('estado-mes-body');
   const semaforoEl=document.getElementById('estado-mes-semaforo');
   if(!body)return;
-  if(!currentMonth){ body.innerHTML='<div style="color:var(--text3);font-size:12px">Cargando…</div>'; if(semaforoEl)semaforoEl.textContent=''; return; }
+  if(!currentMonth){ body.innerHTML='<div style="color:var(--text3);font-size:13px">Cargando…</div>'; if(semaforoEl)semaforoEl.textContent=''; return; }
 
   const monthEntries=entries.filter(e=>cicloDe(e.date)===currentMonth);
   // Sin movimientos no hay nada que medir: mostrar $0 y 0 % se lee como un dato real.
@@ -479,14 +497,14 @@ function renderEstadoMes(){
   const tamPendiente=tamPorReembolsar(entries); // todo el historial: lo que aún te deben, sin importar el ciclo
   const filaRitmo=cerrado
     ?`<span class="networth-label">Presupuesto variable usado</span><span class="networth-value" style="color:${usadoPct>100?'var(--danger)':'var(--safe)'}">${usadoPct}%</span>`
-    :`<span class="networth-label">Ritmo de gasto variable</span><span class="networth-value networth-texto" style="color:${colorRitmo}">${sem.pronto?'Muy pronto para medir':ritmoPct+'% del ritmo esperado'}</span>`;
+    :`<span class="networth-label">Ritmo de gasto</span><span class="networth-value networth-texto" style="color:${colorRitmo}">${sem.pronto?'Muy pronto para medir':ritmoPct+'% de lo esperado'}</span>`;
 
   body.innerHTML=`
-    <div class="networth-row"><span class="networth-label">Balance neto del mes</span><span class="networth-value" style="color:${balanceNeto>=0?'var(--safe)':'var(--danger)'}">${balanceNeto>=0?'+':''}${fmtCOP(balanceNeto)}</span></div>
-    <div class="networth-row"><span class="networth-label">% del ingreso ya comprometido</span><span class="networth-value"${pctComprometido===null?' style="color:var(--warn)"':''}>${pctComprometido===null?'— aún sin ingresos en este ciclo':pctComprometido+'%'}</span></div>
+    <div class="networth-row"><span class="networth-label">Lo que entró menos lo gastado</span><span class="networth-value" style="color:${balanceNeto>=0?'var(--safe)':'var(--danger)'}">${balanceNeto>=0?'+':''}${fmtCOP(balanceNeto)}</span></div>
+    <div class="networth-row"><span class="networth-label">Gastado de lo que entró</span><span class="networth-value"${pctComprometido===null?' style="color:var(--warn)"':''}>${pctComprometido===null?'Aún no entra nada':pctComprometido+'%'}</span></div>
     <div class="networth-row">${filaRitmo}</div>
     ${tamPendiente>0?`<div class="networth-row"><span class="networth-label">TAM por reembolsar</span><span class="networth-value" style="color:var(--brand)">${fmtCOP(tamPendiente)}</span></div>`:''}
-    <div style="font-size:11px;color:var(--text3);margin-top:6px">Día ${diaActual} de ${diasEnMes} del ciclo (${etiquetaCiclo(currentMonth).split(' · ')[1]}) · ${fmtCOP(gastoVariable)} gastado en categorías variables</div>
+    <div style="font-size:12px;color:var(--text3);margin-top:6px">Día ${diaActual} de ${diasEnMes} · ${fmtCOP(gastoVariable)} en gastos que puedes controlar</div>
   `;
 }
 
@@ -525,7 +543,7 @@ function todayStr(){
   return fmt.format(new Date()); // en-CA locale gives YYYY-MM-DD format
 }
 function fmtDate(s){const p=s.split('-');return p[2]+'/'+p[1]}
-function fmtCOP(n){return '$'+Math.round(n).toLocaleString('es-CO')}
+function fmtCOP(n){ const r=Math.round(n); return (r<0?'−':'')+'$'+Math.abs(r).toLocaleString('es-CO'); }
 function redondear3(n){ return Math.round(n*100)/100; } // máximo 2 decimales en cualquier monto registrado (nombre de función sin cambiar para no romper referencias)
 function fmtUSD(n){ return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' USD'; } // 2 decimales al MOSTRAR (estándar de moneda), incluso si el dato guardado tiene más
 function col(cat, name=''){
@@ -656,6 +674,7 @@ let vehiculos=['Moto']; // lista dinámica de vehículos — empieza con Moto, c
 
 function setTipoMovimiento(tipo){
   document.getElementById('inp-type').value=tipo;
+  if(typeof ajustarCategoriaAlTipo==='function')ajustarCategoriaAlTipo('inp-cat',tipo);
   actualizarTabsTipo();
   onAccountChange();
 }
