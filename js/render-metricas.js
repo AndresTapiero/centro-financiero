@@ -133,13 +133,7 @@ function _render(){
       const meta=ACCOUNTS_META[e.acc]||{label:'Cuenta eliminada',currency:'COP',type:'debito'};
       const displayCurrency=e.currency||meta.currency;
       const amtStr=displayCurrency==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);
-      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
-        <span style="color:var(--text3);font-family:var(--mono);min-width:34px">${fmtDate(e.date)}</span>
-        <span style="flex:1;padding:0 8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span>
-        <span style="color:var(--text3);font-size:12px;font-family:var(--mono);margin-right:8px">${esc(meta.label)}</span>
-        <span style="font-family:var(--mono);font-weight:600">${amtStr}</span>
-        <button class="mover-cat-btn" onclick="event.stopPropagation();abrirMoverCategoria('${e.id}')" title="Mover a otra categoría">Mover ▸</button>
-      </div>`;
+      return `<div class="pre-gasto"><span>${esc(e.name)}<small>${fmtDate(e.date)} · ${esc(meta.label)}</small></span><strong>${amtStr}</strong><button type="button" class="mover-cat-btn" onclick="event.stopPropagation();abrirMoverCategoria('${e.id}')">Mover</button></div>`;
     }).join(''):'<div style="font-size:12px;color:var(--text3);padding:8px 0">Sin gastos en este ciclo.</div>';
     const nombreVisible=indentado?cat.split(' · ').slice(1).join(' · '):cat;
     return`<div class="budget-row${indentado?' sub':''}">
@@ -212,12 +206,7 @@ function _render(){
       const comprasHTML=compras.map(e=>{
         const meta=ACCOUNTS_META[e.acc]||{label:'Cuenta eliminada',currency:'COP'};
         const amtStr=(e.currency||meta.currency)==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);
-        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
-          <span style="color:var(--text3);font-family:var(--mono);min-width:34px">${fmtDate(e.date)}</span>
-          <span style="flex:1;padding:0 8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span>
-          <span style="font-family:var(--mono);font-weight:600">${amtStr}</span>
-          <button class="mover-cat-btn" onclick="event.stopPropagation();abrirMoverCategoria('${e.id}')" title="Mover a otra categoría">Mover ▸</button>
-        </div>`;
+        return `<div class="pre-gasto"><span>${esc(e.name)}<small>${fmtDate(e.date)} · ${esc(meta.label)}</small></span><strong>${amtStr}</strong><button type="button" class="mover-cat-btn" onclick="event.stopPropagation();abrirMoverCategoria('${e.id}')">Mover</button></div>`;
       }).join('');
       return `<div class="budget-row">
         <button type="button" class="pre-fila" onclick="toggleBudgetDetail('${detailId}')"><span class="pre-linea"><span class="budget-name">${iconoCategoria(cat,'#fff')}${esc(cat)} <span id="${detailId}-arrow" class="pre-flecha">▾</span></span><strong>${fmtCOP(bycat[cat])}</strong></span></button>

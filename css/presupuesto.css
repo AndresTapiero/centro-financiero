@@ -32,3 +32,9 @@
 .mover-cat-btn{flex:0 0 auto;margin-left:8px;min-height:30px;padding:0 10px;border-radius:99px;border:1px solid var(--border2);background:var(--surface);color:var(--text2);font:600 11px var(--sans);cursor:pointer}
 .mover-cat-btn:hover{border-color:var(--brand);color:var(--brand)}
 
+.pre-gasto{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.pre-gasto:last-child{border-bottom:none}
+.pre-gasto>span{flex:1;min-width:0;font-weight:500}
+.pre-gasto small{display:block;font-size:12px;font-weight:400;color:var(--text3)}
+.pre-gasto strong{white-space:nowrap}
+.pre-gasto .mover-cat-btn{min-height:40px;margin:0;font-size:12px}
