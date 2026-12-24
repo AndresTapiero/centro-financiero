@@ -37,5 +37,9 @@ await test('si una página falla no entrega datos a medias', async ()=>{
   src.sb={from:()=>q};
   eq((await src.leerTodosLosMovimientos()).data,null);
 });
+await test('lo que muestra un campo se vuelve a leer igual (negativos y TRM)', ()=>{
+  for(const n of [-50000,-1234567,3039260,0]) eq(src.parseNum(src.fmtCOP(n)),n);
+  for(const n of [4280,4280.5,4123.57]) eq(src.parseNum(src.textoTRM(n)),n);
+});
 console.log(`\n  ${passed} passed | ${failed} failed`);
 if(failed) process.exit(1);
