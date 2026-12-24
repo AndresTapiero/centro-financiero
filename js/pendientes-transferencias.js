@@ -183,7 +183,8 @@ function onPendAccountChange(){
   const amountInp=document.getElementById('pend-amount');
   setAmountInputMode(amountInp,meta.currency==='USD','0');
   const nota=document.getElementById('pend-monto-nota');
-  nota.textContent=meta.type==='credito'?'Es lo que debes hoy en la tarjeta. Cámbialo si vas a pagar otro monto.':meta.currency==='USD'?'En dólares. Usa coma para los centavos.':'';
+  const sugerido=meta.type==='credito'&&!amountInp.value;
+  nota.textContent=sugerido?'Es lo que debes hoy en la tarjeta. Cámbialo si vas a pagar otro monto.':meta.currency==='USD'?'Monto en dólares':'';
   nota.style.display=nota.textContent?'block':'none';
   // Sugerencia de conveniencia: si eliges una tarjeta y el campo está vacío, sugerimos el saldo actual
   // — pero lo puedes cambiar antes de guardar (ej. para poner el pago mínimo en vez del total).

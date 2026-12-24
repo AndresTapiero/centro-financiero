@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero · Andrés</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=1c835aa0df"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=6da1cd2122"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=1c835aa0df">
-<link rel="stylesheet" href="css/layout.css?v=1c835aa0df">
-<link rel="stylesheet" href="css/hero.css?v=1c835aa0df">
-<link rel="stylesheet" href="css/cards.css?v=1c835aa0df">
-<link rel="stylesheet" href="css/forms.css?v=1c835aa0df">
-<link rel="stylesheet" href="css/buttons.css?v=1c835aa0df">
-<link rel="stylesheet" href="css/entries-list.css?v=1c835aa0df">
-<link rel="stylesheet" href="css/presupuesto.css?v=1c835aa0df">
-<link rel="stylesheet" href="css/metricas.css?v=1c835aa0df">
+<link rel="stylesheet" href="css/tokens.css?v=6da1cd2122">
+<link rel="stylesheet" href="css/layout.css?v=6da1cd2122">
+<link rel="stylesheet" href="css/hero.css?v=6da1cd2122">
+<link rel="stylesheet" href="css/cards.css?v=6da1cd2122">
+<link rel="stylesheet" href="css/forms.css?v=6da1cd2122">
+<link rel="stylesheet" href="css/buttons.css?v=6da1cd2122">
+<link rel="stylesheet" href="css/entries-list.css?v=6da1cd2122">
+<link rel="stylesheet" href="css/presupuesto.css?v=6da1cd2122">
+<link rel="stylesheet" href="css/metricas.css?v=6da1cd2122">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -171,7 +171,7 @@
     <div id="filtro-sheet-lista" class="filtro-sheet-lista" onclick="clickHojaFiltro(event)"></div>
   </div>
 </div>
-<div id="sel-sheet" class="hoja" role="dialog" aria-modal="true" aria-labelledby="sel-sheet-titulo" style="display:none;z-index:1350">
+<div id="sel-sheet" class="hoja" role="dialog" aria-modal="true" aria-labelledby="sel-sheet-titulo" style="display:none;z-index:10050">
   <div class="hoja-fondo" onclick="cerrarHojaSelect()"></div>
   <div class="hoja-caja"><div class="hoja-asa"></div>
     <div class="hoja-titulo" id="sel-sheet-titulo"></div>
@@ -313,8 +313,8 @@
           <option value="Otro" selected>Otro</option>
         </optgroup>
       </select>
-    <div class="pend-final" id="pend-final" aria-live="polite"></div>
-    <button type="button" class="btn-add pend-guardar" onclick="addPendiente()">Guardar pendiente</button>
+    <div class="pend-pie"><div class="pend-final" id="pend-final" aria-live="polite"></div>
+    <button type="button" class="btn-add pend-guardar" onclick="addPendiente()">Guardar pendiente</button></div>
   </div>
 </div>
 <div id="nuevo-movimiento-modal" role="dialog" aria-modal="true" aria-labelledby="nuevo-movimiento-title" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;height:100dvh;background:rgba(0,0,0,.6);z-index:1200;align-items:center;justify-content:center;padding:16px;overflow-y:auto" class="nuevo-movimiento-modal">
@@ -1141,30 +1141,30 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=1c835aa0df"></script>
-<script src="js/filtros-busqueda.js?v=1c835aa0df"></script>
-<script src="js/modales.js?v=1c835aa0df"></script>
-<script src="js/guardado-core.js?v=1c835aa0df"></script>
-<script src="js/metas.js?v=1c835aa0df"></script>
-<script src="js/cuentas-carga.js?v=1c835aa0df"></script>
-<script src="js/balances-formato.js?v=1c835aa0df"></script>
-<script src="js/movimientos.js?v=1c835aa0df"></script>
-<script src="js/render-metricas.js?v=1c835aa0df"></script>
-<script src="js/pendientes-transferencias.js?v=1c835aa0df"></script>
-<script src="js/movimiento-list-renderer.js?v=1c835aa0df"></script>
-<script src="js/pendiente-list-renderer.js?v=1c835aa0df"></script>
-<script src="js/swipe-delete.js?v=1c835aa0df"></script>
-<script src="js/accesibilidad.js?v=1c835aa0df"></script>
-<script src="js/respaldo.js?v=1c835aa0df"></script>
-<script src="js/verificacion-sync.js?v=1c835aa0df"></script>
-<script src="js/offline-sync.js?v=1c835aa0df"></script>
-<script src="js/prestamos.js?v=1c835aa0df"></script>
-<script src="js/dolar-fisico.js?v=1c835aa0df"></script>
-<script src="js/express-notif.js?v=1c835aa0df"></script>
-<script src="js/demo-mode.js?v=1c835aa0df"></script>
-<script src="js/selectores.js?v=1c835aa0df"></script>
-<script src="js/experiencia.js?v=1c835aa0df"></script>
-<script src="js/auth-arranque.js?v=1c835aa0df"></script>
+<script src="js/constantes.js?v=6da1cd2122"></script>
+<script src="js/filtros-busqueda.js?v=6da1cd2122"></script>
+<script src="js/modales.js?v=6da1cd2122"></script>
+<script src="js/guardado-core.js?v=6da1cd2122"></script>
+<script src="js/metas.js?v=6da1cd2122"></script>
+<script src="js/cuentas-carga.js?v=6da1cd2122"></script>
+<script src="js/balances-formato.js?v=6da1cd2122"></script>
+<script src="js/movimientos.js?v=6da1cd2122"></script>
+<script src="js/render-metricas.js?v=6da1cd2122"></script>
+<script src="js/pendientes-transferencias.js?v=6da1cd2122"></script>
+<script src="js/movimiento-list-renderer.js?v=6da1cd2122"></script>
+<script src="js/pendiente-list-renderer.js?v=6da1cd2122"></script>
+<script src="js/swipe-delete.js?v=6da1cd2122"></script>
+<script src="js/accesibilidad.js?v=6da1cd2122"></script>
+<script src="js/respaldo.js?v=6da1cd2122"></script>
+<script src="js/verificacion-sync.js?v=6da1cd2122"></script>
+<script src="js/offline-sync.js?v=6da1cd2122"></script>
+<script src="js/prestamos.js?v=6da1cd2122"></script>
+<script src="js/dolar-fisico.js?v=6da1cd2122"></script>
+<script src="js/express-notif.js?v=6da1cd2122"></script>
+<script src="js/demo-mode.js?v=6da1cd2122"></script>
+<script src="js/selectores.js?v=6da1cd2122"></script>
+<script src="js/experiencia.js?v=6da1cd2122"></script>
+<script src="js/auth-arranque.js?v=6da1cd2122"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })

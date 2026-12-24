@@ -25,6 +25,8 @@ function estadoTope(gastado,tope){
   if(gastado===tope)return {clase:'warn',texto:'Llegaste al tope'};
   return {clase:nivelUmbral(gastado,tope)>=1?'warn':'ok',texto:`Quedan ${fmtCOP(tope-gastado)}`};
 }
+/** Id estable y seguro para atributos: el mismo aunque cambie el orden de la lista. */
+function idDeCategoria(cat){ return [...String(cat)].map(c=>/[a-z0-9]/i.test(c)?c:'_'+c.codePointAt(0).toString(36)).join(''); }
 function barraTope(gastado,tope){
   const p=tope>0?Math.min(100,gastado/tope*100):100;
   return `<div class="budget-track"><div class="budget-fill ${estadoTope(gastado,tope).clase}" style="width:${gastado>0?Math.max(p,1.5):0}%"></div></div>`;
@@ -125,10 +127,10 @@ function _render(){
     grupos[llave].push(cat);
   });
 
-  function renderFilaCategoria(cat,idx,indentado){
+  function renderFilaCategoria(cat,indentado){
     const spent=bycat[cat]||0;const cap=CAPS[cat];
     const comprasCat=gastos.filter(e=>e.cat===cat).sort((a,b)=>b.date.localeCompare(a.date));
-    const detailId=`budget-detail-${idx}`;
+    const detailId='budget-detail-'+idDeCategoria(cat);
     const comprasHTML=comprasCat.length?comprasCat.map(e=>{
       const meta=ACCOUNTS_META[e.acc]||{label:'Cuenta eliminada',currency:'COP',type:'debito'};
       const displayCurrency=e.currency||meta.currency;
@@ -162,19 +164,18 @@ function _render(){
   };
   gruposActivos.sort((a,b)=>urgencia(a)-urgencia(b)); // Array.sort es estable: dentro de cada nivel no cambia el orden
 
-  let idxGlobal=0;
   const listaActivaHTML=gruposActivos.map(llave=>{
     const cats=grupos[llave];
     if(cats.length===1&&!cats[0].includes(' · ')){
       // Categoría suelta, sin familia — se muestra igual que antes
-      return renderFilaCategoria(cats[0],idxGlobal++,false);
+      return renderFilaCategoria(cats[0],false);
     }
     // Grupo con padre: encabezado con progreso combinado + hijos indentados
     const capTotal=cats.reduce((s,c)=>s+CAPS[c],0);
     const spentTotal=cats.reduce((s,c)=>s+(bycat[c]||0),0);
-    const groupId=`budget-group-${llave.replace(/\s+/g,'')}`;
+    const groupId='budget-group-'+idDeCategoria(llave);
     const encabezado=`<div class="budget-row">${cabezaTope(groupId,iconoCategoria(llave,'#fff'),llave,spentTotal,capTotal)}</div>`;
-    const hijosHTML=`<div id="${groupId}" style="display:none">${cats.map(c=>renderFilaCategoria(c,idxGlobal++,true)).join('')}</div>`;
+    const hijosHTML=`<div id="${groupId}" style="display:none">${cats.map(c=>renderFilaCategoria(c,true)).join('')}</div>`;
     return encabezado+hijosHTML;
   }).join('');
 
@@ -202,7 +203,7 @@ function _render(){
   if(catsSinTope.length){
     const filas=catsSinTope.map(cat=>{
       const compras=gastos.filter(e=>e.cat===cat).sort((a,b)=>b.date.localeCompare(a.date));
-      const detailId=`budget-sintope-${idxGlobal++}`;
+      const detailId='budget-sintope-'+idDeCategoria(cat);
       const comprasHTML=compras.map(e=>{
         const meta=ACCOUNTS_META[e.acc]||{label:'Cuenta eliminada',currency:'COP'};
         const amtStr=(e.currency||meta.currency)==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);
@@ -220,6 +221,7 @@ function _render(){
   }
 
   document.getElementById('budget-list').innerHTML=resumenHTML+listaActivaHTML+sinTopeHTML+sinConsumoHTML;
+  reabrirDetallesPresupuesto();
   renderComparacionCiclos();
 
 
@@ -934,7 +936,7 @@ function graficaCiclos(ciclos,totales){
   return `<div class="gc" role="img" aria-label="${ciclos.map((c,i)=>`${etiquetaCiclo(c)}: ${totales[i]?fmtCOP(totales[i]):'sin gastos'}`).join('. ')}">${ciclos.map((c,i)=>{
     const ult=i===n-1, v=totales[i];
     // Con 12 ciclos no caben todas las cifras: se rotulan el actual y el más alto
-    const rotulo=v&&(n<=6||ult||v===max)?fmtMillones(v):'';
+    const rotulo=v&&(n<=6||ult||(v===max&&i<n-3))?fmtMillones(v):'';
     return `<div class="gc-col${ult?' ult':''}" title="${etiquetaCiclo(c)} · ${v?fmtCOP(v):'sin gastos'}"><span class="gc-val">${rotulo}</span><span class="gc-zona"><i style="height:${v?Math.max(3,Math.round(v/max*100)):0}%"></i></span><span class="gc-mes">${MESES_CICLO[Number(c.split('-')[1])-1]}</span></div>`;
   }).join('')}</div>`;
 }
