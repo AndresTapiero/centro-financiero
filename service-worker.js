@@ -1,10 +1,9 @@
-// Cache strategy: Network-first with fallback
-// Esto asegura que siempre busques la última versión del servidor
-// IMPORTANTE: sube este número cada vez que la lista de abajo cambie (archivos nuevos,
-// renombrados o borrados) — un CACHE_NAME distinto fuerza a borrar el cache viejo en
-// el evento 'activate', que es lo único que garantiza que un cliente con la app ya
-// instalada como PWA deje de servir archivos que ya no existen (ej. styles.css).
-const CACHE_NAME = 'centro-financiero-cache-v49';
+// index.html se busca siempre en la red; css y js llevan ?v=VERSION, así que cada página carga
+// exactamente los archivos con los que se publicó. Sin eso, GitHub Pages deja reutilizar archivos
+// 10 minutos y tras publicar se veía la página nueva con estilos y código viejos.
+// VERSION la pone ./version.sh; no se edita a mano.
+const VERSION = '7a6b805792';
+const CACHE_NAME = `centro-financiero-${VERSION}`;
 const CRITICAL_FILES = [
   '/centro-financiero/index.html',
   '/centro-financiero/manifest.json',
@@ -46,19 +45,15 @@ const JS_FILES = [
 ];
 const IMAGENES = ['alcancia', 'cerdito', 'moneda', 'maleta', 'escudo', 'billetes', 'libreta', 'calendario']
   .map(n => `/centro-financiero/img/${n}.webp`);
-const urlsToCache = [...CRITICAL_FILES, ...JS_FILES, ...IMAGENES];
+const urlsToCache = [...CRITICAL_FILES, ...JS_FILES, ...IMAGENES]
+  .map(u => /\/(css|js)\//.test(u) ? `${u}?v=${VERSION}` : u);
 const ESPERA_RED_MS = 4000;
 
-// Install: precache files
+// Install: se descarga todo de la red, sin pasar por la caché del navegador. Si algo falla,
+// la instalación falla y sigue la versión anterior completa, que también abre sin internet.
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(urlsToCache).catch(err => {
-        console.log('Cache addAll error (some files may not be available):', err);
-        // Don't fail the install if some resources are missing
-        return Promise.resolve();
-      });
-    })
+    caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache.map(u => new Request(u, { cache: 'reload' }))))
   );
   self.skipWaiting();
 });
@@ -79,8 +74,7 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
-// Fetch: Network-first for everything (ensures latest version)
-// Falls back to cache only if offline
+// Fetch: css y js con versión salen de la copia; lo demás, de la red y si no hay, de la copia
 self.addEventListener('fetch', event => {
   const { request } = event;
   const url = new URL(request.url);
@@ -98,12 +92,17 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Network-first strategy for all requests
+  // La dirección incluye la versión: si está guardada, es la correcta y no hace falta la red
+  if (url.searchParams.get('v') === VERSION) {
+    event.respondWith(caches.match(request).then(c => c || fetch(request, { cache: 'reload' })));
+    return;
+  }
+
   // Con señal débil no se espera indefinidamente: a los 4 s se usa la copia guardada, si existe
   const conEspera = caches.match(request).then(async guardado => {
     const alterno = guardado || (request.mode === 'navigate' ? await caches.match('/centro-financiero/index.html') : null);
-    if (!alterno) return fetch(request);
-    return Promise.race([fetch(request), new Promise(r => setTimeout(() => r(alterno), ESPERA_RED_MS))]);
+    if (!alterno) return fetch(request, { cache: 'no-cache' });
+    return Promise.race([fetch(request, { cache: 'no-cache' }), new Promise(r => setTimeout(() => r(alterno), ESPERA_RED_MS))]);
   });
   event.respondWith(
     conEspera
