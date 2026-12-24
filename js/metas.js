@@ -66,7 +66,7 @@ async function crearMetaVinculada(nombre,accSlug){
     goal.id=fila.id;
   }catch(e){
     registrarErrorDiagnostico('fin_metas (cajita)',e);
-    toastError('⚠ La cuenta se creó, pero no se pudo marcar como cajita de ahorro — revisa Diagnóstico');
+    toastError('⚠ La cuenta se creó, pero quedó en «Para gastar» y no en «Ahorro».');
     return null;
   }
   goals.push(goal);
@@ -145,7 +145,7 @@ async function moverCuentaDeSeccion(key){
   }
   const vinculadas=goals.filter(g=>g.type==='cuenta'&&g.acc===key);
   if(vinculadas.some(g=>g.target>0)){
-    toastError('Esta cuenta tiene una meta con monto objetivo: elimínala en Metas para devolverla a líquidas');
+    toastError('Esta cuenta tiene una meta con monto objetivo: elimínala en Metas para pasar la cuenta a «Para gastar».');
     return;
   }
   for(const g of vinculadas){
@@ -186,7 +186,7 @@ function showSaveToast(state){
   if(!el)return;
   clearTimeout(el._hideTimer);
   if(state==='saving'){
-    el.textContent='⏳ Guardando…';
+    el.textContent='Guardando…';
     el.style.background='var(--surface2)';
     el.style.color='var(--text2)';
     el.style.border='1px solid var(--border2)';
@@ -201,7 +201,7 @@ function showSaveToast(state){
     el.style.opacity='1';
     el._hideTimer=setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.style.display='none',300); },1200);
   }else if(state==='error'){
-    el.textContent='⚠ No se pudo guardar — ver Diagnóstico';
+    el.textContent='No se guardó tu último cambio. Mira Diagnóstico en tu menú.';
     el.style.background='rgba(255,107,107,.15)';
     el.style.color='var(--danger)';
     el.style.border='1px solid rgba(255,107,107,.4)';
@@ -217,7 +217,7 @@ let currentUserId=null; // se fija al iniciar sesión — necesario para escribi
 
 async function guardarCuentasSupabase(){
   if(!currentUserId)return false;
-  // Si la carga falló, 'accounts' puede ser SEED_ACCOUNTS (datos de ejemplo) en vez de tus saldos
+  // Si la carga falló, 'accounts' puede venir de la copia de este dispositivo y no de tus saldos
   // reales: guardar ahora los escribiría encima de las filas buenas. guardarConVerificacion() ya
   // respetaba esta guardia, pero addEntry/doTransfer/confirmAdjustment/payPendiente llegan por acá.
   if(cargaConFallos){
@@ -231,7 +231,7 @@ async function guardarCuentasSupabase(){
       label:ACCOUNTS_META[slug].label,
       currency:ACCOUNTS_META[slug].currency,
       account_type:ACCOUNTS_META[slug].type,
-      balance:accounts[slug]||0,
+      balance:redondear3((accounts[slug]||0)-(typeof efectoCola==='function'?efectoCola(slug):0)), // sin lo que aún no ha subido
       is_dynamic:!!dynamicAccounts[slug],
     }));
     const {data:filasGuardadas,error}=await sb.from('fin_accounts').upsert(filas,{onConflict:'user_id,slug'}).select('id,slug');
@@ -274,7 +274,7 @@ async function saveConfiguracion(){
 async function actualizarAcumuladoMeta(goal){
   if(!goal||!currentUserId)return;
   try{
-    const {error}=await sb.from('fin_metas').update({acumulado:goal.accumulated}).eq('id',goal.id);
+    const {error}=await sb.from('fin_metas').update({acumulado:goal.accumulated-(typeof efectoColaMeta==='function'?efectoColaMeta(goal.id):0)}).eq('id',goal.id);
     if(error)throw error;
   }catch(e){ registrarErrorDiagnostico('fin_metas (acumulado)',e); }
 }
@@ -471,7 +471,7 @@ async function guardarFechaMeta(g){
     return true;
   }catch(e){
     registrarErrorDiagnostico('fin_metas (fecha límite)',e);
-    toastError('⚠ Fecha guardada solo en este dispositivo — falta correr sql/meta-fecha-limite.sql en Supabase');
+    toastError('La fecha quedó solo en este celular: falta correr sql/meta-fecha-limite.sql en Supabase.');
     return false;
   }
 }
@@ -627,6 +627,13 @@ function actualizarUtilizacionTarjetas(){
   });
 }
 
+/** Ilustración según de qué es la meta; sin una que le corresponda, no lleva. */
+function renderDeMeta(g){
+  const n=g.name.toLowerCase();
+  const img=/viaj|vacacion|dólar f/.test(n)?'maleta':/emergencia|fondo|colch/.test(n)?'escudo':null;
+  return img?`<img class="render-mini" src="img/${img}.webp" alt="">`:'';
+}
+
 function renderGoals(){
   renderResumenMetas();
   actualizarProgresoCuentas();
@@ -636,7 +643,7 @@ function renderGoals(){
   const list=document.getElementById('goals-list');
   if(!list)return;
   if(goals.length===0){
-    list.innerHTML='<div class="card"><div class="empty">Aún no tienes metas — crea la primera arriba (ej: Ahorro Vivienda vinculada a Lulo, o Inversión Cripto acumulada por categoría)</div></div>';
+    list.innerHTML='<div class="card"><div class="empty"><img class="render" src="img/alcancia.webp" alt="">Aún no tienes metas.<br>Crea la primera arriba: un viaje, tu fondo o lo que quieras lograr.</div></div>';
     return;
   }
   // Primero las que siguen en curso (de la más avanzada a la menos), luego las sin objetivo y al final las cumplidas
@@ -655,7 +662,7 @@ function renderGoals(){
       }else{
         const ritmo=calcularRitmoMeta(g);
         if(!ritmo||ritmo.promedioMensual<=0){
-          proyeccionHTML=`<div style="font-size:12px;color:var(--text3);margin-top:8px">Sin ritmo de ahorro positivo en tus últimos movimientos — todavía no se puede proyectar cuándo la alcanzas.</div>`;
+          proyeccionHTML=`<div style="font-size:12px;color:var(--text3);margin-top:8px">Aún no hay aportes suficientes para calcular cuándo la cumples.</div>`;
         }else{
           const mesesRestantes=Math.ceil(faltanteCOP/ritmo.promedioMensual);
           const fechaProyectada=new Date();
@@ -676,6 +683,7 @@ function renderGoals(){
           <span class="meta-objetivo">${g.target?`de ${fmtCOP(g.target)}`:'sin meta fija'} · <button type="button" class="btn-link-sm" onclick="abrirAjusteMeta('${g.id}')">Ajustar</button></span>
           ${pct!==null?`<span class="meta-estado" style="color:${colorMeta}">${mensajeMeta}</span>`:''}
         </div>
+        ${renderDeMeta(g)}
       </div>
       <div style="font-size:12px;color:var(--text3);margin-top:8px">${g.type==='cuenta'?'Vinculada a: '+esc((ACCOUNTS_META[g.acc]||{}).label||'Cuenta eliminada'):'Acumula movimientos categorizados como "'+esc(g.name)+'"'}</div>
       ${g.deadline&&g.target?htmlConsejoMeta(g):proyeccionHTML}
@@ -749,7 +757,7 @@ async function resolverAjusteMeta(confirmado){
     g.target=anterior; g.name=nombreAnterior;
     renderGoals();
     registrarErrorDiagnostico('fin_metas (ajustar objetivo)',e);
-    toastError('No se pudo guardar el nuevo objetivo — quedó como estaba');
+    toastError('No se guardó el cambio. La meta sigue como estaba.');
   }
 }
 
@@ -846,7 +854,7 @@ async function resolverRenombrarCuenta(confirmado){
     render();
     renderGoals();
     registrarErrorDiagnostico('fin_accounts (renombrar)',e);
-    toastError('No se pudo guardar el nombre — quedó como estaba');
+    toastError('No se guardó el nombre. Sigue como estaba.');
   }
 }
 

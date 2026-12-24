@@ -25,6 +25,43 @@ function unaVez(fn){
     }
   };
 }
+// ─── Pantalla de carga ──────────────────────────────────────────────────────
+
+let _cargaTimer=null;
+function mostrarCarga(){
+  document.getElementById('loading-gate').style.display='flex';
+  document.getElementById('carga-animada').style.display='block';
+  document.getElementById('carga-fallida').style.display='none';
+  const t=document.getElementById('carga-texto');
+  t.textContent='Cargando tus cuentas…';
+  clearTimeout(_cargaTimer);
+  _cargaTimer=setTimeout(()=>{ t.textContent='La conexión está lenta. Seguimos intentando…'; },6000);
+}
+function ocultarCarga(){
+  clearTimeout(_cargaTimer);
+  document.getElementById('loading-gate').style.display='none';
+}
+/** Sin conexión y sin copia en este dispositivo: se dice qué pasa y qué hacer. */
+function mostrarCargaFallida(){
+  clearTimeout(_cargaTimer);
+  document.getElementById('loading-gate').style.display='flex';
+  document.getElementById('carga-animada').style.display='none';
+  document.getElementById('carga-fallida').style.display='block';
+  document.getElementById('carga-fallida-texto').textContent=hayInternet()
+    ?'No pudimos traer tus datos. Inténtalo en unos minutos.'
+    :'La primera vez en este dispositivo necesitas internet. Después podrás abrir la app sin conexión.';
+}
+
+// ─── Acciones que necesitan la base a mano ──────────────────────────────────
+
+/** Sin internet avisa y no hace nada. Un primer argumento `false` es "Cancelar" en las ventanas: siempre pasa. */
+function conInternet(fn,accion){
+  return function(...args){
+    if(args[0]!==false&&!exigirInternet(accion))return Promise.resolve(false);
+    return fn.apply(this,args);
+  };
+}
+
 /* Las funciones se llaman desde onclick="…" por su nombre global: reasignarlas las cubre a todas. */
 addEntry=unaVez(addEntry);
 addEntryExpress=unaVez(addEntryExpress);
@@ -36,6 +73,32 @@ confirmarPrestar=unaVez(confirmarPrestar);
 confirmarCobrar=unaVez(confirmarCobrar);
 addGoal=unaVez(addGoal);
 activarDolarFisico=unaVez(activarDolarFisico);
+doTransfer=conInternet(doTransfer,'transferir');
+payPendiente=conInternet(payPendiente,'pagar un pendiente');
+addPendiente=conInternet(addPendiente,'agregar un pendiente');
+deletePendiente=conInternet(deletePendiente,'eliminar un pendiente');
+resolverEditPendienteModal=conInternet(resolverEditPendienteModal,'editar un pendiente');
+confirmAdjustment=conInternet(confirmAdjustment,'ajustar un saldo');
+confirmarPrestar=conInternet(confirmarPrestar,'registrar un préstamo');
+confirmarCobrar=conInternet(confirmarCobrar,'registrar un cobro');
+darPorSaldado=conInternet(darPorSaldado,'cambiar un préstamo');
+reabrirPrestamo=conInternet(reabrirPrestamo,'cambiar un préstamo');
+deshacerCobro=conInternet(deshacerCobro,'deshacer un cobro');
+eliminarPrestamo=conInternet(eliminarPrestamo,'eliminar un préstamo');
+resolverAbono=conInternet(resolverAbono,'abonar a la tarjeta');
+resolverEditEntryModal=conInternet(resolverEditEntryModal,'editar un movimiento');
+moverMovimientoACategoria=conInternet(moverMovimientoACategoria,'cambiar la categoría');
+fixCurrency=conInternet(fixCurrency,'corregir la moneda');
+fixCurrencyTodos=conInternet(fixCurrencyTodos,'corregir la moneda');
+addGoal=conInternet(addGoal,'crear una meta');
+deleteGoal=conInternet(deleteGoal,'eliminar una meta');
+resolverAjusteMeta=conInternet(resolverAjusteMeta,'cambiar una meta');
+resolverRenombrarCuenta=conInternet(resolverRenombrarCuenta,'editar una cuenta');
+moverCuentaDeSeccion=conInternet(moverCuentaDeSeccion,'mover una cuenta');
+resolverNuevaCuentaModal=conInternet(resolverNuevaCuentaModal,'crear una cuenta');
+abrirDolares=conInternet(abrirDolares,'comprar dólares');
+activarDolarFisico=conInternet(activarDolarFisico,'activar Dólar físico');
+
 
 // ─── Aviso de guardado con "Deshacer" ───────────────────────────────────────
 
@@ -50,12 +113,11 @@ function avisarMovimientoGuardado(id,sinConexion){
   const meta=ACCOUNTS_META[e.acc]||{currency:'COP'};
   const monto=(e.currency||meta.currency)==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);
   el.style.cssText='display:flex;opacity:1;background:var(--toast-bg);color:var(--toast-text);border:1px solid transparent';
-  el.innerHTML=`${CHULO}<span class="toast-texto">${sinConexion?'Guardado sin conexión':(e.txType==='ingreso'?'Entró ':'Gastaste ')+monto}</span>`;
-  // Sin conexión el movimiento aún no está en la base: no hay nada que borrar allá todavía
-  if(!sinConexion){
+  el.innerHTML=`${CHULO}<span class="toast-texto">${(e.txType==='ingreso'?'Entró ':'Gastaste ')+monto}${sinConexion?'<small>Se sube al volver el internet</small>':''}</span>`;
+  {
     const b=document.createElement('button');
     b.type='button'; b.className='toast-deshacer'; b.textContent='Deshacer';
-    b.onclick=async()=>{ b.disabled=true; if(await deleteEntry(id,true))avisarGuardado('Listo, lo quité'); };
+    b.onclick=async()=>{ b.disabled=true; if(await deleteEntry(id,true))avisarGuardado('✓ Movimiento eliminado'); };
     el.appendChild(b);
   }
   el._hideTimer=setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>{ el.style.display='none'; },300); },5000);

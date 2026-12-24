@@ -20,13 +20,13 @@ function renderDolarFisico(){
   const total=document.getElementById('dolar-fisico-total');
   if(!key){
     total.textContent='';
-    hint.textContent='Guarda dólares en efectivo para tus viajes. Sale de una cuenta con su tasa de cambio y queda como ahorro: no cuenta en tu "libre real".';
+    hint.textContent='Lleva la cuenta de tus dólares en efectivo para viajes. Son ahorro: no cuentan en tu libre real.';
     botones.innerHTML='<button class="btn-add is-ghost btn-wrap" style="margin:0;flex:1" onclick="activarDolarFisico()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Activar dólar físico</button>';
     return;
   }
   const usd=accounts[key]||0;
   total.textContent=fmtUSD(usd);
-  hint.textContent=`≈ ${fmtCOP(usd*accounts.trm)} a la TRM de hoy ($${Math.round(accounts.trm).toLocaleString('es-CO')}). En "TRM del envío" pon la tasa a la que compraste o vendiste.`;
+  hint.textContent=`≈ ${fmtCOP(usd*accounts.trm)} a la TRM de hoy ($${Math.round(accounts.trm).toLocaleString('es-CO')}). Al comprar o vender, escribe la tasa que te dieron.`;
   botones.innerHTML=
     `<button class="btn-add is-ghost btn-wrap" style="margin:0;flex:1" onclick="comprarDolarFisico()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Comprar dólares</button>`+
     `<button class="btn-add is-ghost btn-wrap" style="margin:0;flex:1" onclick="venderDolarFisico()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Vender dólares</button>`;
@@ -38,7 +38,7 @@ async function activarDolarFisico(){
   // Vinculada a una meta sin monto objetivo = cuenta de ahorro (misma regla que las cajitas)
   await crearMetaVinculada(DOLAR_FISICO_NOMBRE,key);
   renderDolarFisico();
-  avisarGuardado('✓ Dólar físico activado — ya puedes comprar dólares');
+  avisarGuardado('✓ Dólar físico activado');
 }
 
 /** Botón "Dólares" de Cuentas: la primera vez pregunta si lo activas y sigue directo a la compra. */

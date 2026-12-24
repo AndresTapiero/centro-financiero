@@ -4,7 +4,7 @@
 // renombrados o borrados) — un CACHE_NAME distinto fuerza a borrar el cache viejo en
 // el evento 'activate', que es lo único que garantiza que un cliente con la app ya
 // instalada como PWA deje de servir archivos que ya no existen (ej. styles.css).
-const CACHE_NAME = 'centro-financiero-cache-v48';
+const CACHE_NAME = 'centro-financiero-cache-v49';
 const CRITICAL_FILES = [
   '/centro-financiero/index.html',
   '/centro-financiero/manifest.json',
@@ -44,7 +44,10 @@ const JS_FILES = [
   '/centro-financiero/js/experiencia.js',
   '/centro-financiero/js/auth-arranque.js'
 ];
-const urlsToCache = [...CRITICAL_FILES, ...JS_FILES];
+const IMAGENES = ['alcancia', 'cerdito', 'moneda', 'maleta', 'escudo', 'billetes', 'libreta', 'calendario']
+  .map(n => `/centro-financiero/img/${n}.webp`);
+const urlsToCache = [...CRITICAL_FILES, ...JS_FILES, ...IMAGENES];
+const ESPERA_RED_MS = 4000;
 
 // Install: precache files
 self.addEventListener('install', event => {
@@ -96,8 +99,14 @@ self.addEventListener('fetch', event => {
   }
 
   // Network-first strategy for all requests
+  // Con señal débil no se espera indefinidamente: a los 4 s se usa la copia guardada, si existe
+  const conEspera = caches.match(request).then(async guardado => {
+    const alterno = guardado || (request.mode === 'navigate' ? await caches.match('/centro-financiero/index.html') : null);
+    if (!alterno) return fetch(request);
+    return Promise.race([fetch(request), new Promise(r => setTimeout(() => r(alterno), ESPERA_RED_MS))]);
+  });
   event.respondWith(
-    fetch(request)
+    conEspera
       .then(response => {
         // Cache successful responses for offline use
         if (response.status === 200 && response.type !== 'error') {

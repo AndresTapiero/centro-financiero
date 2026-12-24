@@ -98,15 +98,33 @@ html,body{overflow-x:clip}
 @keyframes gira{to{transform:rotate(360deg)}}
 
 /* Carga: la silueta de la pantalla en vez de un círculo girando */
-#loading-gate{position:fixed;inset:0;z-index:9998;background:var(--bg);overflow:hidden}
-.esq{max-width:1040px;margin:0 auto;padding:calc(56px + env(safe-area-inset-top)) 1rem 0;width:100%}
-.esq i{display:block;height:16px;border-radius:8px;background:var(--surface3);margin-bottom:12px}
-.esq-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;height:220px;border-radius:24px;background:var(--hero-bg);margin-bottom:1rem}
-.esq-hero i{background:rgba(255,255,255,.18)}
-.esq-acciones{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
-.esq-acciones i{height:64px;border-radius:16px;margin:0;background:var(--surface);border:1px solid var(--border)}
-.esq-card{background:var(--surface);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem;border:1px solid var(--border)}
-.esq-texto{position:fixed;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:var(--text2)}
+/* Carga: monedas que caen en la alcancía */
+#loading-gate{position:fixed;inset:0;z-index:9998;background:var(--bg);align-items:center;justify-content:center;text-align:center;padding:24px}
+#loading-gate .btn-add{width:auto;min-width:180px;margin:20px auto 0}
+.carga-titulo{font-size:18px;font-weight:700;margin-top:8px}
+.carga-texto{font-size:15px;color:var(--text2);line-height:1.5;margin-top:8px;max-width:300px;margin-inline:auto}
+.alcancia{position:relative;width:190px;height:240px;margin:0 auto}
+.alcancia-cerdo{position:absolute;left:0;bottom:0;transform-origin:50% 82%}
+/* El recorte termina en la ranura: la moneda desaparece ahí, como si entrara */
+.alcancia-caida{position:absolute;left:50%;top:0;width:44px;height:121px;margin-left:-21px;overflow:hidden;z-index:1}
+.alcancia-caida img{position:absolute;left:3px;top:20px;width:38px;height:38px}
+@media (prefers-reduced-motion:no-preference){
+  .alcancia-caida img{animation:cae-moneda 1.25s cubic-bezier(.5,0,.9,.6) infinite}
+  .alcancia-cerdo{animation:traga 1.25s ease-out infinite}
+}
+@keyframes cae-moneda{0%{transform:translateY(-24px) scaleX(1);opacity:0}15%{opacity:1}45%{transform:translateY(24px) scaleX(.35)}75%,100%{transform:translateY(106px) scaleX(1);opacity:1}}
+@keyframes traga{0%,18%,72%,100%{transform:none}80%{transform:scale(1.05,.94)}90%{transform:scale(.98,1.03)}}
+
+/* Ilustraciones */
+.render{display:block;width:130px;height:130px;margin:0 auto 8px}
+.render-mini{width:60px;height:60px;flex:none;margin:-8px 0 -8px auto}
+.con-render{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+
+/* Estado de la conexión y movimientos por subir */
+#red-aviso{align-items:center;gap:12px;justify-content:space-between;background:var(--surface);border:1px solid var(--border2);border-left:4px solid var(--warn);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.45;color:var(--text)}
+#red-aviso button{flex:none;min-height:40px;padding:0 12px;border:0;border-radius:10px;background:var(--surface3);color:var(--text);font-weight:600;font-size:13px;cursor:pointer}
+.por-subir{display:inline-block;font-size:12px;font-weight:600;color:var(--warn);margin-left:4px}
+.toast-texto small{display:block;font-size:12px;font-weight:500;opacity:.8}
 
 /* Celebración de una meta */
 .celebra{position:fixed;inset:0;z-index:1600;display:flex;align-items:center;justify-content:center;background:rgba(11,16,32,.55);overflow:hidden}
@@ -119,13 +137,11 @@ html,body{overflow-x:clip}
 @media (prefers-reduced-motion:no-preference){
   .chulo circle{animation:traza63 .35s ease-out}
   .chulo path{animation:traza16 .25s .25s ease-out backwards}
-  .esq i{animation:late 1.3s ease-in-out infinite alternate}
   .celebra-caja{animation:salta .35s cubic-bezier(.3,1.5,.5,1)}
   [id$="-modal"]>div:last-child{animation:sube .22s ease-out}
 }
 @keyframes traza63{from{stroke-dashoffset:63}}
 @keyframes traza16{from{stroke-dashoffset:16}}
-@keyframes late{from{opacity:.45}to{opacity:1}}
 @keyframes sube{from{transform:translateY(22px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ocupado::after{animation-duration:2s}}
 /* Con una ventana abierta el aviso sube, para no tapar los campos ni el botón de guardar */

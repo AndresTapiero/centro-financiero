@@ -59,7 +59,7 @@ test('agrupa en dos días y pinta los tres movimientos', () => {
 });
 
 test('lista vacía muestra el estado vacío', () => {
-  contiene(new MovimientoListRenderer([], 'fecha').render(), 'Sin movimientos');
+  contiene(new MovimientoListRenderer([], 'fecha').render(), 'Aún no hay movimientos');
 });
 
 console.log('\nMovimientoListRenderer — agrupación por cuenta:');
@@ -137,7 +137,7 @@ test('los pendientes sin fecha van a su propio grupo', () => {
 });
 
 test('lista vacía muestra el estado vacío', () => {
-  contiene(new PendienteListRenderer([], HOY).render(), 'Sin pendientes');
+  contiene(new PendienteListRenderer([], HOY).render(), 'Estás al día');
 });
 
 test('nombre con HTML se escapa', () => {

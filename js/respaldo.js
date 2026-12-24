@@ -7,10 +7,10 @@ async function sendSummary(){
   const textoOriginal=btn?btn.textContent:'';
   try{
     await navigator.clipboard.writeText(resumen);
-    if(btn){ btn.textContent='✓ Copiado — pégalo en el chat con Ctrl+V'; setTimeout(()=>{btn.textContent=textoOriginal;},3000); }
+    if(btn){ btn.textContent='✓ Copiado. Pégalo en el chat.'; setTimeout(()=>{btn.textContent=textoOriginal;},3000); }
   }catch(e){
     // Si el navegador bloquea el portapapeles, mostramos el texto para copiarlo a mano
-    await customConfirm('No se pudo copiar automáticamente. Copia este texto manualmente:\n\n'+resumen);
+    await customConfirm('No se pudo copiar. Selecciona este texto y cópialo:\n\n'+resumen);
   }
 }
 
@@ -72,7 +72,7 @@ async function guardarConVerificacion(){
   statusEl.style.display='block';
   statusEl.style.opacity='1';
   if(cargaConFallos){
-    statusEl.textContent='Guardado bloqueado: tus datos reales no cargaron y guardar ahora los pisaría. Usa "Reintentar carga" en Diagnóstico primero';
+    statusEl.textContent='No se puede guardar todavía: tus datos no han cargado. Toca «Reintentar carga» en Diagnóstico.';
     statusEl.className='sync-status error';
     return;
   }
@@ -101,15 +101,15 @@ async function guardarConVerificacion(){
 
     const todoOk=Object.values(resultados).every(v=>v===true);
     if(todoOk){
-      statusEl.textContent='✓ Verificado — todo tu tracker está guardado correctamente';
+      statusEl.textContent='✓ Todo está guardado';
       statusEl.className='sync-status ok';
     }else{
       const fallidos=Object.keys(resultados).filter(k=>!resultados[k]);
-      statusEl.textContent=`⚠ No se pudo confirmar: ${fallidos.join(', ')} — revisa la pestaña Diagnóstico para ver el error real`;
+      statusEl.textContent=`No pudimos confirmar: ${fallidos.join(', ')}. Mira el detalle en Diagnóstico.`;
       statusEl.className='sync-status error';
     }
   }catch(err){
-    statusEl.textContent='⚠ Error inesperado — reintenta';
+    statusEl.textContent='Algo falló. Inténtalo otra vez.';
     statusEl.className='sync-status error';
   }finally{
     pendingSaves--;
