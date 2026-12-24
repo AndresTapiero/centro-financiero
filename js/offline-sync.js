@@ -16,6 +16,7 @@ let colaMovs=[];          // la cola en memoria; IndexedDB es su respaldo
 let datosDeCopia=false;   // true: lo que ves viene de este dispositivo, no de la nube
 let fechaCopia=null;
 let subiendoCola=false;
+let cargaRechazada=false; // la base respondió, pero con un error: reintentar solo no lo arregla
 
 // ─── IndexedDB ──────────────────────────────────────────────────────────────
 
@@ -130,7 +131,7 @@ async function insertarMovimiento(fila,uid){
   const {data,error}=await sb.from('fin_movimientos').insert(conId?{...fila,id:uid}:fila).select().single();
   if(!error)return{id:data.id};
   if(conId&&error.code==='23505')return{id:uid};
-  if(conId&&(error.code==='22P02'||error.code==='428C9')){ // la columna id no acepta uuid propio
+  if(conId&&!esErrorDeRed(error)){ // la base lo rechazó, así que no entró nada: se intenta sin id propio por si ese era el motivo
     const r=await sb.from('fin_movimientos').insert(fila).select().single();
     return r.error?{error:r.error}:{id:r.data.id};
   }
@@ -153,6 +154,7 @@ async function subirCola(){
           categoria:m.categoria,account_id:accountIdBySlug[m.slug],tx_type:m.tx_type,vehiculo:m.vehiculo||null,
         },m.uid);
         if(r.error){
+          m.rechazado=!esErrorDeRed(r.error);
           registrarErrorDiagnostico('fin_movimientos (subir guardado sin internet)',r.error);
           if(esErrorDeRed(r.error))break;
           continue;
@@ -163,9 +165,10 @@ async function subirCola(){
       // El movimiento ya está arriba: ahora su efecto pasa al saldo de la nube
       colaMovs=colaMovs.filter(x=>x!==m);
       if(!await guardarCuentasSupabase()){ colaMovs.push(m); break; }
+      // Enseguida, sin otra espera en medio: si la app se cierra aquí, el efecto no se debe volver a sumar
+      await _escribir(COLA,s=>s.delete(m.localId));
       const g=m.metaId!=null&&goals.find(x=>String(x.id)===String(m.metaId));
       if(g)await actualizarAcumuladoMeta(g);
-      await _escribir(COLA,s=>s.delete(m.localId));
       const e=entries.find(x=>String(x.id)===String(m.uid)||String(x.id)===String(m.cloudId));
       if(e){ e.id=m.cloudId; delete e.porSubir; }
       subidos++;
@@ -226,11 +229,12 @@ function textoRed(){
   if(!hayInternet()||datosDeCopia){
     const cuando=datosDeCopia&&fechaCopia
       ?` Datos del ${new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}).format(new Date(fechaCopia)).replace(/\.$/,'')}.`:'';
-    const estado=hayInternet()?'No pudimos conectar.':'Sin internet.';
+    const estado=!hayInternet()?'Sin internet.':cargaRechazada?'No pudimos cargar tus datos.':'No pudimos conectar.';
     return n?`${estado} ${cuantos} por subir: se ${n===1?'sube solo':'suben solos'} al reconectar.${cuando}`
       :`${estado} Puedes registrar gastos e ingresos: se suben solos al reconectar.${cuando}`;
   }
-  return n?`${cuantos} por subir.`:'';
+  if(!n)return'';
+  return colaPropia().every(m=>m.rechazado)?`La base no aceptó ${cuantos}. ${n===1?'Sigue guardado':'Siguen guardados'} en este celular.`:`${cuantos} por subir.`;
 }
 function pintarRed(){
   const el=document.getElementById('red-aviso');
@@ -254,5 +258,9 @@ async function reconectar(){
 if(typeof window!=='undefined'&&window.addEventListener){
   window.addEventListener('online',()=>setTimeout(reconectar,800)); // la red tarda un instante en servir de verdad
   window.addEventListener('offline',pintarRed);
-  setInterval(()=>{ if(document.visibilityState==='visible'&&(datosDeCopia||colaPropia().length)&&!subiendoCola&&pendingSaves===0)reconectar(); },30000);
+  setInterval(()=>{
+    // Solo se insiste cuando el problema es la conexión; un rechazo de la base se reintenta a mano
+    const vale=datosDeCopia?!cargaRechazada:colaPropia().some(m=>!m.rechazado);
+    if(vale&&document.visibilityState==='visible'&&!subiendoCola&&pendingSaves===0)reconectar();
+  },30000);
 }

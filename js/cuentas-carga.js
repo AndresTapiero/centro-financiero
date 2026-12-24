@@ -45,7 +45,8 @@ async function guardarRecurrentesMontos(){
 }
 
 /** Sin base a mano: la copia de este dispositivo o, si no hay, una pantalla que lo dice claro (nunca datos de ejemplo). */
-async function cargarSinBase(){
+async function cargarSinBase(error){
+  cargaRechazada=!!error&&!esErrorDeRed(error);
   cargaConFallos=true; // mientras tanto no se escribe en la nube; lo nuevo va a la cola
   document.getElementById('sync-status').style.display='none';
   if(await usarCopia()){ await terminarCarga(); return; }
@@ -61,13 +62,13 @@ async function loadData(sinRed){
   nombresRenombrados=[];
   statusEl.style.display='';
   try{
-    let resA=null,resAFallo=false;
+    let resA=null,resAFallo=null;
     try{
       const {data,error}=await conLimite(sb.from('fin_accounts').select('*').eq('archived',false),12000);
       if(error)throw error;
       resA=data;
-    }catch(e){ resAFallo=true; cargaConFallos=true; registrarErrorDiagnostico('fin_accounts (Supabase)',e); }
-    if(resAFallo)return cargarSinBase();
+    }catch(e){ resAFallo=e; cargaConFallos=true; registrarErrorDiagnostico('fin_accounts (Supabase)',e); }
+    if(resAFallo)return cargarSinBase(resAFallo);
     if(resA){
       accounts={};
       resA.forEach(row=>{
@@ -94,7 +95,7 @@ async function loadData(sinRed){
       nombresRenombrados.forEach(k=>aplicarNombreCuentaEnPantalla(k));
     }
 
-    let resFallo=false;
+    let resFallo=null;
     try{
       const {data:movs,error:errMovs}=await leerTodosLosMovimientos();
       if(errMovs)throw errMovs;
@@ -109,8 +110,8 @@ async function loadData(sinRed){
         ...(m.moneda_override?{currency:m.moneda_override}:{}),
         ...(m.vehiculo?{vehiculo:m.vehiculo}:{}),
       }));
-    }catch(e){ resFallo=true; registrarErrorDiagnostico('fin_movimientos (lectura)',e); }
-    if(resFallo)return cargarSinBase();
+    }catch(e){ resFallo=e; registrarErrorDiagnostico('fin_movimientos (lectura)',e); }
+    if(resFallo)return cargarSinBase(resFallo);
 
     try{
       const {data:topes,error:errTopes}=await sb.from('fin_presupuesto_topes').select('*');
@@ -169,7 +170,7 @@ async function loadData(sinRed){
     }
   }catch(err){
     registrarErrorDiagnostico('carga de datos',err);
-    return cargarSinBase();
+    return cargarSinBase(err);
   }
   await terminarCarga();
   subirCola();

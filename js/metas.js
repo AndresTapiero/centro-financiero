@@ -216,6 +216,7 @@ function showSaveToast(state){
 let currentUserId=null; // se fija al iniciar sesión — necesario para escribir en Supabase
 
 async function guardarCuentasSupabase(){
+  if(typeof modoDemo!=='undefined'&&modoDemo)return true; // en demo no se guarda nada, y no es un error
   if(!currentUserId)return false;
   // Si la carga falló, 'accounts' puede venir de la copia de este dispositivo y no de tus saldos
   // reales: guardar ahora los escribiría encima de las filas buenas. guardarConVerificacion() ya
