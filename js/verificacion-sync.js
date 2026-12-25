@@ -35,6 +35,8 @@ async function syncNow(){
       const {data,error}=await sb.from('fin_accounts').select('*').eq('archived',false);
       if(error)throw error;
       resA=data;
+      // Cero filas cuando ya había cuentas es una lectura rara (sesión caída): no se aplica
+      if(!resA.length&&Object.keys(accountIdBySlug).length)throw new Error('la base no devolvió tus cuentas');
       const trmPrevia=accounts.trm; // la conservamos: el accounts={} de abajo la borra
       accounts={};
       resA.forEach(row=>{
@@ -45,6 +47,7 @@ async function syncNow(){
           dynamicAccounts[row.slug]={label:row.label,currency:row.currency};
         }
       });
+      aplicarPerfil(resA.map(r=>r.slug)); marcarPerfil();
       const {data:cfg}=await sb.from('fin_configuracion').select('trm,vehiculos').maybeSingle();
       if(cfg){
         accounts.trm=Number(cfg.trm);

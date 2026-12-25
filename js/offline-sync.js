@@ -213,7 +213,8 @@ async function usarCopia(){
   if(!c)return false;
   accounts=c.accounts; accountIdBySlug=c.accountIdBySlug; entries=c.entries; pendientes=c.pendientes;
   goals=c.goals; prestamos=c.prestamos||[]; vehiculos=c.vehiculos||vehiculos; recurrentesMontos=c.recurrentesMontos||{};
-  Object.assign(ACCOUNTS_META,c.meta); Object.assign(dynamicAccounts,c.dynamicAccounts); Object.assign(CAPS,c.caps);
+  Object.assign(ACCOUNTS_META,c.meta); Object.assign(dynamicAccounts,c.dynamicAccounts);
+  aplicarPerfil(Object.keys(c.meta||{})); ajustarTopes(); Object.assign(CAPS,c.caps);
   goals.filter(g=>g.type==='categoria'&&g.color).forEach(g=>{ COLORS[g.cat]=g.color; });
   ['cuentas','movimientos','metas'].forEach(aplicarCola);
   datosDeCopia=true; fechaCopia=c.fecha;

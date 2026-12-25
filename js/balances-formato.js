@@ -388,7 +388,7 @@ function updateNetWorth(){
     const quedan=dias===1?'Último día del ciclo':`Quedan ${dias} días de ciclo`;
     document.getElementById('ats-nota').textContent=libreReal>0
       ?(dias===1?quedan:`${quedan} · unos ${fmtCOP(Math.floor(libreReal/dias/1000)*1000)} al día`)
-      :`${quedan} · te faltan ${fmtCOP(Math.abs(libreReal))} para cubrir lo pendiente`;
+      :libreReal<0?`${quedan} · te faltan ${fmtCOP(Math.abs(libreReal))} para cubrir lo pendiente`:quedan;
 
     const b=puenteDelCiclo(currentMonth);
     const fila=(texto,v,clase='')=>`<div class="${clase}"><span>${texto}</span><span>${v<0?'−':''}${fmtCOP(Math.abs(v))}</span></div>`;

@@ -83,6 +83,8 @@ async function loadData(sinRed){
           nombresRenombrados.push(row.slug);
         }
       });
+      aplicarPerfil(resA.map(r=>r.slug));
+      ajustarTopes();
       if(accounts.trm===undefined)accounts.trm=4000; // valor de respaldo si la lectura de abajo también falla
       try{
         const {data:cfg,error:errCfg}=await sb.from('fin_configuracion').select('trm,vehiculos').maybeSingle();
@@ -178,6 +180,7 @@ async function loadData(sinRed){
 
 /** Pinta la app con lo que haya quedado en memoria (de la nube o de la copia). */
 async function terminarCarga(){
+  marcarPerfil();
   fillAccountInputs();
   populateMonthSelector();
   await autoSeedRecurrentes();
@@ -197,6 +200,7 @@ async function terminarCarga(){
 }
 
 async function autoSeedRecurrentes(){
+  if(!perfilPropio)return; // los pagos fijos escritos en el código no son de este usuario
   if(cargaConFallos)return; // sin la base completa no se sabe qué pendientes ya existen: sembrar podría duplicarlos
   const mesActual=cicloActual();
   let seeded=[];
@@ -369,3 +373,27 @@ function parseNum(str){
 }
 
 const FIELD_TO_ID={nequi:'acc-nequi',debito:'acc-debito',nu:'acc-nu',lulo:'acc-lulo',arq:'acc-arq',ontop:'acc-ontop',trm:'acc-trm',davtc:'acc-davtc',rappitc:'acc-rappitc'};
+
+// Las listas de cuentas del HTML traen las de fábrica escritas: a quien no las tiene se le quitan.
+const _listasOriginales={};
+/** Ajusta la pantalla al perfil: qué tarjetas, secciones y opciones de cuenta se ven. */
+function marcarPerfil(){
+  const cuerpo=document.body;
+  if(!cuerpo||!cuerpo.classList)return;
+  cuerpo.classList.toggle('sin-fabrica',!perfilPropio);
+  cuerpo.classList.toggle('sin-cuentas',!Object.keys(ACCOUNTS_META).length);
+  ['inp-account','express-account','tr-origen','tr-destino','pend-account'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(!sel||(perfilPropio&&!(id in _listasOriginales)))return; // el perfil propio no se toca
+    if(!(id in _listasOriginales))_listasOriginales[id]=sel.innerHTML;
+    const elegida=sel.value;
+    sel.innerHTML=_listasOriginales[id];
+    sel.querySelectorAll('option').forEach(o=>{ if(o.value in CUENTAS_FABRICA&&!ACCOUNTS_META[o.value])o.remove(); });
+    sel.querySelectorAll('optgroup').forEach(g=>{ if(!g.querySelector('option'))g.remove(); });
+    Object.keys(dynamicAccounts).forEach(k=>{
+      if(sel.querySelector(`option[value="${k}"]`))return;
+      const o=document.createElement('option'); o.value=k; o.textContent=dynamicAccounts[k].label; sel.appendChild(o);
+    });
+    if(ACCOUNTS_META[elegida])sel.value=elegida;
+  });
+}

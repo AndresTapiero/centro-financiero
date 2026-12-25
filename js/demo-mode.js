@@ -105,6 +105,9 @@ function fechaDemoDentroDe(dias) {
 function activarModoDemo() {
   modoDemo = true;
   const ciclo = cicloActual();
+  aplicarPerfil(Object.keys(CUENTAS_FABRICA)); // el demo usa las cuentas de ejemplo
+  ajustarTopes();
+  marcarPerfil();
 
   entries   = _DEMO_ENTRIES_RAW.map(e => { const { atras, ...resto } = e; return { ...resto, date: fechaDemoAtras(atras) }; });
   accounts  = Object.assign({}, DEMO_ACCOUNTS_DATA);

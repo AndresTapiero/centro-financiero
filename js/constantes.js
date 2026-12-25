@@ -99,6 +99,27 @@ const ACCOUNTS_META={
   rappitc:{label:'Rappi Card',currency:'COP',type:'credito'},
 };
 
+// ─── Perfil ─────────────────────────────────────────────────────────────────
+// Las cuentas de arriba, los pagos fijos, los topes y las secciones de tarjetas son de quien creó la
+// app. Se activan solo si el usuario tiene guardada alguna de esas cuentas; las que crea cualquiera
+// empiezan por «acc_», así que un usuario nuevo arranca vacío.
+const CUENTAS_FABRICA=Object.fromEntries(Object.entries(ACCOUNTS_META).map(([k,v])=>[k,{...v}]));
+let perfilPropio=true;
+function aplicarPerfil(slugs){
+  perfilPropio=slugs.some(k=>k in CUENTAS_FABRICA);
+  Object.keys(CUENTAS_FABRICA).forEach(k=>{
+    if(!perfilPropio){ delete ACCOUNTS_META[k]; accounts[k]=0; } // en cero: hay cálculos que las nombran
+    else if(!ACCOUNTS_META[k])ACCOUNTS_META[k]={...CUENTAS_FABRICA[k]};
+  });
+}
+/** Los topes de ejemplo solo aplican al perfil propio. Va ANTES de leer los topes guardados. */
+function ajustarTopes(){
+  Object.keys(CAPS_DEFAULT).forEach(c=>{
+    if(!perfilPropio)delete CAPS[c];
+    else if(CAPS[c]===undefined)CAPS[c]=CAPS_DEFAULT[c];
+  });
+}
+
 const DEBT_ORIGINAL={davtc:5150000,rappitc:5150000};
 const CREDIT_LIMITS={davtc:18019994,rappitc:10379999}; // cupo aprobado de cada tarjeta, para calcular % de utilización
 // Categorías que cuentan como "necesidad básica" para la regla del 50% (definidas junto al usuario,

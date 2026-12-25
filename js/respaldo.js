@@ -2,7 +2,7 @@ async function sendSummary(){
   const {bycat,total}=calcularResumenMes(currentMonth); // antes leía window._bycat/_total
   const lines=Object.entries(bycat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`${c}: ${fmtCOP(v)}`).join(' | ');
   const debtTotal=calcularDeudaTotal();
-  const resumen=`Analiza mis movimientos del mes. Total gastado: ${fmtCOP(total)} en ${entries.length} registros. Por categoría: ${lines}. Cuentas — Nequi: ${fmtCOP(accounts.nequi)}, Débito: ${fmtCOP(accounts.debito)}, Nu: ${fmtCOP(accounts.nu)}, ARQ: ${fmtUSD(accounts.arq)}, Ontop: ${fmtUSD(accounts.ontop)}. Deuda total: ${fmtCOP(debtTotal)} (Davivienda ${fmtCOP(accounts.davtc)}, Rappi ${fmtCOP(accounts.rappitc)}). Dame tu análisis como estratega financiero.`;
+  const resumen=`Analiza mis movimientos del mes. Total gastado: ${fmtCOP(total)} en ${entries.length} registros. Por categoría: ${lines}. Cuentas — ${Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito').map(k=>`${ACCOUNTS_META[k].label}: ${ACCOUNTS_META[k].currency==='USD'?fmtUSD(accounts[k]):fmtCOP(accounts[k])}`).join(', ')}. Deuda total: ${fmtCOP(debtTotal)}${perfilPropio?` (Davivienda ${fmtCOP(accounts.davtc)}, Rappi ${fmtCOP(accounts.rappitc)})`:''}. Dame tu análisis como estratega financiero.`;
   const btn=document.querySelector('.btn-analyze');
   const textoOriginal=btn?btn.textContent:'';
   try{

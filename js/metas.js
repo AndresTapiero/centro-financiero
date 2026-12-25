@@ -55,7 +55,7 @@ const ES_MEDIA=/\bmedia\b|c[aá]mara|\blentes?\b|fotograf|\bvideo/i;
 function mostrarIdeaBolsilloMedia(){
   let descartada=false;
   try{ descartada=localStorage.getItem('cf_sin_bolsillo_media')==='1'; }catch(e){}
-  return !descartada&&!goals.some(g=>ES_MEDIA.test(g.name))&&!Object.values(dynamicAccounts).some(a=>ES_MEDIA.test(a.label));
+  return perfilPropio&&!descartada&&!goals.some(g=>ES_MEDIA.test(g.name))&&!Object.values(dynamicAccounts).some(a=>ES_MEDIA.test(a.label));
 }
 function pintarIdeaBolsillo(){
   const el=document.getElementById('bolsillo-media');
@@ -113,6 +113,7 @@ async function createDynamicAccount(name,currency){
 }
 
 function refreshAllAccountSelectors(){
+  if(typeof marcarPerfil==='function')marcarPerfil();
   populateGoalAccountOptions();
   poblarFiltroCuentaBusqueda();
   // Movimientos, modal rápido, transferencias y pendientes: agregar cuentas dinámicas si no están.

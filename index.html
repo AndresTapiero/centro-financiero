@@ -12,18 +12,18 @@
 <link rel="apple-touch-icon" href="icon-180-v2.png" />
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
-<title>Centro Financiero · Andrés</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=675902d457"></script>
+<title>Centro Financiero</title>
+<script src="js/vendor/supabase-js-2.119.2.js?v=bec3bb288c"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=675902d457">
-<link rel="stylesheet" href="css/layout.css?v=675902d457">
-<link rel="stylesheet" href="css/hero.css?v=675902d457">
-<link rel="stylesheet" href="css/cards.css?v=675902d457">
-<link rel="stylesheet" href="css/forms.css?v=675902d457">
-<link rel="stylesheet" href="css/buttons.css?v=675902d457">
-<link rel="stylesheet" href="css/entries-list.css?v=675902d457">
-<link rel="stylesheet" href="css/presupuesto.css?v=675902d457">
-<link rel="stylesheet" href="css/metricas.css?v=675902d457">
+<link rel="stylesheet" href="css/tokens.css?v=bec3bb288c">
+<link rel="stylesheet" href="css/layout.css?v=bec3bb288c">
+<link rel="stylesheet" href="css/hero.css?v=bec3bb288c">
+<link rel="stylesheet" href="css/cards.css?v=bec3bb288c">
+<link rel="stylesheet" href="css/forms.css?v=bec3bb288c">
+<link rel="stylesheet" href="css/buttons.css?v=bec3bb288c">
+<link rel="stylesheet" href="css/entries-list.css?v=bec3bb288c">
+<link rel="stylesheet" href="css/presupuesto.css?v=bec3bb288c">
+<link rel="stylesheet" href="css/metricas.css?v=bec3bb288c">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -753,8 +753,13 @@
     <div class="acciones">
       <button type="button" onclick="abrirTransferModal()"><span><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></span>Transferir</button>
       <button type="button" onclick="abrirPrestarModal()"><span><svg class="ico" aria-hidden="true"><use href="#i-mano"/></svg></span>Prestar</button>
-      <button type="button" onclick="abrirDolares()"><span><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg></span>Dólares</button>
+      <button type="button" class="solo-propio" onclick="abrirDolares()"><span><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg></span>Dólares</button>
       <button type="button" onclick="abrirNuevaCuentaModal()"><span><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span>Cuenta nueva</button>
+    </div>
+    <div class="card solo-sin-cuentas">
+      <div class="card-title"><span class="ct-main">Empieza por tu primera cuenta</span></div>
+      <p style="font-size:14px;line-height:1.5;color:var(--text2);margin:0 0 12px">Agrega donde tienes la plata (tu banco, Nequi, efectivo) y luego escribe su saldo de hoy.</p>
+      <button type="button" class="btn-add" style="margin:0" onclick="abrirNuevaCuentaModal()">Crear mi primera cuenta</button>
     </div>
     <div class="card" id="estado-mes-card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Estado del mes</span><span id="estado-mes-semaforo"></span></div>
@@ -763,26 +768,26 @@
     <div class="card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg>Para gastar</span><img class="render-mini" src="img/billetera.webp" alt=""></div>
       <div class="accounts-grid" id="liquid-accounts-grid">
-        <div class="acc-card" id="card-nequi"><div class="acc-label"><span class="avatar-square" style="background:#C147E9">N</span><span>Nequi</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-nequi" onblur="handleAccountFieldBlur('nequi')"></div>
-        <div class="acc-card" id="card-debito"><div class="acc-label"><span class="avatar-square" style="background:#EF4444">D</span><span>Davivienda</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-debito" onblur="handleAccountFieldBlur('debito')"></div>
-        <div class="acc-card" id="card-arq"><div class="acc-label"><span class="avatar-square" style="background:#1B7A4D">A</span><span>ARQ</span><span class="currency-badge">Dólares</span></div><input class="acc-value" id="acc-arq" onblur="handleAccountFieldBlur('arq')"></div>
-        <div class="acc-card" id="card-ontop"><div class="acc-label"><span class="avatar-square" style="background:#14B8A6">O</span><span>Ontop</span><span class="currency-badge">Dólares</span></div><input class="acc-value" id="acc-ontop" onblur="handleAccountFieldBlur('ontop')"></div>
-        <div class="acc-card"><div class="acc-label"><span class="avatar-square" style="background:#6B7280">T</span><span>TRM referencia</span></div><input class="acc-value" id="acc-trm" onblur="handleAccountFieldBlur('trm')"></div>
+        <div class="acc-card solo-propio" id="card-nequi"><div class="acc-label"><span class="avatar-square" style="background:#C147E9">N</span><span>Nequi</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-nequi" onblur="handleAccountFieldBlur('nequi')"></div>
+        <div class="acc-card solo-propio" id="card-debito"><div class="acc-label"><span class="avatar-square" style="background:#EF4444">D</span><span>Davivienda</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-debito" onblur="handleAccountFieldBlur('debito')"></div>
+        <div class="acc-card solo-propio" id="card-arq"><div class="acc-label"><span class="avatar-square" style="background:#1B7A4D">A</span><span>ARQ</span><span class="currency-badge">Dólares</span></div><input class="acc-value" id="acc-arq" onblur="handleAccountFieldBlur('arq')"></div>
+        <div class="acc-card solo-propio" id="card-ontop"><div class="acc-label"><span class="avatar-square" style="background:#14B8A6">O</span><span>Ontop</span><span class="currency-badge">Dólares</span></div><input class="acc-value" id="acc-ontop" onblur="handleAccountFieldBlur('ontop')"></div>
+        <div class="acc-card solo-propio"><div class="acc-label"><span class="avatar-square" style="background:#6B7280">T</span><span>TRM referencia</span></div><input class="acc-value" id="acc-trm" onblur="handleAccountFieldBlur('trm')"></div>
       </div>
     </div>
     <div class="card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>Ahorro</span><img class="render-mini" src="img/alcancia.webp" alt="" id="render-ahorro"></div>
       <div class="accounts-grid" id="metas-accounts-grid">
-        <div class="acc-card" id="card-lulo"><div class="acc-label"><span class="avatar-square" style="background:#0E9F6E">L</span><span>Lulo</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-lulo" onblur="handleAccountFieldBlur('lulo')"></div>
+        <div class="acc-card solo-propio" id="card-lulo"><div class="acc-label"><span class="avatar-square" style="background:#0E9F6E">L</span><span>Lulo</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-lulo" onblur="handleAccountFieldBlur('lulo')"></div>
       </div>
-      <div class="bolsillo-idea" id="bolsillo-media" hidden>
+      <div class="bolsillo-idea solo-propio" id="bolsillo-media" hidden>
         <img class="render-mini" src="img/camara.webp" alt="">
         <div><strong>Bolsillo para Media</strong><p>Ahorra para tu próxima cámara, lente o equipo. No cuenta en tu libre real.</p>
           <div class="bolsillo-botones"><button type="button" class="btn-add" onclick="abrirNuevoBolsillo('Media')">Crear bolsillo</button><button type="button" class="btn-add is-text" onclick="descartarBolsilloMedia()">Ahora no</button></div></div>
       </div>
       <button type="button" class="btn-add is-ghost btn-wrap" style="margin:12px 0 0;width:100%" onclick="abrirNuevoBolsillo()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Nuevo bolsillo de ahorro</button>
     </div>
-    <div class="card">
+    <div class="card solo-propio">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Fondo de emergencia</span><img class="render-mini" src="img/escudo.webp" alt=""></div>
       <div class="accounts-grid" style="grid-template-columns:1fr">
         <div class="acc-card" id="card-nu"><div class="acc-label"><span class="avatar-square" style="background:#8A05BE">N</span><span>Nu cajitas</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-nu" onblur="handleAccountFieldBlur('nu')"></div>
@@ -792,7 +797,7 @@
         <div style="font-size:12px;color:var(--text3);margin-top:4px;text-align:right" id="emergency-mini-label">0% de $7.000.000</div>
       </div>
     </div>
-    <div class="card">
+    <div class="card solo-propio">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Tarjetas</span><img class="render-mini" src="img/tarjeta.webp" alt=""></div>
       <div class="accounts-grid accounts-grid-2">
         <div class="acc-card debt" data-abono="davtc"><div class="acc-label"><span class="avatar-square" style="background:#DC2626">D</span><span>Davivienda TC</span><span class="currency-badge">Crédito</span></div><input class="acc-value debt" id="acc-davtc" onblur="handleAccountFieldBlur('davtc')"><div id="due-davtc" style="font-size:12px;color:var(--text3);margin-top:4px"></div></div>
@@ -808,7 +813,7 @@
       <div id="prestamos-lista"></div>
       <button class="btn-add is-ghost btn-wrap" style="margin:10px 0 0;width:100%" onclick="abrirPrestarModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Prestar dinero</button>
     </div>
-    <div class="card" id="dolar-fisico-card">
+    <div class="card solo-propio" id="dolar-fisico-card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg>Dólar físico</span><span id="dolar-fisico-total" class="prest-total"></span></div>
       <div class="con-render"><div class="acc-hint" id="dolar-fisico-hint"></div><img class="render-mini" src="img/billetes.webp" alt=""></div>
       <div id="dolar-fisico-botones" style="display:flex;gap:8px;flex-wrap:wrap"></div>
@@ -969,7 +974,7 @@
       <div class="metric-box">
         <div class="metric-label">Deuda total</div>
         <div class="metric-value red" id="m-debt">$0</div>
-        <div class="metric-sub">Davivienda + Rappi</div>
+        <div class="metric-sub solo-propio">Davivienda + Rappi</div>
       </div>
     </div>
 
@@ -1007,7 +1012,7 @@
       <div id="costos-financieros-body"></div>
     </div>
 
-    <div class="card" data-seccion="deuda" hidden>
+    <div class="card solo-propio" data-seccion="deuda" hidden>
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Cuánto has pagado de tu deuda</span></div>
       <div class="debt-progress">
         <div class="debt-top"><span class="debt-name">Davivienda TC</span><span id="dp-dav-pct">0%</span></div>
@@ -1022,7 +1027,7 @@
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--text2)" id="debt-projection"></div>
     </div>
 
-    <div class="card" data-seccion="deuda" hidden>
+    <div class="card solo-propio" data-seccion="deuda" hidden>
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Cupo usado</span></div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:14px">Menos de 30% es sano. Más de 70% puede afectar tu historial de crédito.</div>
       <div class="debt-progress">
@@ -1041,7 +1046,7 @@
       </div>
     </div>
 
-    <div class="card" data-seccion="deuda" hidden>
+    <div class="card solo-propio" data-seccion="deuda" hidden>
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Qué compras con tarjeta</span><span id="credit-cat-month-label" style="font-weight:400;font-size:12px"></span></div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Compras del ciclo con Davivienda TC y Rappi Card.</div>
       <div id="credit-cat-list"></div>
@@ -1161,30 +1166,30 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=675902d457"></script>
-<script src="js/filtros-busqueda.js?v=675902d457"></script>
-<script src="js/modales.js?v=675902d457"></script>
-<script src="js/guardado-core.js?v=675902d457"></script>
-<script src="js/metas.js?v=675902d457"></script>
-<script src="js/cuentas-carga.js?v=675902d457"></script>
-<script src="js/balances-formato.js?v=675902d457"></script>
-<script src="js/movimientos.js?v=675902d457"></script>
-<script src="js/render-metricas.js?v=675902d457"></script>
-<script src="js/pendientes-transferencias.js?v=675902d457"></script>
-<script src="js/movimiento-list-renderer.js?v=675902d457"></script>
-<script src="js/pendiente-list-renderer.js?v=675902d457"></script>
-<script src="js/swipe-delete.js?v=675902d457"></script>
-<script src="js/accesibilidad.js?v=675902d457"></script>
-<script src="js/respaldo.js?v=675902d457"></script>
-<script src="js/verificacion-sync.js?v=675902d457"></script>
-<script src="js/offline-sync.js?v=675902d457"></script>
-<script src="js/prestamos.js?v=675902d457"></script>
-<script src="js/dolar-fisico.js?v=675902d457"></script>
-<script src="js/express-notif.js?v=675902d457"></script>
-<script src="js/demo-mode.js?v=675902d457"></script>
-<script src="js/selectores.js?v=675902d457"></script>
-<script src="js/experiencia.js?v=675902d457"></script>
-<script src="js/auth-arranque.js?v=675902d457"></script>
+<script src="js/constantes.js?v=bec3bb288c"></script>
+<script src="js/filtros-busqueda.js?v=bec3bb288c"></script>
+<script src="js/modales.js?v=bec3bb288c"></script>
+<script src="js/guardado-core.js?v=bec3bb288c"></script>
+<script src="js/metas.js?v=bec3bb288c"></script>
+<script src="js/cuentas-carga.js?v=bec3bb288c"></script>
+<script src="js/balances-formato.js?v=bec3bb288c"></script>
+<script src="js/movimientos.js?v=bec3bb288c"></script>
+<script src="js/render-metricas.js?v=bec3bb288c"></script>
+<script src="js/pendientes-transferencias.js?v=bec3bb288c"></script>
+<script src="js/movimiento-list-renderer.js?v=bec3bb288c"></script>
+<script src="js/pendiente-list-renderer.js?v=bec3bb288c"></script>
+<script src="js/swipe-delete.js?v=bec3bb288c"></script>
+<script src="js/accesibilidad.js?v=bec3bb288c"></script>
+<script src="js/respaldo.js?v=bec3bb288c"></script>
+<script src="js/verificacion-sync.js?v=bec3bb288c"></script>
+<script src="js/offline-sync.js?v=bec3bb288c"></script>
+<script src="js/prestamos.js?v=bec3bb288c"></script>
+<script src="js/dolar-fisico.js?v=bec3bb288c"></script>
+<script src="js/express-notif.js?v=bec3bb288c"></script>
+<script src="js/demo-mode.js?v=bec3bb288c"></script>
+<script src="js/selectores.js?v=bec3bb288c"></script>
+<script src="js/experiencia.js?v=bec3bb288c"></script>
+<script src="js/auth-arranque.js?v=bec3bb288c"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })
