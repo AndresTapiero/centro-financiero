@@ -47,5 +47,10 @@ test('plan sobre un préstamo ya abonado, y deshacer ese abono', ()=>{
   eq(src.cuotasDePrestamo(P(plan,[])).map(c=>c.falta),[70000,30000]);
 });
 test('sin plan no hay cuotas', ()=>eq(src.proximaCuota(P(null)),null));
+test('la nota dice qué pasa al pagar menos, más o justo', ()=>{
+  const p={...P(mensual),persona:'X'};
+  const n=v=>t.notaDeCuota(p,v);
+  eq([/Quedan \$13\.333/.test(n(20000)),/adelanta \$16\.667/.test(n(50000)),/completa/.test(n(33333)),/más de lo que/.test(n(200000))],[true,true,true,true]);
+});
 console.log(`\n  ${passed} passed | ${failed} failed`);
 if(failed) process.exit(1);

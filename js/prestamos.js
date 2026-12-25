@@ -382,6 +382,23 @@ function actualizarCobrarAplicado(desdeUsuario){
   }
   const hint=document.getElementById('cobrar-hint');
   hint.textContent=mismaMoneda?'':`Con la TRM de referencia ($${Number(accounts.trm).toLocaleString('es-CO')}). Si cobraste a otra tasa, cambia el monto que descuenta.`;
+  const aplicado=mismaMoneda?recibido:parseMontoFormateado(apl.value)||0;
+  const nota=document.getElementById('cobrar-cuota-nota');
+  nota.textContent=notaDeCuota(p,aplicado);
+  nota.style.display=nota.textContent?'block':'none';
+}
+
+/** Qué pasa con las cuotas si te pagan `aplicado`: lo que toca, lo que queda o lo que se adelanta. */
+function notaDeCuota(p,aplicado){
+  const c=proximaCuota(p);
+  if(!c)return'';
+  const toca=`Cuota ${c.num} de ${c.de}: ${_fmtMonto(c.falta,p.moneda)}.`;
+  const dif=_redondeo2(aplicado-c.falta), min=p.moneda==='USD'?0.01:1;
+  if(!(aplicado>0))return`${toca} Escribe lo que te pagaron, aunque sea otro monto.`;
+  if(aplicado>saldoPrestamo(p)+(p.moneda==='USD'?0.01:1))return`${toca} Eso es más de lo que te deben (${_fmtMonto(saldoPrestamo(p),p.moneda)}).`;
+  if(dif<=-min)return`${toca} Quedan ${_fmtMonto(-dif,p.moneda)} de esta cuota.`;
+  if(dif>=min)return c.num===c.de?toca:`${toca} La cubre y adelanta ${_fmtMonto(dif,p.moneda)} a las siguientes.`;
+  return`${toca} La cubre completa.`;
 }
 
 async function confirmarCobrar(){
