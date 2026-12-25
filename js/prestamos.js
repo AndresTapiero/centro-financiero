@@ -12,15 +12,41 @@ let _prestamoDetalleId=null;
 const _fmtMonto=(monto,moneda)=>moneda==='USD'?fmtUSD(monto):fmtCOP(monto);
 const _mismoId=(a,b)=>a!=null&&b!=null&&String(a)===String(b);
 
-/** Cuentas desde/hacia las que se puede mover un préstamo: todas menos las tarjetas de crédito. */
-function _opcionesCuentaPrestamo(sel,preferida){
+const _esTarjeta=slug=>!!ACCOUNTS_META[slug]&&ACCOUNTS_META[slug].type==='credito';
+
+/** Cuentas para un préstamo: se puede prestar desde una tarjeta, pero lo que te pagan llega a una cuenta. */
+function _opcionesCuentaPrestamo(sel,preferida,conTarjetas){
   sel.innerHTML='';
-  Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito').forEach(k=>{
-    const o=document.createElement('option');
-    o.value=k; o.textContent=`${ACCOUNTS_META[k].label} · ${ACCOUNTS_META[k].currency}`;
-    sel.appendChild(o);
-  });
-  if(preferida&&ACCOUNTS_META[preferida])sel.value=preferida;
+  const grupo=(titulo,slugs)=>{
+    if(!slugs.length)return;
+    const g=document.createElement('optgroup');
+    g.label=titulo;
+    slugs.forEach(k=>{
+      const o=document.createElement('option');
+      o.value=k; o.textContent=`${ACCOUNTS_META[k].label} · ${ACCOUNTS_META[k].currency}`;
+      g.appendChild(o);
+    });
+    sel.appendChild(g);
+  };
+  const todas=Object.keys(ACCOUNTS_META);
+  grupo('Cuentas',todas.filter(k=>!_esTarjeta(k)));
+  if(conTarjetas)grupo('Tarjetas de crédito',todas.filter(_esTarjeta));
+  if(preferida&&ACCOUNTS_META[preferida]&&(conTarjetas||!_esTarjeta(preferida)))sel.value=preferida;
+}
+
+/** Saldo de la cuenta después de prestar: en una cuenta baja; en una tarjeta sube lo que debes. */
+function saldoTrasPrestar(acc,monto){
+  return redondear3((accounts[acc]||0)+(_esTarjeta(acc)?monto:-monto));
+}
+
+/** Qué advertir antes de prestar (o null): cuenta en negativo, o tarjeta por encima del cupo. */
+function avisoPrestamo(acc,monto){
+  const meta=ACCOUNTS_META[acc], nuevo=saldoTrasPrestar(acc,monto);
+  if(_esTarjeta(acc)){
+    const cupo=CREDIT_LIMITS[acc];
+    return cupo&&nuevo>cupo?`Con este préstamo deberías ${_fmtMonto(nuevo,meta.currency)} en ${meta.label}, más que su cupo de ${_fmtMonto(cupo,meta.currency)}. ¿Registrar de todos modos?`:null;
+  }
+  return nuevo<0?`${meta.label} tiene ${_fmtMonto(accounts[acc]||0,meta.currency)} y vas a prestar ${_fmtMonto(monto,meta.currency)}. Quedaría en negativo. ¿Registrar de todos modos?`:null;
 }
 
 function _movDelPrestamo(movId){ return entries.find(e=>_mismoId(e.id,movId))||null; }
@@ -88,7 +114,7 @@ function renderPrestamos(){
 
 function abrirPrestarModal(){
   const sel=document.getElementById('prestar-cuenta');
-  _opcionesCuentaPrestamo(sel,'debito');
+  _opcionesCuentaPrestamo(sel,'debito',true);
   document.getElementById('prestar-persona').value='';
   document.getElementById('prestar-monto').value='';
   document.getElementById('prestar-nota').value='';
@@ -105,6 +131,10 @@ function onPrestarCuentaChange(){
   inp.dataset.currency=meta.currency;
   inp.placeholder=meta.currency==='USD'?'Monto en dólares':'Monto en pesos';
   formatearInputMonto(inp);
+  const nota=document.getElementById('prestar-cuenta-nota');
+  const slug=document.getElementById('prestar-cuenta').value;
+  nota.textContent=_esTarjeta(slug)?`Se suma a lo que debes en ${meta.label}. Cuando te paguen, con esa plata pagas la tarjeta.`:'';
+  nota.style.display=nota.textContent?'block':'none';
 }
 
 async function confirmarPrestar(){
@@ -118,8 +148,9 @@ async function confirmarPrestar(){
   if(!persona){ toastError('⚠ ¿A quién le prestas?'); marcarInvalido(document.getElementById('prestar-persona')); return; }
   if(isNaN(monto)||monto<=0){ toastError('⚠ El monto debe ser mayor a 0'); marcarInvalido(montoInp); return; }
   if(!meta){ toastError('⚠ Elige la cuenta de la que sale el dinero'); return; }
-  if(monto>(accounts[acc]||0)){
-    const seguir=await customConfirm(`${meta.label} tiene ${_fmtMonto(accounts[acc]||0,meta.currency)} y vas a prestar ${_fmtMonto(monto,meta.currency)}. Quedaría en negativo. ¿Registrar de todos modos?`,{textoSi:'Sí, registrar'});
+  const aviso=avisoPrestamo(acc,monto);
+  if(aviso){
+    const seguir=await customConfirm(aviso,{textoSi:'Sí, registrar'});
     if(!seguir)return;
   }
   // 1) El registro del préstamo primero: si falta la tabla (sql/prestamos.sql) falla ANTES de mover plata
@@ -154,7 +185,7 @@ async function confirmarPrestar(){
     return;
   }
   _cerrarModalPrestamo('prestar-modal'); // solo cuando ya quedó guardado: si falla, lo escrito sigue ahí
-  accounts[acc]=redondear3(accounts[acc]-monto);
+  accounts[acc]=saldoTrasPrestar(acc,monto);
   entries.unshift({id:mov.id,date:fecha,name:`Préstamo a ${persona}`,amount:monto,cat:CAT_PRESTAMO,acc,txType:'gasto'});
   prestamos.unshift({id:fila.id,persona,moneda:meta.currency,monto,fecha,nota:nota||'',movId:String(mov.id),abonos:[],saldado:false});
   renderPrestamos(); // primero la lista: que aparezca aunque otra parte del render falle
@@ -174,7 +205,8 @@ function abrirCobrarPrestamo(id){
   const sel=document.getElementById('cobrar-cuenta');
   // Por defecto, una cuenta en la moneda del préstamo (casi siempre de la que salió)
   const origen=_movDelPrestamo(p.movId);
-  _opcionesCuentaPrestamo(sel,origen&&origen.acc);
+  // Si salió de una tarjeta, el cobro llega a tu cuenta de siempre
+  _opcionesCuentaPrestamo(sel,origen&&!_esTarjeta(origen.acc)?origen.acc:'debito');
   document.getElementById('cobrar-titulo').textContent=`Cobrar a ${p.persona}`;
   document.getElementById('cobrar-pendiente').textContent=`Te debe ${_fmtMonto(saldoPrestamo(p),p.moneda)}`;
   document.getElementById('cobrar-recibido').value='';
@@ -339,7 +371,7 @@ async function deshacerCobro(id,idx){
 async function eliminarPrestamo(id){
   const p=prestamos.find(x=>_mismoId(x.id,id));
   if(!p)return;
-  const ok=await customConfirm(`¿Eliminar el préstamo de ${p.persona}?\n\nSe borran el préstamo y sus ${(p.abonos||[]).length} cobro(s), y los saldos de las cuentas vuelven a como estaban antes de prestar.`);
+  const ok=await customConfirm(`¿Eliminar el préstamo de ${p.persona}?\n\nSe borran el préstamo y sus ${(p.abonos||[]).length} cobro(s), y los saldos de tus cuentas y tarjetas vuelven a como estaban antes de prestar.`);
   if(!ok)return;
   try{ const {error}=await sb.from('fin_prestamos').delete().eq('id',p.id); if(error)throw error; }
   catch(e){ registrarErrorDiagnostico('fin_prestamos (eliminar)',e); toastError('No se pudo eliminar. No cambió nada.'); return; }
