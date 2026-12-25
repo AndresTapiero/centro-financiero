@@ -58,7 +58,8 @@ document.getElementById('pend-reps')?.addEventListener('click',ev=>{
 function renderPendientes(){
   const list=document.getElementById('pendientes-list');
   if(!list)return;
-  list.innerHTML=new PendienteListRenderer(pendientes, todayStr()).render();
+  const cuotas=typeof htmlCuotasPorRecibir==='function'?htmlCuotasPorRecibir():'';
+  list.innerHTML=cuotas+new PendienteListRenderer(pendientes, todayStr()).render();
   // Resumen de un vistazo: cuántos vencidos y cuántos vencen en 3 días; 
   const r=new PendienteListRenderer(pendientes, todayStr());
   const venc=pendientes.filter(p=>r.estadoDe(p)==='vencido').length, prox=pendientes.filter(p=>r.estadoDe(p)==='proximo').length;

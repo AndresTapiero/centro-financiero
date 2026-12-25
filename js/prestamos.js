@@ -7,6 +7,8 @@
 let prestamos=[];
 let _prestamoCobrarId=null;
 let _aplicadoManual=false;
+let _recibidoManual=false;
+let _planPrestamoId=null;
 let _prestamoDetalleId=null;
 
 const _fmtMonto=(monto,moneda)=>moneda==='USD'?fmtUSD(monto):fmtCOP(monto);
@@ -61,6 +63,7 @@ function prestamoDeMovimiento(e){
 function motivoFallo(e){
   if(esErrorDeRed(e))return'falló la conexión';
   if(e&&e.code==='42501')return'la base no dio permiso (42501)';
+  if(e&&(e.code==='PGRST204'||e.code==='42703'))return`falta añadir el campo de cuotas en la base, está en sql/prestamos.sql (${e.code})`;
   if(e&&(e.code==='42P01'||e.code==='PGRST205'))return`falta crear la tabla en la base (${e.code})`;
   return`la base lo rechazó (${(e&&e.code)||'sin código'})`;
 }
@@ -89,12 +92,13 @@ function renderPrestamos(){
   if(totalEl)totalEl.textContent=activos.length?fmtCOP(total):'';
   const fila=p=>{
     const saldo=saldoPrestamo(p), pagado=p.monto>0?Math.min(100,Math.round((p.monto-saldo)/p.monto*100)):0;
-    const hecho=prestamoSaldado(p);
+    const hecho=prestamoSaldado(p), c=proximaCuota(p);
     return `<div class="prest-row${hecho?' prest-saldado':''}" role="button" tabindex="0" onclick="abrirDetallePrestamo('${p.id}')" onkeydown="if(event.key==='Enter')abrirDetallePrestamo('${p.id}')">
       <span class="avatar-square prest-avatar">${esc((p.persona||'?').trim().charAt(0).toUpperCase())}</span>
       <div class="prest-main">
         <div class="prest-top"><span class="prest-nombre">${esc(p.persona)}</span><span class="prest-saldo">${hecho?'Saldado':_fmtMonto(saldo,p.moneda)}</span></div>
         <div class="prest-sub"><span>${hecho?'Prestaste '+_fmtMonto(p.monto,p.moneda):'de '+_fmtMonto(p.monto,p.moneda)+' · '+pagado+'% cobrado'}</span>${hecho?'':`<button type="button" class="prest-cobrar" onclick="event.stopPropagation();abrirCobrarPrestamo('${p.id}')">Cobrar</button>`}</div>
+        ${c?`<div class="prest-cuota${c.fecha<todayStr()?' atrasada':''}">${textoCuota(p,c)}</div>`:''}
         ${hecho?'':`<div class="budget-track prest-track"><div class="budget-fill" style="width:${pagado}%;background:var(--brand)"></div></div>`}
       </div>
     </div>`;
@@ -108,6 +112,110 @@ function renderPrestamos(){
     nwRow.style.display=activos.length?'flex':'none';
     document.getElementById('nw-porcobrar').textContent=fmtCOP(total);
   }
+  if(typeof renderPendientes==='function')renderPendientes(); // las cuotas también se ven allá
+}
+
+// ─── Cuotas ─────────────────────────────────────────────────────────────────
+
+function textoCuota(p,c){
+  const parcial=c.falta<c.valor?' que faltan':'';
+  return `${c.fecha<todayStr()?'Atrasada · ':''}Cuota ${c.num} de ${c.de} · ${_fmtMonto(c.falta,p.moneda)}${parcial} · ${fmtDate(c.fecha)}`;
+}
+
+/** Recordatorios para Pendientes. No son pendientes guardados: salen del préstamo y abren «Cobrar». */
+function htmlCuotasPorRecibir(){
+  const filas=prestamos.map(p=>({p,c:proximaCuota(p)})).filter(x=>x.c).sort((a,b)=>a.c.fecha.localeCompare(b.c.fecha));
+  if(!filas.length)return'';
+  return '<div class="date-group-header"><span>Cuotas por recibir</span></div>'+filas.map(({p,c})=>
+    `<div class="cuota-fila"><div class="cuota-datos"><strong>${esc(p.persona)}</strong><span class="${c.fecha<todayStr()?'atrasada':''}">${textoCuota(p,c)}</span></div><button type="button" class="prest-cobrar" onclick="abrirCobrarPrestamo('${p.id}')">Cobrar</button></div>`).join('');
+}
+
+/** Los campos del plan; se usan al prestar y al ponerle cuotas a un préstamo que ya existe. */
+function camposPlan(pre,plan){
+  return `<div class="pend-par">
+      <div><label class="prest-label" for="${pre}-n">Cuotas</label><input class="inp inp-num" id="${pre}-n" type="number" inputmode="numeric" min="2" max="48" value="${plan.n}" oninput="pintarResumenPlan('${pre}')"></div>
+      <div><label class="prest-label" for="${pre}-cada">Cada cuánto</label><select class="inp" id="${pre}-cada" onchange="pintarResumenPlan('${pre}')"><option value="mes">Cada mes</option><option value="15"${plan.cada==='15'?' selected':''}>Cada 15 días</option></select></div>
+    </div>
+    <label class="prest-label" for="${pre}-primera">Fecha de la primera cuota</label>
+    <input class="inp" id="${pre}-primera" type="date" value="${plan.primera}" onchange="pintarResumenPlan('${pre}')">
+    <div class="plan-resumen" id="${pre}-resumen" aria-live="polite"></div>`;
+}
+
+/** El plan escrito en los campos, o null si algo falta o no es válido. */
+function leerPlan(pre){
+  const n=Number(document.getElementById(pre+'-n').value);
+  const primera=document.getElementById(pre+'-primera').value;
+  if(!Number.isInteger(n)||n<2||n>48||!primera)return null;
+  return{n,cada:document.getElementById(pre+'-cada').value==='15'?'15':'mes',primera};
+}
+
+function pintarResumenPlan(pre){
+  const el=document.getElementById(pre+'-resumen');
+  if(!el)return;
+  let total, moneda;
+  if(pre==='prestar-plan'){
+    const meta=ACCOUNTS_META[document.getElementById('prestar-cuenta').value];
+    total=parseMontoFormateado(document.getElementById('prestar-monto').value)||0; moneda=meta.currency;
+  }else{
+    const p=prestamos.find(x=>_mismoId(x.id,_planPrestamoId));
+    if(!p)return;
+    total=saldoPrestamo(p); moneda=p.moneda;
+  }
+  const plan=leerPlan(pre);
+  if(!plan){ el.textContent='Escribe entre 2 y 48 cuotas y la fecha de la primera.'; return; }
+  if(!(total>0)){ el.textContent='Escribe el monto para ver el valor de cada cuota.'; return; }
+  const v=repartirEnCuotas(total,plan.n,moneda);
+  const reparto=v[0]===v[plan.n-1]?`${plan.n} cuotas de ${_fmtMonto(v[0],moneda)}`:`${plan.n-1} cuotas de ${_fmtMonto(v[0],moneda)} y una última de ${_fmtMonto(v[plan.n-1],moneda)}`;
+  el.textContent=`${reparto}. La última, el ${fmtDate(fechaDeCuota(plan,plan.n-1))}.`;
+}
+
+const _planNuevo=()=>({n:3,cada:'mes',primera:sumarMesesFecha(todayStr(),1)});
+
+function alternarPlanPrestar(){
+  const activo=document.getElementById('prestar-a-cuotas').checked;
+  document.getElementById('prestar-plan').style.display=activo?'block':'none';
+  if(activo)pintarResumenPlan('prestar-plan');
+}
+
+function abrirPlanCuotas(id){
+  const p=prestamos.find(x=>_mismoId(x.id,id));
+  if(!p)return;
+  _planPrestamoId=p.id;
+  _cerrarModalPrestamo('prestamo-detalle-modal');
+  const c=proximaCuota(p);
+  document.getElementById('plan-titulo').textContent=`Cuotas de ${p.persona}`;
+  document.getElementById('plan-pendiente').textContent=`Se reparte lo que falta: ${_fmtMonto(saldoPrestamo(p),p.moneda)}`;
+  document.getElementById('plan-campos').innerHTML=camposPlan('plan',c?{n:Math.max(2,c.de-c.num+1),cada:p.plan.cada,primera:c.fecha}:_planNuevo());
+  pintarResumenPlan('plan');
+  document.getElementById('plan-modal').style.display='flex';
+}
+
+async function _guardarPlan(p,plan){
+  try{ await _guardarEstadoPrestamo(p,{plan}); }
+  catch(e){ registrarErrorDiagnostico('fin_prestamos (cuotas)',e); toastError(`No se guardaron las cuotas: ${motivoFallo(e)}.`); return false; }
+  p.plan=plan;
+  return true;
+}
+
+async function confirmarPlan(){
+  const p=prestamos.find(x=>_mismoId(x.id,_planPrestamoId));
+  if(!p)return;
+  const plan=leerPlan('plan');
+  if(!plan){ toastError('⚠ Escribe entre 2 y 48 cuotas y la fecha de la primera'); return; }
+  plan.base=_redondeo2(p.monto-saldoPrestamo(p));
+  if(!await _guardarPlan(p,plan))return;
+  _cerrarModalPrestamo('plan-modal');
+  renderPrestamos();
+  avisarGuardado(`✓ ${p.persona} te paga en ${plan.n} cuotas`);
+}
+
+async function quitarPlan(id){
+  const p=prestamos.find(x=>_mismoId(x.id,id));
+  if(!p)return;
+  if(!await customConfirm(`¿Quitar las cuotas de ${p.persona}? El préstamo y sus cobros no cambian.`,{textoSi:'Sí, quitar'}))return;
+  if(!await _guardarPlan(p,null))return;
+  _cerrarModalPrestamo('prestamo-detalle-modal');
+  renderPrestamos();
 }
 
 // ─── Prestar ────────────────────────────────────────────────────────────────
@@ -121,6 +229,9 @@ function abrirPrestarModal(){
   document.getElementById('prestar-fecha').value=todayStr();
   const dl=document.getElementById('prestar-personas');
   dl.innerHTML=[...new Set(prestamos.map(p=>p.persona))].map(n=>`<option value="${esc(n)}">`).join('');
+  document.getElementById('prestar-a-cuotas').checked=false;
+  document.getElementById('prestar-plan').innerHTML=camposPlan('prestar-plan',_planNuevo());
+  document.getElementById('prestar-plan').style.display='none';
   onPrestarCuentaChange();
   document.getElementById('prestar-modal').style.display='flex';
   document.getElementById('prestar-persona').focus();
@@ -135,6 +246,7 @@ function onPrestarCuentaChange(){
   const slug=document.getElementById('prestar-cuenta').value;
   nota.textContent=_esTarjeta(slug)?`Se suma a lo que debes en ${meta.label}. Cuando te paguen, con esa plata pagas la tarjeta.`:'';
   nota.style.display=nota.textContent?'block':'none';
+  pintarResumenPlan('prestar-plan');
 }
 
 async function confirmarPrestar(){
@@ -148,6 +260,12 @@ async function confirmarPrestar(){
   if(!persona){ toastError('⚠ ¿A quién le prestas?'); marcarInvalido(document.getElementById('prestar-persona')); return; }
   if(isNaN(monto)||monto<=0){ toastError('⚠ El monto debe ser mayor a 0'); marcarInvalido(montoInp); return; }
   if(!meta){ toastError('⚠ Elige la cuenta de la que sale el dinero'); return; }
+  let plan=null;
+  if(document.getElementById('prestar-a-cuotas').checked){
+    plan=leerPlan('prestar-plan');
+    if(!plan){ toastError('⚠ Escribe entre 2 y 48 cuotas y la fecha de la primera'); return; }
+    plan.base=0;
+  }
   const aviso=avisoPrestamo(acc,monto);
   if(aviso){
     const seguir=await customConfirm(aviso,{textoSi:'Sí, registrar'});
@@ -156,7 +274,7 @@ async function confirmarPrestar(){
   // 1) El registro del préstamo primero: si falta la tabla (sql/prestamos.sql) falla ANTES de mover plata
   let fila;
   try{
-    const {data,error}=await sb.from('fin_prestamos').insert({user_id:currentUserId,persona,moneda:meta.currency,monto,fecha,nota:nota||null}).select().single();
+    const {data,error}=await sb.from('fin_prestamos').insert({user_id:currentUserId,persona,moneda:meta.currency,monto,fecha,nota:nota||null,...(plan?{plan}:{})}).select().single();
     if(error)throw error;
     fila=data;
   }catch(e){
@@ -187,7 +305,7 @@ async function confirmarPrestar(){
   _cerrarModalPrestamo('prestar-modal'); // solo cuando ya quedó guardado: si falla, lo escrito sigue ahí
   accounts[acc]=saldoTrasPrestar(acc,monto);
   entries.unshift({id:mov.id,date:fecha,name:`Préstamo a ${persona}`,amount:monto,cat:CAT_PRESTAMO,acc,txType:'gasto'});
-  prestamos.unshift({id:fila.id,persona,moneda:meta.currency,monto,fecha,nota:nota||'',movId:String(mov.id),abonos:[],saldado:false});
+  prestamos.unshift({id:fila.id,persona,moneda:meta.currency,monto,fecha,nota:nota||'',movId:String(mov.id),abonos:[],saldado:false,plan});
   renderPrestamos(); // primero la lista: que aparezca aunque otra parte del render falle
   try{ fillAccountInputs(); populateMonthSelector(); render(); }catch(e){ registrarErrorDiagnostico('render tras prestar',e); }
   avisarGuardado(`✓ Prestaste ${_fmtMonto(monto,meta.currency)} a ${persona}`);
@@ -213,6 +331,7 @@ function abrirCobrarPrestamo(id){
   document.getElementById('cobrar-aplicado').value='';
   document.getElementById('cobrar-saldar').checked=false;
   document.getElementById('cobrar-fecha').value=todayStr();
+  _recibidoManual=false;
   onCobrarCuentaChange();
   document.getElementById('cobrar-modal').style.display='flex';
   document.getElementById('cobrar-recibido').focus();
@@ -225,8 +344,23 @@ function onCobrarCuentaChange(){
   const rec=document.getElementById('cobrar-recibido'), apl=document.getElementById('cobrar-aplicado');
   rec.dataset.currency=meta.currency; apl.dataset.currency=p.moneda;
   rec.placeholder=meta.currency==='USD'?'Monto que recibes (USD)':'Monto que recibes (pesos)';
+  const c=proximaCuota(p);
+  if(c&&!_recibidoManual){
+    // La cuota que toca, en la moneda de la cuenta elegida
+    const mismo=meta.currency===p.moneda;
+    const v=mismo?c.falta:aplicadoSugerido({recibido:c.falta,monedaPrestamo:meta.currency,monedaDestino:p.moneda,trm:accounts.trm});
+    rec.value=v?_textoMonto(v,meta.currency):'';
+    actualizarCobrarAplicado();
+    if(!mismo&&v&&!_aplicadoManual)apl.value=_textoMonto(c.falta,p.moneda);
+    return;
+  }
   formatearInputMonto(rec);
   actualizarCobrarAplicado();
+}
+
+/** El número como se escribe en los campos de monto. */
+function _textoMonto(v,moneda){
+  return moneda==='USD'?v.toLocaleString('en-US',{maximumFractionDigits:2}):Math.round(v).toLocaleString('es-CO');
 }
 
 function actualizarCobrarAplicado(desdeUsuario){
@@ -309,10 +443,11 @@ function abrirDetallePrestamo(id){
     <div class="prest-det-titulo"><strong>${esc(p.persona)}</strong><span>${hecho?'Saldado':'Te debe '+_fmtMonto(saldoPrestamo(p),p.moneda)}</span></div>
     ${p.nota?`<div class="prest-det-nota">${esc(p.nota)}</div>`:''}
     <div class="prest-evento"><span class="prest-ev-fecha">${fmtF(p.fecha)}</span><span class="prest-ev-txt">Prestaste ${_fmtMonto(p.monto,p.moneda)}${(_movDelPrestamo(p.movId)&&ACCOUNTS_META[_movDelPrestamo(p.movId).acc])?' · desde '+esc(ACCOUNTS_META[_movDelPrestamo(p.movId).acc].label):''}</span></div>
-    ${abonos}`;
+    ${abonos}
+    ${!hecho&&p.plan?'<div class="prest-label" style="margin-top:12px">Cuotas</div>'+cuotasDePrestamo(p).map(c=>`<div class="prest-evento${c.pagada?' cuota-pagada':''}"><span class="prest-ev-fecha">${fmtF(c.fecha)}</span><span class="prest-ev-txt">${c.num} de ${c.de} · ${_fmtMonto(c.valor,p.moneda)}</span><span class="${!c.pagada&&c.fecha<todayStr()?'atrasada':''}">${c.pagada?'✓ Pagada':c.falta<c.valor?'Faltan '+_fmtMonto(c.falta,p.moneda):c.fecha<todayStr()?'Atrasada':''}</span></div>`).join(''):''}`;
   document.getElementById('prestamo-detalle-acciones').innerHTML=
     (hecho?(p.saldado&&saldoPrestamo(p)>=(p.moneda==='USD'?0.01:1)?`<button class="btn-add is-ghost" style="margin:0 0 8px" onclick="reabrirPrestamo('${p.id}')">Reabrir (aún te deben)</button>`:'')
-          :`<button class="btn-add" style="margin:0 0 8px" onclick="abrirCobrarPrestamo('${p.id}')">Registrar cobro</button><button class="btn-add is-ghost" style="margin:0 0 8px" onclick="darPorSaldado('${p.id}')">Dar por saldado</button>`)+
+          :`<button class="btn-add" style="margin:0 0 8px" onclick="abrirCobrarPrestamo('${p.id}')">Registrar cobro</button><button class="btn-add is-ghost" style="margin:0 0 8px" onclick="abrirPlanCuotas('${p.id}')">${p.plan?'Cambiar cuotas':'Poner a cuotas'}</button>${p.plan?`<button class="btn-add is-ghost" style="margin:0 0 8px" onclick="quitarPlan('${p.id}')">Quitar cuotas</button>`:''}<button class="btn-add is-ghost" style="margin:0 0 8px" onclick="darPorSaldado('${p.id}')">Dar por saldado</button>`)+
     `<button class="btn-add is-ghost" style="margin:0 0 8px;color:var(--danger)" onclick="eliminarPrestamo('${p.id}')">Eliminar préstamo</button>`+
     `<button class="btn-add is-ghost" style="margin:0" onclick="_cerrarModalPrestamo('prestamo-detalle-modal')">Cerrar</button>`;
   document.getElementById('prestamo-detalle-modal').style.display='flex';
@@ -390,5 +525,5 @@ function avisarMovimientoDePrestamo(){
 
 /** Convierte una fila de fin_prestamos al formato interno. */
 function prestamoDesdeFila(r){
-  return {id:r.id,persona:r.persona,moneda:r.moneda,monto:Number(r.monto),fecha:r.fecha,nota:r.nota||'',movId:r.mov_id,abonos:Array.isArray(r.abonos)?r.abonos.map(a=>({...a,recibido:Number(a.recibido),aplicado:Number(a.aplicado)})):[],saldado:!!r.saldado};
+  return {id:r.id,persona:r.persona,moneda:r.moneda,monto:Number(r.monto),fecha:r.fecha,nota:r.nota||'',movId:r.mov_id,abonos:Array.isArray(r.abonos)?r.abonos.map(a=>({...a,recibido:Number(a.recibido),aplicado:Number(a.aplicado)})):[],saldado:!!r.saldado,plan:r.plan||null};
 }

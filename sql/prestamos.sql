@@ -20,6 +20,9 @@ create table if not exists public.fin_prestamos (
   created_at timestamptz not null default now()
 );
 
+-- Plan de cuotas (opcional): {n, cada:'mes'|'15', primera, base}. Cuáles están pagadas sale de `abonos`.
+alter table public.fin_prestamos add column if not exists plan jsonb;
+
 alter table public.fin_prestamos enable row level security;
 
 drop policy if exists "fin_prestamos: solo el dueño" on public.fin_prestamos;

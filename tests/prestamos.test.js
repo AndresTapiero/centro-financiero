@@ -31,5 +31,21 @@ test('con tarjeta no avisa de saldo negativo, solo si pasa el cupo', ()=>{
   eq(/cupo/.test(t.avisoPrestamo('davtc',20000000)),true);
   eq(/negativo/.test(t.avisoPrestamo('debito',600000)),true);
 });
+const P=(plan,aplicados=[],monto=100000)=>({monto,moneda:'COP',abonos:aplicados.map(a=>({aplicado:a})),plan});
+const mensual={n:3,cada:'mes',primera:'2027-01-31',base:0};
+test('cuotas mensuales desde un día 31', ()=>eq(src.cuotasDePrestamo(P(mensual)).map(c=>c.fecha),['2027-01-31','2027-02-28','2027-03-31']));
+test('cada 15 días cruzando el año', ()=>eq(src.cuotasDePrestamo(P({...mensual,cada:'15',primera:'2026-12-20'})).map(c=>c.fecha),['2026-12-20','2027-01-04','2027-01-19']));
+test('las cuotas suman la deuda', ()=>eq(src.cuotasDePrestamo(P(mensual)).map(c=>c.valor),[33333,33333,33334]));
+test('pago parcial y adelanto llenan en orden', ()=>{
+  eq(src.cuotasDePrestamo(P(mensual,[10000])).map(c=>c.falta),[23333,33333,33334]);
+  eq(src.proximaCuota(P(mensual,[50000])).falta,16666);
+  eq(src.proximaCuota(P(mensual,[100000])),null);
+});
+test('plan sobre un préstamo ya abonado, y deshacer ese abono', ()=>{
+  const plan={...mensual,n:2,base:40000};
+  eq(src.cuotasDePrestamo(P(plan,[40000])).map(c=>c.falta),[30000,30000]);
+  eq(src.cuotasDePrestamo(P(plan,[])).map(c=>c.falta),[70000,30000]);
+});
+test('sin plan no hay cuotas', ()=>eq(src.proximaCuota(P(null)),null));
 console.log(`\n  ${passed} passed | ${failed} failed`);
 if(failed) process.exit(1);
