@@ -1,27 +1,23 @@
 # Esquema y políticas
 
-⚠️ **El esquema de la base no está versionado aquí.** Vive solo en el panel de Supabase.
+Las reglas de acceso (RLS) están en `seguridad.sql` y `prestamos.sql`, verificadas el 2026-12-25:
+todas las tablas de la app tienen RLS activo y cada usuario solo alcanza sus filas.
 
-Esto significa que hoy no hay forma de:
-- reconstruir la base desde cero si algo se pierde,
-- revisar en un PR un cambio de esquema,
-- ni **verificar que RLS esté activo** en las siete tablas `fin_*`.
+El **registro de usuarios está cerrado** (Authentication → Sign In / Providers). El acceso es por
+invitación; la clave publicable está en el cliente, así que no se debe volver a abrir.
 
-Ese último punto importa: la clave publicable de Supabase está en el cliente
-(`js/auth-arranque.js`), que es lo normal y esperado **siempre que RLS esté activo**.
-Sin RLS, cualquiera con esa clave podría leer los datos de cualquier usuario.
+El proyecto de Supabase se comparte con otra app (`inv_journal`, `portfolio_*`).
 
-## Pendiente (B23)
+## Pendiente
 
-1. Confirmar en Supabase → Authentication → Policies que las siete tablas tienen
-   RLS habilitado y una política por `user_id = auth.uid()`:
-   `fin_accounts`, `fin_movimientos`, `fin_pendientes`, `fin_metas`,
-   `fin_presupuesto_topes`, `fin_configuracion`, y la de suscripciones si aplica.
-2. Exportar el esquema y las políticas a `sql/esquema.sql` y versionarlo:
-   ```
-   supabase db dump --schema public -f sql/esquema.sql
-   ```
+Las columnas y restricciones de las tablas aún no están versionadas, así que la base no se puede
+reconstruir desde cero. Se exportan con:
+
+```
+supabase db dump --schema public -f sql/esquema.sql
+```
 
 ## Archivos
 
+- `seguridad.sql` — reglas de acceso por usuario.
 - `limpiar-titulos-suscripciones.sql` — script puntual, ya aplicado.
