@@ -61,6 +61,7 @@ const MODALES = {
   'renombrar-cuenta-modal': ()=>resolverRenombrarCuenta(false),
   'transfer-modal':         ()=>cerrarTransferModal(),
   'prestar-modal':          ()=>_cerrarModalPrestamo('prestar-modal'),
+  'plan-modal':             ()=>_cerrarModalPrestamo('plan-modal'),
   'cobrar-modal':           ()=>_cerrarModalPrestamo('cobrar-modal'),
   'prestamo-detalle-modal': ()=>_cerrarModalPrestamo('prestamo-detalle-modal'),
   'export-fallback-modal':  ()=>cerrarExportFallback(),

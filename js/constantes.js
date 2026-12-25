@@ -300,3 +300,36 @@ function prestamoSaldado(p){
 function totalPorCobrarCOP(lista,trm){
   return lista.filter(p=>!prestamoSaldado(p)).reduce((s,p)=>s+(p.moneda==='USD'?saldoPrestamo(p)*trm:saldoPrestamo(p)),0);
 }
+
+// ─── Cuotas de un préstamo ──────────────────────────────────────────────────
+// plan = {n, cada:'mes'|'15', primera:'YYYY-MM-DD', base}. `base` es lo que ya te habían pagado al
+// armar el plan: las cuotas reparten solo lo que faltaba. No se guarda qué cuota está pagada: sale de
+// comparar lo abonado con el calendario, así que los pagos parciales, adelantos y deshacer se acomodan solos.
+function fechaDeCuota(plan,i){
+  const [y,m,d]=plan.primera.split('-').map(Number);
+  if(plan.cada==='15')return new Date(Date.UTC(y,m-1,d+15*i)).toISOString().slice(0,10);
+  const ultimo=new Date(Date.UTC(y,m-1+i+1,0)).getUTCDate();
+  return new Date(Date.UTC(y,m-1+i,Math.min(d,ultimo))).toISOString().slice(0,10);
+}
+/** Reparte un total en n partes (pesos enteros o centavos); la última absorbe la diferencia. */
+function repartirEnCuotas(total,n,moneda){
+  const u=moneda==='USD'?100:1, unidades=Math.round(total*u), parte=Math.floor(unidades/n);
+  return Array.from({length:n},(_,i)=>(i<n-1?parte:unidades-parte*(n-1))/u);
+}
+function cuotasDePrestamo(p){
+  const plan=p&&p.plan;
+  if(!plan||!(plan.n>0)||!plan.primera)return[];
+  const base=Number(plan.base)||0;
+  const aplicado=(p.abonos||[]).reduce((s,a)=>s+(Number(a.aplicado)||0),0);
+  let disponible=_redondeo2(aplicado-base); // negativo si se deshizo un cobro anterior al plan
+  return repartirEnCuotas(_redondeo2(p.monto-base),plan.n,p.moneda).map((valor,i)=>{
+    const cubierto=Math.min(valor,i?Math.max(0,disponible):disponible);
+    disponible=_redondeo2(disponible-Math.max(0,cubierto));
+    const falta=_redondeo2(valor-cubierto);
+    return{num:i+1,de:plan.n,fecha:fechaDeCuota(plan,i),valor,falta,pagada:falta<(p.moneda==='USD'?0.01:1)};
+  });
+}
+function proximaCuota(p){
+  if(prestamoSaldado(p))return null;
+  return cuotasDePrestamo(p).find(c=>!c.pagada)||null;
+}
