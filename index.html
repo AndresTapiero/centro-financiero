@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero · Andrés</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=21dbe47727"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=11fc52198f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=21dbe47727">
-<link rel="stylesheet" href="css/layout.css?v=21dbe47727">
-<link rel="stylesheet" href="css/hero.css?v=21dbe47727">
-<link rel="stylesheet" href="css/cards.css?v=21dbe47727">
-<link rel="stylesheet" href="css/forms.css?v=21dbe47727">
-<link rel="stylesheet" href="css/buttons.css?v=21dbe47727">
-<link rel="stylesheet" href="css/entries-list.css?v=21dbe47727">
-<link rel="stylesheet" href="css/presupuesto.css?v=21dbe47727">
-<link rel="stylesheet" href="css/metricas.css?v=21dbe47727">
+<link rel="stylesheet" href="css/tokens.css?v=11fc52198f">
+<link rel="stylesheet" href="css/layout.css?v=11fc52198f">
+<link rel="stylesheet" href="css/hero.css?v=11fc52198f">
+<link rel="stylesheet" href="css/cards.css?v=11fc52198f">
+<link rel="stylesheet" href="css/forms.css?v=11fc52198f">
+<link rel="stylesheet" href="css/buttons.css?v=11fc52198f">
+<link rel="stylesheet" href="css/entries-list.css?v=11fc52198f">
+<link rel="stylesheet" href="css/presupuesto.css?v=11fc52198f">
+<link rel="stylesheet" href="css/metricas.css?v=11fc52198f">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -534,6 +534,7 @@
     <datalist id="prestar-personas"></datalist>
     <label for="prestar-cuenta" class="prest-label">Sale de</label>
     <select class="inp" id="prestar-cuenta" onchange="onPrestarCuentaChange()" style="width:100%;height:38px;font-size:13px;margin-bottom:10px"></select>
+    <div id="prestar-cuenta-nota" style="display:none;font-size:12px;color:var(--text3);line-height:1.45;margin:-4px 0 10px"></div>
     <label for="prestar-monto" class="prest-label">Monto</label>
     <input class="inp inp-num" id="prestar-monto" type="text" inputmode="decimal" data-currency="COP" oninput="formatearInputMonto(this)" style="width:100%;margin-bottom:10px">
     <label for="prestar-fecha" class="prest-label">Fecha</label>
@@ -1146,30 +1147,30 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=21dbe47727"></script>
-<script src="js/filtros-busqueda.js?v=21dbe47727"></script>
-<script src="js/modales.js?v=21dbe47727"></script>
-<script src="js/guardado-core.js?v=21dbe47727"></script>
-<script src="js/metas.js?v=21dbe47727"></script>
-<script src="js/cuentas-carga.js?v=21dbe47727"></script>
-<script src="js/balances-formato.js?v=21dbe47727"></script>
-<script src="js/movimientos.js?v=21dbe47727"></script>
-<script src="js/render-metricas.js?v=21dbe47727"></script>
-<script src="js/pendientes-transferencias.js?v=21dbe47727"></script>
-<script src="js/movimiento-list-renderer.js?v=21dbe47727"></script>
-<script src="js/pendiente-list-renderer.js?v=21dbe47727"></script>
-<script src="js/swipe-delete.js?v=21dbe47727"></script>
-<script src="js/accesibilidad.js?v=21dbe47727"></script>
-<script src="js/respaldo.js?v=21dbe47727"></script>
-<script src="js/verificacion-sync.js?v=21dbe47727"></script>
-<script src="js/offline-sync.js?v=21dbe47727"></script>
-<script src="js/prestamos.js?v=21dbe47727"></script>
-<script src="js/dolar-fisico.js?v=21dbe47727"></script>
-<script src="js/express-notif.js?v=21dbe47727"></script>
-<script src="js/demo-mode.js?v=21dbe47727"></script>
-<script src="js/selectores.js?v=21dbe47727"></script>
-<script src="js/experiencia.js?v=21dbe47727"></script>
-<script src="js/auth-arranque.js?v=21dbe47727"></script>
+<script src="js/constantes.js?v=11fc52198f"></script>
+<script src="js/filtros-busqueda.js?v=11fc52198f"></script>
+<script src="js/modales.js?v=11fc52198f"></script>
+<script src="js/guardado-core.js?v=11fc52198f"></script>
+<script src="js/metas.js?v=11fc52198f"></script>
+<script src="js/cuentas-carga.js?v=11fc52198f"></script>
+<script src="js/balances-formato.js?v=11fc52198f"></script>
+<script src="js/movimientos.js?v=11fc52198f"></script>
+<script src="js/render-metricas.js?v=11fc52198f"></script>
+<script src="js/pendientes-transferencias.js?v=11fc52198f"></script>
+<script src="js/movimiento-list-renderer.js?v=11fc52198f"></script>
+<script src="js/pendiente-list-renderer.js?v=11fc52198f"></script>
+<script src="js/swipe-delete.js?v=11fc52198f"></script>
+<script src="js/accesibilidad.js?v=11fc52198f"></script>
+<script src="js/respaldo.js?v=11fc52198f"></script>
+<script src="js/verificacion-sync.js?v=11fc52198f"></script>
+<script src="js/offline-sync.js?v=11fc52198f"></script>
+<script src="js/prestamos.js?v=11fc52198f"></script>
+<script src="js/dolar-fisico.js?v=11fc52198f"></script>
+<script src="js/express-notif.js?v=11fc52198f"></script>
+<script src="js/demo-mode.js?v=11fc52198f"></script>
+<script src="js/selectores.js?v=11fc52198f"></script>
+<script src="js/experiencia.js?v=11fc52198f"></script>
+<script src="js/auth-arranque.js?v=11fc52198f"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })

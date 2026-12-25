@@ -23,5 +23,13 @@ test('prestar y cobrar no son gasto ni ingreso tuyo', ()=>{
   eq([esPrestamo(sale),esGastoReal(sale),esIngresoReal(entra)],[true,false,false]);
 });
 test('un gasto normal sigue contando', ()=>eq(esGastoReal({cat:'Servicios',txType:'gasto'}),true));
+const t=cargarFuente(['js/constantes.js','js/cuentas-carga.js','js/balances-formato.js','js/prestamos.js']);
+t.__eval('accounts.davtc=1620000; accounts.debito=500000;');
+test('prestar con tarjeta sube la deuda; desde una cuenta baja el saldo', ()=>eq([t.saldoTrasPrestar('davtc',200000),t.saldoTrasPrestar('debito',200000)],[1820000,300000]));
+test('con tarjeta no avisa de saldo negativo, solo si pasa el cupo', ()=>{
+  eq(t.avisoPrestamo('davtc',5000000),null);
+  eq(/cupo/.test(t.avisoPrestamo('davtc',20000000)),true);
+  eq(/negativo/.test(t.avisoPrestamo('debito',600000)),true);
+});
 console.log(`\n  ${passed} passed | ${failed} failed`);
 if(failed) process.exit(1);
