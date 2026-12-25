@@ -117,9 +117,12 @@ function renderPrestamos(){
 
 // ─── Cuotas ─────────────────────────────────────────────────────────────────
 
+/** Con el año cuando no es el actual: un plan largo cruza de año y «25/03» no diría cuál. */
+function _fechaCuotaTxt(f){ return f.slice(0,4)===todayStr().slice(0,4)?fmtDate(f):`${fmtDate(f)}/${f.slice(0,4)}`; }
+
 function textoCuota(p,c){
   const parcial=c.falta<c.valor?' que faltan':'';
-  return `${c.fecha<todayStr()?'Atrasada · ':''}Cuota ${c.num} de ${c.de} · ${_fmtMonto(c.falta,p.moneda)}${parcial} · ${fmtDate(c.fecha)}`;
+  return `${c.fecha<todayStr()?'Atrasada · ':''}Cuota ${c.num} de ${c.de} · ${_fmtMonto(c.falta,p.moneda)}${parcial} · ${_fechaCuotaTxt(c.fecha)}`;
 }
 
 /** Recordatorios para Pendientes. No son pendientes guardados: salen del préstamo y abren «Cobrar». */
@@ -166,7 +169,7 @@ function pintarResumenPlan(pre){
   if(!(total>0)){ el.textContent='Escribe el monto para ver el valor de cada cuota.'; return; }
   const v=repartirEnCuotas(total,plan.n,moneda);
   const reparto=v[0]===v[plan.n-1]?`${plan.n} cuotas de ${_fmtMonto(v[0],moneda)}`:`${plan.n-1} cuotas de ${_fmtMonto(v[0],moneda)} y una última de ${_fmtMonto(v[plan.n-1],moneda)}`;
-  el.textContent=`${reparto}. La última, el ${fmtDate(fechaDeCuota(plan,plan.n-1))}.`;
+  el.textContent=`${reparto}. La última, el ${_fechaCuotaTxt(fechaDeCuota(plan,plan.n-1))}.`;
 }
 
 const _planNuevo=()=>({n:3,cada:'mes',primera:sumarMesesFecha(todayStr(),1)});
@@ -444,7 +447,7 @@ function abrirDetallePrestamo(id){
     ${p.nota?`<div class="prest-det-nota">${esc(p.nota)}</div>`:''}
     <div class="prest-evento"><span class="prest-ev-fecha">${fmtF(p.fecha)}</span><span class="prest-ev-txt">Prestaste ${_fmtMonto(p.monto,p.moneda)}${(_movDelPrestamo(p.movId)&&ACCOUNTS_META[_movDelPrestamo(p.movId).acc])?' · desde '+esc(ACCOUNTS_META[_movDelPrestamo(p.movId).acc].label):''}</span></div>
     ${abonos}
-    ${!hecho&&p.plan?'<div class="prest-label" style="margin-top:12px">Cuotas</div>'+cuotasDePrestamo(p).map(c=>`<div class="prest-evento${c.pagada?' cuota-pagada':''}"><span class="prest-ev-fecha">${fmtF(c.fecha)}</span><span class="prest-ev-txt">${c.num} de ${c.de} · ${_fmtMonto(c.valor,p.moneda)}</span><span class="${!c.pagada&&c.fecha<todayStr()?'atrasada':''}">${c.pagada?'✓ Pagada':c.falta<c.valor?'Faltan '+_fmtMonto(c.falta,p.moneda):c.fecha<todayStr()?'Atrasada':''}</span></div>`).join(''):''}`;
+    ${!hecho&&p.plan?'<div class="prest-label" style="margin-top:12px">Cuotas</div>'+cuotasDePrestamo(p).map(c=>`<div class="prest-evento${c.pagada?' cuota-pagada':''}"><span class="prest-ev-fecha">${_fechaCuotaTxt(c.fecha)}</span><span class="prest-ev-txt">${c.num} de ${c.de} · ${_fmtMonto(c.valor,p.moneda)}</span><span class="${!c.pagada&&c.fecha<todayStr()?'atrasada':''}">${c.pagada?'✓ Pagada':c.falta<c.valor?'Faltan '+_fmtMonto(c.falta,p.moneda):c.fecha<todayStr()?'Atrasada':''}</span></div>`).join(''):''}`;
   document.getElementById('prestamo-detalle-acciones').innerHTML=
     (hecho?(p.saldado&&saldoPrestamo(p)>=(p.moneda==='USD'?0.01:1)?`<button class="btn-add is-ghost" style="margin:0 0 8px" onclick="reabrirPrestamo('${p.id}')">Reabrir (aún te deben)</button>`:'')
           :`<button class="btn-add" style="margin:0 0 8px" onclick="abrirCobrarPrestamo('${p.id}')">Registrar cobro</button><button class="btn-add is-ghost" style="margin:0 0 8px" onclick="abrirPlanCuotas('${p.id}')">${p.plan?'Cambiar cuotas':'Poner a cuotas'}</button>${p.plan?`<button class="btn-add is-ghost" style="margin:0 0 8px" onclick="quitarPlan('${p.id}')">Quitar cuotas</button>`:''}<button class="btn-add is-ghost" style="margin:0 0 8px" onclick="darPorSaldado('${p.id}')">Dar por saldado</button>`)+
