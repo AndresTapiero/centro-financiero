@@ -151,6 +151,41 @@ async function guardarPagoFijo(){
   avisarGuardado('✓ Pago fijo guardado');
 }
 
+/** Por qué este pendiente no puede volverse pago fijo, o '' si puede. */
+function motivoParaNoRepetir(nombre,fecha){
+  if(!fecha)return 'Elige la fecha del primero';
+  if(RECURRENTES.some(r=>r.name.toLowerCase()===nombre.toLowerCase()))return 'Ya tienes un pago fijo con ese nombre';
+  // Un pago fijo no tiene fecha de inicio: empezar más adelante crearía también los meses de en medio
+  if(cicloDe(fecha)>sumarMesesCiclo(cicloActual(),1))return 'Para algo que empieza en dos meses o más, agrégalo cuando llegue ese mes';
+  return '';
+}
+
+/** Deja un pendiente como pago fijo. false si no se guardó. */
+async function crearPagoFijo(p){
+  const eraElPrimero=!RECURRENTES.length;
+  try{
+    const {data,error}=await sb.from('fin_recurrentes').insert({user_id:currentUserId,activo:true,nombre:p.name,monto:p.amount,
+      account_id:accountIdBySlug[p.acc],categoria:p.cat,dia_del_mes:Number(p.date.slice(8,10)),is_income:!!p.isIncome}).select('id');
+    if(error)throw error;
+    if(!data||!data.length)throw new Error('la base no guardó el pago fijo');
+  }catch(e){ registrarErrorDiagnostico('fin_recurrentes (desde pendiente)',e); return false; }
+  await cargarRecurrentes();
+  // Sin pagos fijos previos este mes no estaba marcado: si empieza después, que no se cree también ahora
+  if(eraElPrimero&&cicloDe(p.date)>cicloActual())await marcarMesSembrado(cicloActual());
+  return true;
+}
+
+async function marcarMesSembrado(ciclo){
+  try{
+    const {data,error}=await sb.from('fin_configuracion').select('seeded_months').maybeSingle();
+    if(error)throw error;
+    const meses=(data&&data.seeded_months)||[];
+    if(meses.includes(ciclo))return;
+    const {error:e2}=await sb.from('fin_configuracion').upsert({user_id:currentUserId,seeded_months:[...meses,ciclo],trm:accounts.trm,vehiculos},{onConflict:'user_id'});
+    if(e2)throw e2;
+  }catch(e){ registrarErrorDiagnostico('fin_configuracion (mes sembrado)',e); }
+}
+
 async function desactivarPagoFijo(id){
   const r=RECURRENTES.find(x=>String(x.id)===String(id));
   if(!r||!_listoParaAjustar())return;

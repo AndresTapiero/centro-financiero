@@ -324,10 +324,14 @@ function puenteDelCiclo(ciclo){
   return{...p,saldo,inicio:saldo-p.ingresos-p.gastos-p.tarjetas-p.ahorro-p.otros};
 }
 
-/** Pendientes por pagar que saldrán de las cuentas de gasto diario, en COP. */
+/**
+ * Pendientes por pagar que saldrán de las cuentas de gasto diario, en COP. Solo lo de este ciclo, lo
+ * atrasado y lo que no tiene fecha: restar las cuotas de meses que no han llegado hundía el Libre real.
+ */
 function sumarPendientesDeGastoDiario(){
+  const actual=cicloActual();
   return pendientes
-    .filter(p=>!p.isIncome&&cuentasDeGastoDiario().includes(p.acc))
+    .filter(p=>!p.isIncome&&cuentasDeGastoDiario().includes(p.acc)&&(!p.date||cicloDe(p.date)<=actual))
     .reduce((s,p)=>{
       const meta=ACCOUNTS_META[p.acc];
       if(!meta)return s; // cuenta eliminada
