@@ -50,6 +50,7 @@ const MODALES = {
   'pay-modal':              ()=>resolverPayModal(false),
   'nueva-cuenta-modal':     ()=>resolverNuevaCuentaModal(false),
   'cat-picker-modal':       ()=>cerrarCatPicker(),
+  'filtro-sheet':           ()=>cerrarHojaFiltro(),
   'sel-sheet':              ()=>cerrarHojaSelect(),
   'pend-modal':             ()=>cerrarNuevoPendiente(),
   'fbar-filtros':           ()=>toggleFiltrosMovimientos(false),

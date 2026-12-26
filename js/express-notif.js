@@ -38,40 +38,69 @@ function encabezadoGrupoCategoria(label) {
   return `<div class="cp-grupo">${icono}${esc(texto)}</div>`;
 }
 
-function chipCategoria(valor, actual) {
+function chipElegible(valor, actual) {
   const c = col(valor);
   const activo = valor === actual;
   return `<button type="button" class="cp-chip${activo ? ' activo' : ''}" data-val="${esc(valor)}" onclick="seleccionarCatPicker(this.dataset.val)" aria-pressed="${activo}">
     <span class="cp-punto" style="background:${c}"></span>${esc(scat(valor))}${activo ? '<span class="cp-check">✓</span>' : ''}</button>`;
 }
 
+/** Gasto o ingreso, según el formulario que abrió el selector. */
+function tipoDelSelector(targetId) {
+  if (targetId === 'inp-cat') return document.getElementById('inp-type').value;
+  if (targetId === 'pend-cat') return _pendTipo;
+  if (targetId === 'pf-cat') return document.getElementById('pf-tipo').value;
+  const movido = targetId === 'mover-cat-select' && entries.find(e => e.id === _moverCatId);
+  return movido ? movido.txType : 'gasto';
+}
+
+const _gruposAbiertos = new Set();
+
 function abrirCatPicker(targetId) {
   _catPickerTargetId = targetId;
   const sel = document.getElementById(targetId);
   if (!sel) return;
-  const currentVal = sel.value;
-
-  let html = '';
-  const usadas = categoriasMasUsadas(sel);
-  if (usadas.length >= 3) {
-    html += '<div class="cp-grupo">Más usadas</div><div class="cp-chips">' + usadas.map(v => chipCategoria(v, currentVal)).join('') + '</div>';
-  }
-  for (const group of sel.querySelectorAll('optgroup')) {
-    const visibles = [...group.querySelectorAll('option')].filter(o => o.value === currentVal || !categoriaOculta(o.value));
-    if (!visibles.length) continue;
-    html += encabezadoGrupoCategoria(group.label);
-    html += '<div class="cp-chips">';
-    for (const opt of visibles) html += chipCategoria(opt.value, currentVal);
-    html += '</div>';
-  }
-  document.getElementById('cat-picker-list').innerHTML = html;
+  _gruposAbiertos.clear();
+  const elegida = sel.querySelector(`option[value="${CSS.escape(sel.value)}"]`);
+  if (elegida && elegida.parentElement.label) _gruposAbiertos.add(elegida.parentElement.label);
+  document.getElementById('cat-picker-buscar').value = '';
+  pintarCatPicker();
   const titulo = document.getElementById('cat-picker-titulo');
   if (titulo) titulo.textContent = 'Categoría';
   document.getElementById('cat-picker-modal').style.display = 'flex';
-  // Abrir ya posicionado en la categoría elegida (si no, "Otro" quedaba al final de una lista larga)
-  const marcadas = document.querySelectorAll('#cat-picker-list .cp-chip.activo');
-  const marcada = marcadas[marcadas.length - 1];
-  if (marcada) marcada.scrollIntoView({ block: 'center' });
+}
+
+/** Las más usadas arriba y el resto plegado por familia; al buscar se ven las coincidencias de todas. */
+function pintarCatPicker() {
+  const sel = document.getElementById(_catPickerTargetId);
+  if (!sel) return;
+  const actual = sel.value, tipo = tipoDelSelector(_catPickerTargetId);
+  const plano = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const q = plano(document.getElementById('cat-picker-buscar').value.trim());
+  const sirve = v => v === actual || (categoriaSirvePara(v, tipo) && !categoriaOculta(v));
+  const grupos = [...sel.querySelectorAll('optgroup')].map(g => ({ label: g.label,
+    cats: [...g.querySelectorAll('option')].map(o => o.value).filter(v => sirve(v) && (!q || plano(v + ' ' + g.label).includes(q))) }))
+    .filter(g => g.cats.length);
+  const chips = lista => '<div class="cp-chips">' + lista.map(v => chipElegible(v, actual)).join('') + '</div>';
+  let html = '';
+  if (!q) {
+    const usadas = categoriasMasUsadas(sel, 24).filter(sirve).slice(0, 6);
+    if (usadas.length >= 3) html += '<div class="cp-grupo">Más usadas</div>' + chips(usadas) + '<div class="cp-grupo">Todas</div>';
+  }
+  // Con una sola familia (los ingresos) no hay nada que plegar
+  html += grupos.map(g => {
+    const abierto = !!q || grupos.length === 1 || _gruposAbiertos.has(g.label);
+    return `<button type="button" class="cp-familia" data-familia="${esc(g.label)}" aria-expanded="${abierto}">${encabezadoGrupoCategoria(g.label)}<span aria-hidden="true">${abierto ? '▾' : '›'}</span></button>` + (abierto ? chips(g.cats) : '');
+  }).join('');
+  document.getElementById('cat-picker-list').innerHTML = html || '<p class="ajuste-nota">Nada coincide</p>';
+}
+
+function clickGrupoCategoria(ev) {
+  const b = ev.target.closest('[data-familia]');
+  if (!b) return;
+  const g = b.dataset.familia;
+  _gruposAbiertos.has(g) ? _gruposAbiertos.delete(g) : _gruposAbiertos.add(g);
+  pintarCatPicker();
 }
 
 function seleccionarCatPicker(value) {

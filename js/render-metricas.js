@@ -62,9 +62,9 @@ function _render(){
   const monthEntries=movimientosVisibles(); // el ciclo seleccionado, o todo si "Todos los meses" está activo
   const {gastos,bycat}=calcularResumenMes(currentMonth); // misma fuente que la pestaña Métricas
 
-  let monthEntriesFiltradas=filterAccount==='todas'?monthEntries:monthEntries.filter(e=>e.acc===filterAccount);
+  let monthEntriesFiltradas=monthEntries.filter(e=>pasaCuenta(e.acc));
   if(filterType!=='todos')monthEntriesFiltradas=monthEntriesFiltradas.filter(e=>e.txType===filterType);
-  if(filterCategory!=='todas')monthEntriesFiltradas=monthEntriesFiltradas.filter(e=>e.cat===filterCategory);
+  monthEntriesFiltradas=monthEntriesFiltradas.filter(e=>pasaCategoria(e.cat));
   renderFiltrosChips(monthEntries);
   if(typeof renderAlertaMontos==='function')renderAlertaMontos();
   if(typeof actualizarUtilizacionTarjetas==='function')actualizarUtilizacionTarjetas();
@@ -91,7 +91,7 @@ function _render(){
   // cambiaba también el aspecto de la lista.
   // Paginación: con miles de movimientos pintar todo tarda segundos y pesa en teléfonos.
   // Se muestran por tandas; el subtotal de cada encabezado sigue saliendo de todo el grupo.
-  const firma=[currentMonth,filterAccount,filterType,filterCategory,filterRange,filterAllMonths,sortMode].join('|');
+  const firma=[currentMonth,filterAccounts,filterType,filterCategories,filterRange,filterAllMonths,sortMode].join('|');
   if(firma!==firmaListaMovimientos){ firmaListaMovimientos=firma; limiteMovimientos=TANDA_MOVIMIENTOS; }
   const corte=Math.min(limiteMovimientos,sorted.length);
   const restantes=sorted.length-corte;
