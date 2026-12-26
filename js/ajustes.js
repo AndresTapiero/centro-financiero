@@ -3,7 +3,7 @@
 let _pagoFijoId=null;
 
 function avisarCuentaArchivada(){
-  return customConfirm('Este movimiento es de una cuenta archivada. Para cambiarlo, primero restáurala en el menú de tu cuenta → «Cuentas y pagos fijos».',{soloOk:true});
+  return customConfirm('Este movimiento es de una cuenta archivada. Para cambiarlo, primero restáurala en el menú de tu cuenta → «Mis ajustes».',{soloOk:true});
 }
 
 function _listoParaAjustar(){
@@ -18,6 +18,7 @@ function abrirAjustes(){
   document.getElementById('ajuste-corte').innerHTML=dias;
   document.getElementById('pf-dia').innerHTML=dias;
   document.getElementById('ajuste-corte').value=String(CONFIG.diaCorte);
+  document.getElementById('ajuste-nombre').value=nombreUsuario;
   cerrarPagoFijo();
   pintarAjustes();
   document.getElementById('ajustes-modal').style.display='flex';
@@ -36,6 +37,20 @@ function pintarAjustes(){
     return `<div class="ajuste-item"><span>${esc(m.label)}<small>${m.archivada?'Archivada':_fmtDeCuenta(slug,accounts[slug]||0)}</small></span>
       <span class="ajuste-acciones"><button type="button" onclick="${m.archivada?'restaurarCuenta':'archivarCuenta'}('${slug}')">${m.archivada?'Restaurar':'Archivar'}</button></span></div>`;
   }).join('')||'<p class="ajuste-nota">Aún no tienes cuentas.</p>';
+}
+
+// ─── Nombre ─────────────────────────────────────────────────────────────────
+
+async function guardarNombre(){
+  const nombre=String(document.getElementById('ajuste-nombre').value).trim();
+  if(!nombre){ toastError('Escribe tu nombre'); return; }
+  if(!_listoParaAjustar())return;
+  try{
+    const {error}=await sb.auth.updateUser({data:{nombre}});
+    if(error)throw error;
+  }catch(e){ registrarErrorDiagnostico('cuenta (nombre)',e); toastError('No se guardó el nombre'); return; }
+  pintarSaludo(nombre);
+  avisarGuardado('✓ Nombre guardado');
 }
 
 // ─── Día en que empieza el mes ──────────────────────────────────────────────
