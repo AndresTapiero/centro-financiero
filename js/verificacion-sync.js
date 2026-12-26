@@ -37,25 +37,10 @@ async function syncNow(){
       resA=data;
       // Cero filas cuando ya había cuentas es una lectura rara (sesión caída): no se aplica
       if(!resA.length&&Object.keys(accountIdBySlug).length)throw new Error('la base no devolvió tus cuentas');
-      const trmPrevia=accounts.trm; // la conservamos: el accounts={} de abajo la borra
-      accounts={};
-      resA.forEach(row=>{
-        accounts[row.slug]=Number(row.balance);
-        accountIdBySlug[row.slug]=row.id;
-        if(row.is_dynamic){
-          ACCOUNTS_META[row.slug]={label:row.label,currency:row.currency,type:row.account_type};
-          dynamicAccounts[row.slug]={label:row.label,currency:row.currency};
-        }
-      });
-      aplicarPerfil(resA.map(r=>r.slug)); marcarPerfil();
-      const {data:cfg}=await sb.from('fin_configuracion').select('trm,vehiculos').maybeSingle();
-      if(cfg){
-        accounts.trm=Number(cfg.trm);
-        if(cfg.vehiculos&&cfg.vehiculos.length)vehiculos=cfg.vehiculos;
-      }
-      // Misma guardia que loadData(): sin TRM, todo lo que multiplica por ella (patrimonio, saldo
-      // libre, metas, ARQ/Ontop) se vuelve NaN en pantalla.
-      if(!accounts.trm||isNaN(accounts.trm))accounts.trm=trmPrevia&&!isNaN(trmPrevia)?trmPrevia:4000;
+      cargarCuentasDesdeFilas(resA);
+      await cargarConfiguracion(); // si falla, se conserva la configuración anterior
+      await cargarRecurrentes();
+      pintarCuentas();
     }catch(e){ resA=null; registrarErrorDiagnostico('fin_accounts (sync)',e); }
 
     let resE=null;
@@ -79,6 +64,7 @@ async function syncNow(){
     try{
       const {data:topes,error:errTopes}=await sb.from('fin_presupuesto_topes').select('*');
       if(errTopes)throw errTopes;
+      reiniciarTopes();
       (topes||[]).forEach(t=>{ CAPS[t.categoria]=Number(t.tope); });
     }catch(e){ registrarErrorDiagnostico('fin_presupuesto_topes (sync)',e); }
 

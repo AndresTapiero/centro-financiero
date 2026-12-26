@@ -195,9 +195,9 @@ test('con las dos patas: Ingresos − Gastos − Apartado = Disponible', () => {
   set('entries', [
     {id:'s1',date:'2026-08-26',name:'Salario',amount:4500000,cat:'Ingreso · Salario',acc:'debito',txType:'ingreso'},
     ORIGEN, DESTINO,
-    {id:'a1',date:'2026-09-05',name:'Arriendo',amount:1630000,cat:'Arriendo',acc:'debito',txType:'gasto'},
+    {id:'a1',date:'2026-09-05',name:'Arriendo',amount:1500000,cat:'Arriendo',acc:'debito',txType:'gasto'},
   ]);
-  set('accounts', {nequi:0,debito:1870000,nu:0,lulo:1000000,arq:0,ontop:0,trm:3596,davtc:0,rappitc:0});
+  set('accounts', {nequi:0,debito:2000000,nu:0,lulo:1000000,arq:0,ontop:0,trm:3596,davtc:0,rappitc:0});
   const e = src.__eval('entries').filter(x => cicloDe(x.date) === '2026-09');
   const ing = e.filter(esIngresoReal).reduce((s,x)=>s+x.amount,0);
   const gas = e.filter(esGastoReal).reduce((s,x)=>s+x.amount,0);

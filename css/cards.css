@@ -202,7 +202,7 @@
 .cuota-datos span.atrasada{color:var(--danger)}
 .cuota-fila .prest-cobrar{min-height:44px;padding:0 16px}
 
-/* Perfil: lo escrito para el dueño de la app no lo ve nadie más */
-.sin-fabrica .solo-propio{display:none!important}
+/* Secciones que solo aparecen si el usuario tiene ese tipo de cuenta */
+body:not(.con-tarjetas) .solo-tarjetas,body:not(.con-emergencia) .solo-emergencia,body:not(.con-dolares) .solo-dolares{display:none!important}
 .solo-sin-cuentas{display:none}
 .sin-cuentas .solo-sin-cuentas{display:block}

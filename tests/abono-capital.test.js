@@ -48,7 +48,7 @@ test('el origen no puede ser otra tarjeta ni una cuenta en dólares', () => {
 
 console.log('\nestadoPagoMinimo (el abono solo se habilita después del pago mínimo):');
 const hoy = () => src.__eval('todayStr()');
-const pago = (name, extra={}) => ({ id: Math.random(), date: hoy(), name, amount: 785246, cat: 'Pago Deuda', acc: 'debito', txType: 'gasto', ...extra });
+const pago = (name, extra={}) => ({ id: Math.random(), date: hoy(), name, amount: 700000, cat: 'Pago Deuda', acc: 'debito', txType: 'gasto', ...extra });
 test('tarjetaDePago reconoce la tarjeta por el nombre', () => {
   assert(tarjetaDePago('Pago mínimo Davivienda TC'), 'davtc');
   assert(tarjetaDePago('Pago Rappi Card'), 'rappitc');
@@ -72,7 +72,7 @@ test('un abono previo no cuenta como pago mínimo', () => {
 });
 test('si el pendiente del pago sigue ahí, todavía no está hecho', () => {
   set('entries', [pago('Pago mínimo Davivienda TC')]);
-  set('pendientes', [{ id: 1, name: 'Pago mínimo Davivienda TC', amount: 785246, cat: 'Pago Deuda', acc: 'debito', isIncome: false }]);
+  set('pendientes', [{ id: 1, name: 'Pago mínimo Davivienda TC', amount: 700000, cat: 'Pago Deuda', acc: 'debito', isIncome: false }]);
   const e = estadoPagoMinimo('davtc');
   assert(e.hecho, false); assert(e.pendienteSinPagar.name, 'Pago mínimo Davivienda TC');
 });

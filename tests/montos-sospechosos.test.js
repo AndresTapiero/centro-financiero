@@ -16,7 +16,7 @@ test('270.000 en ARQ (dólares) es sospechoso: serían ~$972M', ()=>{
 });
 test('un salario normal en dólares no lo es', ()=>eq(montoSospechoso(mov({acc:'ontop',amount:2675,txType:'ingreso'})),false));
 test('el mismo 270.000 marcado como pesos ya no lo es', ()=>eq(montoSospechoso(mov({acc:'arq',amount:270000,currency:'COP'})),false));
-test('un arriendo en pesos no lo es', ()=>eq(montoSospechoso(mov({acc:'debito',amount:1630000})),false));
+test('un arriendo en pesos no lo es', ()=>eq(montoSospechoso(mov({acc:'debito',amount:1500000})),false));
 test('80 millones en una cuenta en pesos sí lo es', ()=>eq(montoSospechoso(mov({acc:'debito',amount:80000000})),true));
 test('los ajustes de saldo no se marcan', ()=>eq(montoSospechoso(mov({acc:'arq',amount:500000,cat:'[Ajuste de saldo]'})),false));
 

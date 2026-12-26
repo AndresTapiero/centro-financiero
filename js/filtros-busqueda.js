@@ -112,13 +112,12 @@ function clickChipFiltro(ev,grupo){
   render();
 }
 
-const COLOR_CUENTA={nequi:'#C147E9',debito:'#EF4444',nu:'#8A05BE',lulo:'#0E9F6E',arq:'#1B7A4D',ontop:'#14B8A6',davtc:'#DC2626',rappitc:'#FF8C42'};
 const CHIPS_VISIBLES=5; // el resto se elige desde la hoja "Ver todas", con buscador
 
 function chipCuenta(slug,conteo){
   const m=ACCOUNTS_META[slug];
   const act=filterAccount===slug?' active':'';
-  return `<button class="fchip${act}" data-v="${esc(slug)}"><span class="fdot" style="background:${COLOR_CUENTA[slug]||'#6B7280'}">${esc(m.label.charAt(0).toUpperCase())}</span>${esc(m.label)}${conteo?` <span class="fcount">${conteo}</span>`:''}</button>`;
+  return `<button class="fchip${act}" data-v="${esc(slug)}"><span class="fdot" style="background:${esc(m.color||'#6B7280')}">${esc(m.label.charAt(0).toUpperCase())}</span>${esc(m.label)}${conteo?` <span class="fcount">${conteo}</span>`:''}</button>`;
 }
 function chipCategoria(cat,conteo){
   const act=filterCategory===cat?' active':'';
@@ -373,9 +372,10 @@ function toggleBudgetDetail(detailId){
 async function updateCap(el){
   const cat=el.dataset.cat;
   const nuevoValor=Math.round(parseNum(el.value)); // los topes son pesos enteros: evita que "800,5" derive a 8005 en el siguiente blur
-  if(!nuevoValor||nuevoValor<=0){ el.value=CAPS[cat].toLocaleString('es-CO'); return; }
+  const previo=()=>CAPS[cat]?CAPS[cat].toLocaleString('es-CO'):'';
+  if(!nuevoValor||nuevoValor<=0){ el.value=previo(); return; }
   if(nuevoValor===CAPS[cat]){ el.value=nuevoValor.toLocaleString('es-CO'); return; }
-  if(!exigirInternet('cambiar un tope')){ el.value=CAPS[cat].toLocaleString('es-CO'); return; }
+  if(!exigirInternet('cambiar un tope')){ el.value=previo(); return; }
   CAPS[cat]=nuevoValor;
   el.value=nuevoValor.toLocaleString('es-CO');
   if(currentUserId){
@@ -451,34 +451,4 @@ function updateEntriesSummary(){
   // balanceEl.textContent=fmtCOP(balance);
   // balanceEl.style.color=balance>=0?'var(--accent)':'var(--danger)';
 }
-// Montos que ajustaste a mano para los próximos ciclos: {nombre: monto}. Mandan sobre `amount` de abajo.
-let recurrentesMontos={};
-const CLAVE_RECURRENTES_LOCAL='cf_recurrentes_montos';
-/** Monto con el que se siembra un recurrente en el ciclo nuevo: el que ajustaste, o el de fábrica. */
-function montoRecurrente(r){
-  const v=recurrentesMontos[r.name];
-  return (typeof v==='number'&&v>0)?v:r.amount;
-}
-/** Día del ciclo en que se siembra un recurrente: el que fijaste a mano o el de fábrica. Se guarda junto a los montos con la clave '__dia__<nombre>'. */
-function diaRecurrente(r){
-  const v=recurrentesMontos['__dia__'+r.name];
-  return (typeof v==='number'&&v>=1&&v<=31)?v:r.day;
-}
-/** Cuenta con la que se siembra un recurrente: la que fijaste a mano ('__acc__<nombre>', solo si aún existe) o la de fábrica. */
-function cuentaRecurrente(r){
-  const v=recurrentesMontos['__acc__'+r.name];
-  return (typeof v==='string'&&ACCOUNTS_META[v])?v:r.acc;
-}
-const RECURRENTES=[
-  {name:'Salario',amount:2675,acc:'ontop',cat:'Ingreso · Salario',day:26,isIncome:true},
-  {name:'Arriendo',amount:1630000,acc:'debito',cat:'Otro',day:3},
-  {name:'Salud Andrés (EPS)',amount:615500,acc:'debito',cat:'Salud',day:3},
-  {name:'Pago mínimo Davivienda TC',amount:785246,acc:'debito',cat:'Pago Deuda',day:10},
-  {name:'Pago Rappi Card',amount:1477710,acc:'debito',cat:'Pago Deuda',day:10},
-  {name:'CapCut (suscripción)',amount:29900,acc:'rappitc',cat:'Suscripciones',day:6},
-  {name:'Google One (suscripción)',amount:44900,acc:'rappitc',cat:'Suscripciones',day:23},
-  {name:'Spotify (suscripción)',amount:30500,acc:'davtc',cat:'Suscripciones',day:29},
-  {name:'Anthropic (Claude API)',amount:20,acc:'ontop',cat:'Suscripciones',day:29},
-  {name:'Fondo de emergencia (aporte)',amount:300000,acc:'debito',cat:'Otro',day:5},
-];
 

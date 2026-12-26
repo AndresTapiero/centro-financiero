@@ -3,3 +3,6 @@ outputs/
 .DS_Store
 .styles.css.bak
 js/.index.html.bak
+
+# Archivos con datos personales: nunca se suben
+privado/

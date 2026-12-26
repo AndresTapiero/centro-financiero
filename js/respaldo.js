@@ -2,7 +2,7 @@ async function sendSummary(){
   const {bycat,total}=calcularResumenMes(currentMonth); // antes leía window._bycat/_total
   const lines=Object.entries(bycat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`${c}: ${fmtCOP(v)}`).join(' | ');
   const debtTotal=calcularDeudaTotal();
-  const resumen=`Analiza mis movimientos del mes. Total gastado: ${fmtCOP(total)} en ${entries.length} registros. Por categoría: ${lines}. Cuentas — ${Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito').map(k=>`${ACCOUNTS_META[k].label}: ${ACCOUNTS_META[k].currency==='USD'?fmtUSD(accounts[k]):fmtCOP(accounts[k])}`).join(', ')}. Deuda total: ${fmtCOP(debtTotal)}${perfilPropio?` (Davivienda ${fmtCOP(accounts.davtc)}, Rappi ${fmtCOP(accounts.rappitc)})`:''}. Dame tu análisis como estratega financiero.`;
+  const resumen=`Analiza mis movimientos del mes. Total gastado: ${fmtCOP(total)} en ${entries.length} registros. Por categoría: ${lines}. Cuentas — ${Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito').map(k=>`${ACCOUNTS_META[k].label}: ${ACCOUNTS_META[k].currency==='USD'?fmtUSD(accounts[k]):fmtCOP(accounts[k])}`).join(', ')}. Deuda total: ${fmtCOP(debtTotal)}. Dame tu análisis como estratega financiero.`;
   const btn=document.querySelector('.btn-analyze');
   const textoOriginal=btn?btn.textContent:'';
   try{
@@ -40,7 +40,7 @@ async function exportarRespaldo(){
   const respaldo={
     fecha_exportacion:new Date().toISOString(),
     entries,accounts,pendientes,goals,dynamicAccounts,vehiculos,prestamos,
-    caps_overrides:Object.fromEntries(Object.keys(CAPS).filter(c=>CAPS[c]!==CAPS_DEFAULT[c]).map(c=>[c,CAPS[c]]))
+    topes:CAPS,pagos_fijos:RECURRENTES,configuracion:CONFIG
   };
   const jsonTexto=JSON.stringify(respaldo,null,2);
 
@@ -85,7 +85,7 @@ async function guardarConVerificacion(){
     resultados.accounts=await guardarCuentasSupabase();
     resultados.configuracion=await (async()=>{
       try{
-        const {error}=await sb.from('fin_configuracion').upsert({user_id:currentUserId,trm:accounts.trm,vehiculos:vehiculos&&vehiculos.length?vehiculos:['Moto']},{onConflict:'user_id'});
+        const {error}=await sb.from('fin_configuracion').upsert({user_id:currentUserId,trm:accounts.trm,vehiculos},{onConflict:'user_id'});
         if(error)throw error;
         return true;
       }catch(e){ registrarErrorDiagnostico('fin_configuracion (verificación)',e); return false; }
@@ -93,7 +93,7 @@ async function guardarConVerificacion(){
     resultados.topes=await (async()=>{
       try{
         const filas=Object.keys(CAPS).map(categoria=>({user_id:currentUserId,categoria,tope:CAPS[categoria]}));
-        const {error}=await sb.from('fin_presupuesto_topes').upsert(filas,{onConflict:'user_id,categoria'});
+        const {error}=filas.length?await sb.from('fin_presupuesto_topes').upsert(filas,{onConflict:'user_id,categoria'}):{};
         if(error)throw error;
         return true;
       }catch(e){ registrarErrorDiagnostico('fin_presupuesto_topes (verificación)',e); return false; }

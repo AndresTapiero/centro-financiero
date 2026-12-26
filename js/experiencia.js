@@ -206,10 +206,10 @@ function revisarMetasCumplidas(recienCargado){
   if(!_metasCargadas)return;
   const cumplidas=goals.filter(g=>g.id&&datosMeta(g).cumplida).map(g=>String(g.id));
   let previas=null;
-  try{ previas=JSON.parse(localStorage.getItem(CLAVE_CELEBRADAS)); }catch(e){}
+  try{ previas=JSON.parse(localStorage.getItem(claveUsuario(CLAVE_CELEBRADAS))); }catch(e){}
   // Se acumulan: una meta que baja del objetivo y vuelve a subir no se celebra otra vez
   const vistas=[...new Set([...(Array.isArray(previas)?previas:[]),...cumplidas])];
-  try{ localStorage.setItem(CLAVE_CELEBRADAS,JSON.stringify(vistas)); }catch(e){}
+  try{ localStorage.setItem(claveUsuario(CLAVE_CELEBRADAS),JSON.stringify(vistas)); }catch(e){}
   if(!Array.isArray(previas))return; // primera vez en este dispositivo: no celebrar lo viejo
   const nueva=cumplidas.find(id=>!previas.includes(id));
   if(nueva)celebrarMeta(goals.find(g=>String(g.id)===nueva));

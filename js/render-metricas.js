@@ -211,7 +211,7 @@ function _render(){
       }).join('');
       return `<div class="budget-row">
         <button type="button" class="pre-fila" onclick="toggleBudgetDetail('${detailId}')"><span class="pre-linea"><span class="budget-name">${iconoCategoria(cat,'#fff')}${esc(cat)} <span id="${detailId}-arrow" class="pre-flecha">▾</span></span><strong>${fmtCOP(bycat[cat])}</strong></span></button>
-        <div id="${detailId}" class="pre-detalle" style="display:none">${comprasHTML}</div>
+        <div id="${detailId}" class="pre-detalle" style="display:none"><label class="pre-tope">Ponle un tope mensual <span>$ <input type="text" inputmode="numeric" class="cap-edit-input" data-cat="${cat.replace(/"/g,'&quot;')}" value="" oninput="formatearInputMonto(this)" onblur="updateCap(this)"></span></label>${comprasHTML}</div>
       </div>`;
     }).join('');
     sinTopeHTML=`<div class="budget-row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)">
@@ -245,6 +245,8 @@ function renderMetrics(){
   document.getElementById('m-pct').style.color=pct>85?'var(--danger)':pct>65?'var(--warn)':'var(--accent)';
   const debtTotal=calcularDeudaTotal();
   document.getElementById('m-debt').textContent=fmtCOP(debtTotal);
+  const debtSub=document.getElementById('m-debt-sub');
+  if(debtSub)debtSub.textContent=cuentasDeCredito().map(k=>ACCOUNTS_META[k].label).join(' + ')||'Sin tarjetas';
 
   const sorted=Object.entries(bycat).sort((a,b)=>b[1]-a[1]).filter(([c,v])=>v>0);
   const sum=sorted.reduce((s,[c,v])=>s+v,0)||1;
@@ -263,16 +265,7 @@ function renderMetrics(){
     return `<div class="legend-row"><div class="legend-dot" style="background:${col(cat)}"></div><span class="legend-name">${esc(scat(cat))}${cat.includes(' · ')?` <span class="legend-grupo">${esc(cat.split(' · ')[0])}</span>`:''}</span><span class="legend-val">${pct}% · ${fmtCOP(val)}</span></div>`;
   }).join('')||'<div style="color:var(--text3);font-size:13px">Sin datos aún</div>';
 
-  const davPct=Math.max(0,Math.min(100,Math.round((1-accounts.davtc/DEBT_ORIGINAL.davtc)*100)));
-  const rappiPct=Math.max(0,Math.min(100,Math.round((1-accounts.rappitc/DEBT_ORIGINAL.rappitc)*100)));
-  document.getElementById('dp-dav-pct').textContent=davPct+'% pagado';
-  document.getElementById('dp-dav-fill').style.width=davPct+'%';
-  document.getElementById('dp-dav-current').textContent='Actual: '+fmtCOP(accounts.davtc);
-  document.getElementById('dp-dav-original').textContent='Pico: '+fmtCOP(DEBT_ORIGINAL.davtc);
-  document.getElementById('dp-rappi-pct').textContent=rappiPct+'% pagado';
-  document.getElementById('dp-rappi-fill').style.width=rappiPct+'%';
-  document.getElementById('dp-rappi-current').textContent='Actual: '+fmtCOP(accounts.rappitc);
-  document.getElementById('dp-rappi-original').textContent='Pico: '+fmtCOP(DEBT_ORIGINAL.rappitc);
+  renderDeudaPagada();
 
   renderCostosFinancieros();
   renderMonthComparison();
@@ -371,38 +364,40 @@ function renderRegla503020(){
   }
 }
 
+/** Cuánto se ha bajado cada tarjeta respecto a su deuda más alta. */
+function renderDeudaPagada(){
+  const el=document.getElementById('deuda-pagada-lista');
+  if(!el)return;
+  el.innerHTML=cuentasDeCredito().filter(k=>ACCOUNTS_META[k].deudaPico>0).map(k=>{
+    const m=ACCOUNTS_META[k], deuda=accounts[k]||0;
+    const pct=Math.max(0,Math.min(100,Math.round((1-deuda/m.deudaPico)*100)));
+    return `<div class="debt-progress"><div class="debt-top"><span class="debt-name">${esc(m.label)}</span><span>${pct}% pagado</span></div>
+      <div class="debt-track"><div class="debt-fill" style="width:${pct}%"></div></div>
+      <div class="debt-nums"><span>Actual: ${fmtCOP(deuda)}</span><span>Pico: ${fmtCOP(m.deudaPico)}</span></div></div>`;
+  }).join('');
+}
+
 /** % del cupo aprobado usado en cada tarjeta, con semáforo: <30% sano, 30-70% vigilar,
  *  >70% afecta el historial crediticio (regla estándar de utilización de crédito). */
 function renderUtilizacionCupo(){
-  const tarjetas=[
-    {acc:'davtc',pctId:'util-dav-pct',fillId:'util-dav-fill',currentId:'util-dav-current',limiteId:'util-dav-limite'},
-    {acc:'rappitc',pctId:'util-rappi-pct',fillId:'util-rappi-fill',currentId:'util-rappi-current',limiteId:'util-rappi-limite'},
-  ];
-  if(!document.getElementById(tarjetas[0].pctId))return;
-
-  const colorUtilizacion=pct=>pct>70?'var(--danger)':pct>30?'var(--warn)':'var(--safe)';
+  const el=document.getElementById('util-lista');
+  if(!el)return;
+  const color=pct=>pct>70?'var(--danger)':pct>30?'var(--warn)':'var(--safe)';
+  const conCupo=cuentasDeCredito().filter(k=>ACCOUNTS_META[k].cupo>0);
   let deudaTotal=0,cupoTotal=0;
-
-  tarjetas.forEach(({acc,pctId,fillId,currentId,limiteId})=>{
-    const deuda=accounts[acc]||0;
-    const cupo=CREDIT_LIMITS[acc]||0;
-    const pct=cupo>0?Math.min(100,Math.round(deuda/cupo*100)):0;
-    const color=colorUtilizacion(pct);
-    document.getElementById(pctId).textContent=pct+'%';
-    document.getElementById(pctId).style.color=color;
-    document.getElementById(fillId).style.width=pct+'%';
-    document.getElementById(fillId).style.background=color;
-    document.getElementById(currentId).textContent=fmtCOP(deuda);
-    document.getElementById(limiteId).textContent='Cupo: '+fmtCOP(cupo);
-    deudaTotal+=deuda;
-    cupoTotal+=cupo;
-  });
-
+  el.innerHTML=conCupo.map(k=>{
+    const m=ACCOUNTS_META[k], deuda=accounts[k]||0;
+    const pct=Math.min(100,Math.round(deuda/m.cupo*100));
+    deudaTotal+=deuda; cupoTotal+=m.cupo;
+    return `<div class="debt-progress"><div class="debt-top"><span class="debt-name">${esc(m.label)}</span><span style="color:${color(pct)}">${pct}%</span></div>
+      <div class="debt-track"><div class="debt-fill" style="width:${pct}%;background:${color(pct)}"></div></div>
+      <div class="debt-nums"><span>${fmtCOP(deuda)}</span><span>Cupo: ${fmtCOP(m.cupo)}</span></div></div>`;
+  }).join('')||'<div style="color:var(--text3);font-size:13px">Aún no registras el cupo de tus tarjetas.</div>';
   const pctTotal=cupoTotal>0?Math.min(100,Math.round(deudaTotal/cupoTotal*100)):0;
   const totalEl=document.getElementById('util-total-pct');
   if(totalEl){
     totalEl.textContent=pctTotal+'%';
-    totalEl.style.color=colorUtilizacion(pctTotal);
+    totalEl.style.color=color(pctTotal);
   }
 }
 
@@ -419,8 +414,10 @@ function renderGastoTarjetasCategoria(){
     labelEl.textContent=monthNames[parseInt(mo)-1]+' '+y;
   }
 
+  const nombres=document.getElementById('credit-cat-nombres');
+  if(nombres)nombres.textContent=cuentasDeCredito().map(k=>ACCOUNTS_META[k].label).join(' y ');
   const monthEntries=entries.filter(e=>cicloDe(e.date)===currentMonth);
-  const cargos=monthEntries.filter(e=>e.txType==='gasto'&&['davtc','rappitc'].includes(e.acc)&&e.cat!=='Transferencia'&&e.cat!=='[Ajuste de saldo]'&&e.cat!=='Pago Deuda');
+  const cargos=monthEntries.filter(e=>e.txType==='gasto'&&cuentasDeCredito().includes(e.acc)&&e.cat!=='Transferencia'&&e.cat!=='[Ajuste de saldo]'&&e.cat!=='Pago Deuda');
 
   if(cargos.length===0){
     el.innerHTML='<div class="empty" style="padding:1.5rem">No has comprado con tarjeta en este ciclo.</div>';
@@ -808,7 +805,10 @@ function renderCategoryTrend(){
 function renderEmergencyGrowth(){
   const monthNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
   const nuByMonth={};
-  entries.filter(e=>e.acc==='nu').forEach(e=>{
+  const fondo=cuentasDeEmergencia();
+  const nombreFondo=fondo.map(k=>ACCOUNTS_META[k].label).join(' y ');
+  const saldo=saldoEmergencia();
+  entries.filter(e=>fondo.includes(e.acc)).forEach(e=>{
     const m=cicloDe(e.date);
     const signo=e.txType==='ingreso'?1:-1;
     nuByMonth[m]=(nuByMonth[m]||0)+(signo*e.amount);
@@ -816,12 +816,12 @@ function renderEmergencyGrowth(){
   const meses=Object.keys(nuByMonth).sort();
   const container=document.getElementById('emergency-growth');
   if(meses.length===0){
-    container.innerHTML=`<div style="color:var(--text3);font-size:13px">Aún no hay movimientos registrados en Nu cajitas este período.</div>
-      <div style="margin-top:10px"><strong>Saldo actual:</strong> ${fmtCOP(accounts.nu)}</div>`;
+    container.innerHTML=`<div style="color:var(--text3);font-size:13px">Aún no hay movimientos registrados en ${esc(nombreFondo)} este período.</div>
+      <div style="margin-top:10px"><strong>Saldo actual:</strong> ${fmtCOP(saldo)}</div>`;
     return;
   }
-  const meta=7000000;
-  const pct=Math.min(100,Math.round(accounts.nu/meta*100));
+  const meta=CONFIG.metaEmergencia;
+  const pct=meta?Math.min(100,Math.round(saldo/meta*100)):0;
   let html=meses.map(m=>{
     const [y,mo]=m.split('-');
     const val=nuByMonth[m];
@@ -830,9 +830,9 @@ function renderEmergencyGrowth(){
     return `<div style="display:flex;justify-content:space-between"><span>${monthNames[parseInt(mo)-1]} ${y}</span><span style="color:${color};font-family:var(--mono)">${signo}${fmtCOP(val)}</span></div>`;
   }).join('');
   html+=`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
-    <div style="display:flex;justify-content:space-between;margin-bottom:6px"><strong>Saldo actual</strong><span style="font-family:var(--mono)">${fmtCOP(accounts.nu)}</span></div>
-    <div class="debt-track"><div class="debt-fill" style="width:${pct}%"></div></div>
-    <div style="font-size:12px;color:var(--text3);margin-top:4px;text-align:right">${pct}% de la meta ($7,000,000)</div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px"><strong>Saldo actual</strong><span style="font-family:var(--mono)">${fmtCOP(saldo)}</span></div>
+    ${meta?`<div class="debt-track"><div class="debt-fill" style="width:${pct}%"></div></div>
+    <div style="font-size:12px;color:var(--text3);margin-top:4px;text-align:right">${pct}% de la meta (${fmtCOP(meta)})</div>`:''}
   </div>`;
   container.innerHTML=html;
 }

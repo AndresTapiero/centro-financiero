@@ -181,6 +181,7 @@ async function deletePendiente(id){
 function onPendAccountChange(){
   const acc=document.getElementById('pend-account').value;
   const meta=ACCOUNTS_META[acc];
+  if(!meta)return;
   const amountInp=document.getElementById('pend-amount');
   setAmountInputMode(amountInp,meta.currency==='USD','0');
   const nota=document.getElementById('pend-monto-nota');
@@ -228,9 +229,7 @@ function editPendiente(id){
   const rec=RECURRENTES.find(r=>r.name===p.name);
   const fila=document.getElementById('edit-pendiente-recordar-fila');
   if(rec||siguientes.length){
-    const tieneMonto=!!rec&&typeof recurrentesMontos[rec.name]==='number';
-    const tieneDia=!!rec&&typeof recurrentesMontos['__dia__'+rec.name]==='number';
-    document.getElementById('edit-pendiente-recordar').checked=tieneMonto||tieneDia;
+    document.getElementById('edit-pendiente-recordar').checked=false;
     document.getElementById('edit-pendiente-recordar-texto').textContent=siguientes.length&&!rec
       ?`Aplicar también a los ${siguientes.length} ${siguientes.length===1?'mes siguiente':'meses siguientes'}`
       :'Aplicar también a los meses siguientes';
@@ -287,24 +286,24 @@ async function resolverEditPendienteModal(confirmado){
     toastError('No se guardó el cambio. El pendiente sigue como estaba.');
     return;
   }
-  // Para los ciclos que vienen: dejar este monto y día, o volver a los de fábrica si desmarcaste la casilla
-  if(rec){
-    const kM=rec.name, kD='__dia__'+rec.name;
-    const kA='__acc__'+rec.name;
-    const habia=typeof recurrentesMontos[kM]==='number'||typeof recurrentesMontos[kD]==='number'||typeof recurrentesMontos[kA]==='string';
-    if(aplicar){
-      recurrentesMontos[kM]=nuevoMonto;
-      // El día solo se fija si lo cambiaste en esta edición (si no, un día de fábrica quedaría congelado sin querer)
-      if(dia&&fechaAntes&&dia!==Number(fechaAntes.slice(8,10)))recurrentesMontos[kD]=dia;
-      // Igual con la cuenta: solo si la cambiaste respecto a la que tenía este pendiente
-      if(nuevaCuenta!==cuentaAntes)recurrentesMontos[kA]=nuevaCuenta;
-    }else if(habia){
-      delete recurrentesMontos[kM]; delete recurrentesMontos[kD]; delete recurrentesMontos[kA];
-    }else return;
-    const enNube=await guardarRecurrentesMontos();
-    const fmtR=ACCOUNTS_META[p.acc]&&ACCOUNTS_META[p.acc].currency==='USD'?fmtUSD:fmtCOP;
-    if(enNube)avisarGuardado(aplicar?`✓ Los próximos meses: ${fmtR(nuevoMonto)}${dia?`, día ${dia}`:''}`:'✓ Los próximos meses vuelven al monto original');
-    else toastError('Quedó solo en este celular: falta correr sql/recurrentes-montos.sql en Supabase.');
+  // Para los ciclos que vienen: se actualiza el pago fijo
+  if(rec&&aplicar){
+    const cambios={monto:nuevoMonto};
+    // Día y cuenta solo si los cambiaste en esta edición
+    if(dia&&fechaAntes&&dia!==Number(fechaAntes.slice(8,10)))cambios.dia_del_mes=dia;
+    if(nuevaCuenta!==cuentaAntes)cambios.account_id=accountIdBySlug[nuevaCuenta];
+    try{
+      const {error}=await sb.from('fin_recurrentes').update(cambios).eq('id',rec.id);
+      if(error)throw error;
+      rec.amount=nuevoMonto;
+      if(cambios.dia_del_mes)rec.day=cambios.dia_del_mes;
+      if(cambios.account_id)rec.acc=nuevaCuenta;
+      const fmtR=ACCOUNTS_META[p.acc]&&ACCOUNTS_META[p.acc].currency==='USD'?fmtUSD:fmtCOP;
+      avisarGuardado(`✓ Los próximos meses: ${fmtR(nuevoMonto)}${dia?`, día ${dia}`:''}`);
+    }catch(e){
+      registrarErrorDiagnostico('fin_recurrentes (editar)',e);
+      toastError('Cambió solo este mes: no se pudo guardar para los siguientes.');
+    }
   }
 }
 
@@ -349,7 +348,7 @@ async function payPendiente(id){
   if(meta.type==='credito'){ accounts[accFinal]=redondear3(accounts[accFinal]+(sign*montoVigente)); }
   else{ accounts[accFinal]=redondear3(accounts[accFinal]-(sign*montoVigente)); }
 
-  // "Pago Deuda" paga UNA tarjeta usando el dinero de OTRA cuenta (normalmente Davivienda) — son dos
+  // "Pago Deuda" paga UNA tarjeta usando el dinero de OTRA cuenta (una cuenta de gasto) — son dos
   // cuentas distintas. Lo de arriba ya descontó de dónde sale el dinero; esto además baja la deuda
   // de la tarjeta específica, detectada por el nombre del pendiente (sin agregar un campo nuevo).
   if(p.cat==='Pago Deuda'&&!p.isIncome){
@@ -551,7 +550,7 @@ async function doTransfer(){
   let okTrm=true;
   try{
     const {error}=await sb.from('fin_configuracion').upsert(
-      {user_id:currentUserId,trm:accounts.trm,vehiculos:vehiculos&&vehiculos.length?vehiculos:['Moto']},
+      {user_id:currentUserId,trm:accounts.trm,vehiculos},
       {onConflict:'user_id'}
     );
     if(error)throw error;
@@ -588,12 +587,14 @@ function calcularAbono({tarjeta,origen,monto}){
   return{error:null,metaT,metaO,monto,deuda,deudaNueva:redondear3(deuda-monto)};
 }
 
-/** Qué tarjeta paga un pago por su nombre ("Pago mínimo Davivienda TC" → davtc). Sin campo nuevo en la base. */
+/** Qué tarjeta paga un pago por su nombre ("Pago mínimo Visa Oro TC" → la tarjeta «Visa Oro TC»). */
 function tarjetaDePago(nombre){
-  const n=String(nombre||'');
-  if(n.includes('Davivienda'))return 'davtc';
-  if(n.includes('Rappi'))return 'rappitc';
-  return null;
+  const limpio=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const n=limpio(nombre);
+  const tarjetas=cuentasDeCredito();
+  const clave=k=>limpio(ACCOUNTS_META[k].label).replace(/\b(tc|card|tarjeta|credito|de)\b/g,' ').replace(/\s+/g,' ').trim();
+  return tarjetas.find(k=>n.includes(limpio(ACCOUNTS_META[k].label)))
+    ||tarjetas.find(k=>clave(k)&&n.includes(clave(k)))||null;
 }
 
 /**
@@ -635,7 +636,7 @@ function abrirAbono(tarjeta){
   const sel=document.getElementById('abono-origen');
   const origenes=Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito'&&ACCOUNTS_META[k].currency==='COP');
   sel.innerHTML=origenes.map(k=>`<option value="${k}">${ACCOUNTS_META[k].label} · ${fmtCOP(accounts[k]||0)}</option>`).join('');
-  sel.value=origenes.includes('debito')?'debito':origenes[0];
+  sel.value=origenes.includes(cuentaPrincipal())?cuentaPrincipal():origenes[0];
   document.getElementById('abono-monto').value='';
   document.getElementById('abono-modal').style.display='flex';
   if(navigator.vibrate)try{ navigator.vibrate(12); }catch(e){}
@@ -652,22 +653,21 @@ function abonoUsarTotal(){
  */
 function iniciarGestoAbono(){
   const MS=450, TOLERANCIA=10;
-  document.querySelectorAll('.acc-card[data-abono]').forEach(card=>{
-    const tarjeta=card.dataset.abono;
-    let timer=null,x0=0,y0=0,disparado=false;
-    const cancelar=()=>{ clearTimeout(timer); timer=null; card.classList.remove('abono-presionando'); };
-    card.addEventListener('pointerdown',ev=>{
-      if(ev.button>0)return;
-      disparado=false; x0=ev.clientX; y0=ev.clientY;
-      card.classList.add('abono-presionando');
-      timer=setTimeout(()=>{ disparado=true; cancelar(); if(document.activeElement)document.activeElement.blur(); abrirAbono(tarjeta); },MS);
-    });
-    card.addEventListener('pointermove',ev=>{ if(timer&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>TOLERANCIA)cancelar(); });
-    ['pointerup','pointercancel','pointerleave'].forEach(t=>card.addEventListener(t,cancelar));
-    // Si el gesto abrió la hoja, el "clic" que sigue al soltar no debe enfocar el campo de saldo
-    card.addEventListener('click',ev=>{ if(disparado){ ev.preventDefault(); ev.stopPropagation(); disparado=false; if(document.activeElement)document.activeElement.blur(); } },true);
-    card.addEventListener('contextmenu',ev=>{ ev.preventDefault(); if(!disparado)abrirAbono(tarjeta); });
+  let timer=null,x0=0,y0=0,disparado=false,activa=null;
+  const tarjetaDe=ev=>ev.target.closest&&ev.target.closest('.acc-card[data-abono]');
+  const cancelar=()=>{ clearTimeout(timer); timer=null; if(activa)activa.classList.remove('abono-presionando'); activa=null; };
+  document.addEventListener('pointerdown',ev=>{
+    const card=tarjetaDe(ev);
+    if(ev.button>0||!card)return;
+    disparado=false; x0=ev.clientX; y0=ev.clientY; activa=card;
+    card.classList.add('abono-presionando');
+    timer=setTimeout(()=>{ disparado=true; cancelar(); if(document.activeElement)document.activeElement.blur(); abrirAbono(card.dataset.abono); },MS);
   });
+  document.addEventListener('pointermove',ev=>{ if(timer&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>TOLERANCIA)cancelar(); });
+  ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,cancelar));
+  // Si el gesto abrió la hoja, el "clic" que sigue al soltar no debe enfocar el campo de saldo
+  document.addEventListener('click',ev=>{ if(disparado&&tarjetaDe(ev)){ ev.preventDefault(); ev.stopPropagation(); disparado=false; if(document.activeElement)document.activeElement.blur(); } },true);
+  document.addEventListener('contextmenu',ev=>{ const card=tarjetaDe(ev); if(!card)return; ev.preventDefault(); if(!disparado)abrirAbono(card.dataset.abono); });
 }
 
 async function resolverAbono(confirmado){

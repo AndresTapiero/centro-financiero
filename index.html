@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=bec3bb288c"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=eaa3dbca20"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=bec3bb288c">
-<link rel="stylesheet" href="css/layout.css?v=bec3bb288c">
-<link rel="stylesheet" href="css/hero.css?v=bec3bb288c">
-<link rel="stylesheet" href="css/cards.css?v=bec3bb288c">
-<link rel="stylesheet" href="css/forms.css?v=bec3bb288c">
-<link rel="stylesheet" href="css/buttons.css?v=bec3bb288c">
-<link rel="stylesheet" href="css/entries-list.css?v=bec3bb288c">
-<link rel="stylesheet" href="css/presupuesto.css?v=bec3bb288c">
-<link rel="stylesheet" href="css/metricas.css?v=bec3bb288c">
+<link rel="stylesheet" href="css/tokens.css?v=eaa3dbca20">
+<link rel="stylesheet" href="css/layout.css?v=eaa3dbca20">
+<link rel="stylesheet" href="css/hero.css?v=eaa3dbca20">
+<link rel="stylesheet" href="css/cards.css?v=eaa3dbca20">
+<link rel="stylesheet" href="css/forms.css?v=eaa3dbca20">
+<link rel="stylesheet" href="css/buttons.css?v=eaa3dbca20">
+<link rel="stylesheet" href="css/entries-list.css?v=eaa3dbca20">
+<link rel="stylesheet" href="css/presupuesto.css?v=eaa3dbca20">
+<link rel="stylesheet" href="css/metricas.css?v=eaa3dbca20">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -191,11 +191,7 @@
     <input class="inp" id="express-name" type="text" placeholder="¿En qué?" oninput="suggestCategoryExpress()" autocomplete="off" style="margin-bottom:6px">
     <div id="express-suggest" style="display:none;font-size:12px;color:var(--brand);margin-bottom:8px;padding:5px 10px;background:rgba(43,89,255,.08);border-radius:6px;border:1px solid rgba(43,89,255,.2)">Categoría sugerida. Puedes cambiarla.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
-      <select class="inp" id="express-account" style="height:38px;font-size:13px" onchange="onExpressAccountChange()">
-        <optgroup label="Pesos (COP)"><option value="debito">Davivienda</option><option value="nequi">Nequi</option><option value="nu">Nu cajitas</option><option value="lulo">Lulo (Ahorro Vivienda)</option></optgroup>
-        <optgroup label="Crédito"><option value="davtc">Davivienda TC</option><option value="rappitc">Rappi Card</option></optgroup>
-        <optgroup label="USD"><option value="arq">ARQ</option><option value="ontop">Ontop</option></optgroup>
-      </select>
+      <select class="inp" id="express-account" style="height:38px;font-size:13px" onchange="onExpressAccountChange()"></select>
       <button id="cat-btn-express-category" class="inp" onclick="abrirCatPicker('express-category')" style="height:38px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left;background:var(--surface3)">
         <span id="cat-dot-express-category" style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--text3)"></span>
         <span id="cat-label-express-category" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Categoría</span>
@@ -226,22 +222,7 @@
     <input class="inp" id="pend-date" type="date" onchange="pintarResumenPend()">
     <div class="pend-par">
       <div><label class="campo" for="pend-account" id="pend-cuenta-lbl">Sale de</label>
-        <select class="inp" id="pend-account" onchange="onPendAccountChange()">
-          <optgroup label="Cuentas en pesos (COP)">
-            <option value="debito">Davivienda</option>
-            <option value="nequi">Nequi</option>
-            <option value="nu">Nu cajitas</option>
-            <option value="lulo">Lulo (Ahorro Vivienda)</option>
-          </optgroup>
-          <optgroup label="Tarjetas de crédito">
-            <option value="davtc">Davivienda TC</option>
-            <option value="rappitc">Rappi Card</option>
-          </optgroup>
-          <optgroup label="Dólares (USD)">
-            <option value="arq">ARQ</option>
-            <option value="ontop">Ontop</option>
-          </optgroup>
-        </select></div>
+        <select class="inp" id="pend-account" onchange="onPendAccountChange()"></select></div>
       <div><span class="campo">Categoría</span>
         <button type="button" id="cat-btn-pend-cat" class="inp pend-cat-btn" onclick="abrirCatPicker('pend-cat')">
           <span id="cat-dot-pend-cat" class="cp-punto"></span><span id="cat-label-pend-cat">Categoría</span><span aria-hidden="true">▾</span>
@@ -342,22 +323,7 @@
           <span></span>
         </div>
         <div class="input-grid2">
-          <select class="inp" id="inp-account" onchange="onAccountChange()">
-            <optgroup label="Cuentas en pesos (COP)">
-              <option value="debito">Davivienda</option>
-              <option value="nequi">Nequi</option>
-              <option value="nu">Nu cajitas</option>
-              <option value="lulo">Lulo (Ahorro Vivienda)</option>
-            </optgroup>
-            <optgroup label="Tarjetas de crédito">
-              <option value="davtc">Davivienda TC</option>
-              <option value="rappitc">Rappi Card</option>
-            </optgroup>
-            <optgroup label="Dólares (USD)">
-              <option value="arq">ARQ</option>
-              <option value="ontop">Ontop</option>
-            </optgroup>
-          </select>
+          <select class="inp" id="inp-account" onchange="onAccountChange()"></select>
           <button id="cat-btn-inp-cat" class="inp" onclick="abrirCatPicker('inp-cat')" style="cursor:pointer;display:flex;align-items:center;gap:8px;padding:0 12px;text-align:left;background:var(--surface3)">
             <span id="cat-dot-inp-cat" style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--text3)"></span>
             <span id="cat-label-inp-cat" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Categoría</span>
@@ -430,10 +396,9 @@
             <option value="ingreso">Ingreso</option>
           </select>
         </div>
-        <div class="acc-hint" id="acc-hint">La cuenta Nequi se reducirá por este monto.</div>
+        <div class="acc-hint" id="acc-hint"></div>
         <div class="input-grid2" id="vehiculo-tag-row" style="display:none">
           <select class="inp" id="inp-vehiculo">
-            <option value="Moto">🏍️ Moto</option>
             <option value="__nuevo__">Agregar otro vehículo…</option>
           </select>
           <input class="inp" id="inp-vehiculo-nuevo" type="text" placeholder="Nombre del vehículo (ej: Carro)" style="display:none">
@@ -489,30 +454,8 @@
   <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:20px;max-width:360px;width:92%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)">
     <div id="transfer-titulo" style="font-size:13px;margin-bottom:12px"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> <strong>Transferir entre cuentas</strong></div>
       <div class="input-grid2" style="margin-bottom:8px">
-        <select class="inp" id="tr-origen" onchange="onTransferAccChange()">
-          <optgroup label="Cuentas en pesos (COP)">
-            <option value="debito">Davivienda</option>
-            <option value="nequi">Nequi</option>
-            <option value="nu">Nu cajitas</option>
-            <option value="lulo">Lulo (Ahorro Vivienda)</option>
-          </optgroup>
-          <optgroup label="Dólares (USD)">
-            <option value="arq">ARQ</option>
-            <option value="ontop">Ontop</option>
-          </optgroup>
-        </select>
-        <select class="inp" id="tr-destino" onchange="onTransferAccChange()">
-          <optgroup label="Cuentas en pesos (COP)">
-            <option value="debito">Davivienda</option>
-            <option value="nequi">Nequi</option>
-            <option value="nu">Nu cajitas</option>
-            <option value="lulo">Lulo (Ahorro Vivienda)</option>
-          </optgroup>
-          <optgroup label="Dólares (USD)">
-            <option value="arq">ARQ</option>
-            <option value="ontop">Ontop</option>
-          </optgroup>
-        </select>
+        <select class="inp" id="tr-origen" onchange="onTransferAccChange()"></select>
+        <select class="inp" id="tr-destino" onchange="onTransferAccChange()"></select>
         <input class="inp inp-num" id="tr-monto" type="text" inputmode="decimal" autocomplete="off" oninput="formatearCampoTransferencia(this)" placeholder="Monto origen">
       </div>
       <div class="input-grid2" id="tr-row2">
@@ -753,12 +696,12 @@
     <div class="acciones">
       <button type="button" onclick="abrirTransferModal()"><span><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></span>Transferir</button>
       <button type="button" onclick="abrirPrestarModal()"><span><svg class="ico" aria-hidden="true"><use href="#i-mano"/></svg></span>Prestar</button>
-      <button type="button" class="solo-propio" onclick="abrirDolares()"><span><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg></span>Dólares</button>
+      <button type="button" class="solo-dolares" onclick="abrirDolares()"><span><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg></span>Dólares</button>
       <button type="button" onclick="abrirNuevaCuentaModal()"><span><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span>Cuenta nueva</button>
     </div>
     <div class="card solo-sin-cuentas">
       <div class="card-title"><span class="ct-main">Empieza por tu primera cuenta</span></div>
-      <p style="font-size:14px;line-height:1.5;color:var(--text2);margin:0 0 12px">Agrega donde tienes la plata (tu banco, Nequi, efectivo) y luego escribe su saldo de hoy.</p>
+      <p style="font-size:14px;line-height:1.5;color:var(--text2);margin:0 0 12px">Agrega donde tienes la plata (tu banco, la billetera del celular o efectivo) y luego escribe su saldo de hoy.</p>
       <button type="button" class="btn-add" style="margin:0" onclick="abrirNuevaCuentaModal()">Crear mi primera cuenta</button>
     </div>
     <div class="card" id="estado-mes-card">
@@ -768,41 +711,31 @@
     <div class="card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg>Para gastar</span><img class="render-mini" src="img/billetera.webp" alt=""></div>
       <div class="accounts-grid" id="liquid-accounts-grid">
-        <div class="acc-card solo-propio" id="card-nequi"><div class="acc-label"><span class="avatar-square" style="background:#C147E9">N</span><span>Nequi</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-nequi" onblur="handleAccountFieldBlur('nequi')"></div>
-        <div class="acc-card solo-propio" id="card-debito"><div class="acc-label"><span class="avatar-square" style="background:#EF4444">D</span><span>Davivienda</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-debito" onblur="handleAccountFieldBlur('debito')"></div>
-        <div class="acc-card solo-propio" id="card-arq"><div class="acc-label"><span class="avatar-square" style="background:#1B7A4D">A</span><span>ARQ</span><span class="currency-badge">Dólares</span></div><input class="acc-value" id="acc-arq" onblur="handleAccountFieldBlur('arq')"></div>
-        <div class="acc-card solo-propio" id="card-ontop"><div class="acc-label"><span class="avatar-square" style="background:#14B8A6">O</span><span>Ontop</span><span class="currency-badge">Dólares</span></div><input class="acc-value" id="acc-ontop" onblur="handleAccountFieldBlur('ontop')"></div>
-        <div class="acc-card solo-propio"><div class="acc-label"><span class="avatar-square" style="background:#6B7280">T</span><span>TRM referencia</span></div><input class="acc-value" id="acc-trm" onblur="handleAccountFieldBlur('trm')"></div>
+        <div class="acc-card solo-dolares" id="card-trm"><div class="acc-label"><span class="avatar-square" style="background:#6B7280">T</span><span>TRM referencia</span></div><input class="acc-value" id="acc-trm" onblur="handleAccountFieldBlur('trm')"></div>
       </div>
     </div>
     <div class="card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>Ahorro</span><img class="render-mini" src="img/alcancia.webp" alt="" id="render-ahorro"></div>
       <div class="accounts-grid" id="metas-accounts-grid">
-        <div class="acc-card solo-propio" id="card-lulo"><div class="acc-label"><span class="avatar-square" style="background:#0E9F6E">L</span><span>Lulo</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-lulo" onblur="handleAccountFieldBlur('lulo')"></div>
       </div>
-      <div class="bolsillo-idea solo-propio" id="bolsillo-media" hidden>
+      <div class="bolsillo-idea" id="bolsillo-media" hidden>
         <img class="render-mini" src="img/camara.webp" alt="">
         <div><strong>Bolsillo para Media</strong><p>Ahorra para tu próxima cámara, lente o equipo. No cuenta en tu libre real.</p>
           <div class="bolsillo-botones"><button type="button" class="btn-add" onclick="abrirNuevoBolsillo('Media')">Crear bolsillo</button><button type="button" class="btn-add is-text" onclick="descartarBolsilloMedia()">Ahora no</button></div></div>
       </div>
       <button type="button" class="btn-add is-ghost btn-wrap" style="margin:12px 0 0;width:100%" onclick="abrirNuevoBolsillo()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Nuevo bolsillo de ahorro</button>
     </div>
-    <div class="card solo-propio">
+    <div class="card solo-emergencia">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Fondo de emergencia</span><img class="render-mini" src="img/escudo.webp" alt=""></div>
-      <div class="accounts-grid" style="grid-template-columns:1fr">
-        <div class="acc-card" id="card-nu"><div class="acc-label"><span class="avatar-square" style="background:#8A05BE">N</span><span>Nu cajitas</span><span class="currency-badge">Pesos</span></div><input class="acc-value" id="acc-nu" onblur="handleAccountFieldBlur('nu')"></div>
-      </div>
+      <div class="accounts-grid" style="grid-template-columns:1fr" id="emergencia-grid"></div>
       <div style="margin-top:12px">
         <div class="debt-track"><div class="debt-fill" id="emergency-mini-fill" style="width:0%"></div></div>
-        <div style="font-size:12px;color:var(--text3);margin-top:4px;text-align:right" id="emergency-mini-label">0% de $7.000.000</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px;text-align:right" id="emergency-mini-label"></div>
       </div>
     </div>
-    <div class="card solo-propio">
+    <div class="card solo-tarjetas">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Tarjetas</span><img class="render-mini" src="img/tarjeta.webp" alt=""></div>
-      <div class="accounts-grid accounts-grid-2">
-        <div class="acc-card debt" data-abono="davtc"><div class="acc-label"><span class="avatar-square" style="background:#DC2626">D</span><span>Davivienda TC</span><span class="currency-badge">Crédito</span></div><input class="acc-value debt" id="acc-davtc" onblur="handleAccountFieldBlur('davtc')"><div id="due-davtc" style="font-size:12px;color:var(--text3);margin-top:4px"></div></div>
-        <div class="acc-card debt" data-abono="rappitc"><div class="acc-label"><span class="avatar-square" style="background:#FF8C42">R</span><span>Rappi Card</span><span class="currency-badge">Crédito</span></div><input class="acc-value" style="color:#FF8C42" id="acc-rappitc" onblur="handleAccountFieldBlur('rappitc')"><div id="due-rappitc" style="font-size:12px;color:var(--text3);margin-top:4px"></div></div>
-      </div>
+      <div class="accounts-grid accounts-grid-2" id="tarjetas-grid"></div>
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Deuda total en tarjetas</span>
         <span id="deuda-total-tarjetas" style="font-family:var(--mono);font-weight:700;font-size:16px;color:#FF6B6B"></span>
@@ -813,7 +746,7 @@
       <div id="prestamos-lista"></div>
       <button class="btn-add is-ghost btn-wrap" style="margin:10px 0 0;width:100%" onclick="abrirPrestarModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Prestar dinero</button>
     </div>
-    <div class="card solo-propio" id="dolar-fisico-card">
+    <div class="card solo-dolares" id="dolar-fisico-card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg>Dólar físico</span><span id="dolar-fisico-total" class="prest-total"></span></div>
       <div class="con-render"><div class="acc-hint" id="dolar-fisico-hint"></div><img class="render-mini" src="img/billetes.webp" alt=""></div>
       <div id="dolar-fisico-botones" style="display:flex;gap:8px;flex-wrap:wrap"></div>
@@ -974,7 +907,7 @@
       <div class="metric-box">
         <div class="metric-label">Deuda total</div>
         <div class="metric-value red" id="m-debt">$0</div>
-        <div class="metric-sub solo-propio">Davivienda + Rappi</div>
+        <div class="metric-sub" id="m-debt-sub"></div>
       </div>
     </div>
 
@@ -1012,43 +945,25 @@
       <div id="costos-financieros-body"></div>
     </div>
 
-    <div class="card solo-propio" data-seccion="deuda" hidden>
+    <div class="card solo-tarjetas" data-seccion="deuda" hidden>
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Cuánto has pagado de tu deuda</span></div>
-      <div class="debt-progress">
-        <div class="debt-top"><span class="debt-name">Davivienda TC</span><span id="dp-dav-pct">0%</span></div>
-        <div class="debt-track"><div class="debt-fill" id="dp-dav-fill" style="width:0%"></div></div>
-        <div class="debt-nums"><span id="dp-dav-current">$0</span><span id="dp-dav-original">Pico: $0</span></div>
-      </div>
-      <div class="debt-progress">
-        <div class="debt-top"><span class="debt-name">Rappi Card</span><span id="dp-rappi-pct">0%</span></div>
-        <div class="debt-track"><div class="debt-fill" id="dp-rappi-fill" style="width:0%"></div></div>
-        <div class="debt-nums"><span id="dp-rappi-current">$0</span><span id="dp-rappi-original">Pico: $0</span></div>
-      </div>
+      <div id="deuda-pagada-lista"></div>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);font-size:13px;color:var(--text2)" id="debt-projection"></div>
     </div>
 
-    <div class="card solo-propio" data-seccion="deuda" hidden>
+    <div class="card solo-tarjetas" data-seccion="deuda" hidden>
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Cupo usado</span></div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:14px">Menos de 30% es sano. Más de 70% puede afectar tu historial de crédito.</div>
-      <div class="debt-progress">
-        <div class="debt-top"><span class="debt-name">Davivienda TC</span><span id="util-dav-pct">0%</span></div>
-        <div class="debt-track"><div class="debt-fill" id="util-dav-fill" style="width:0%"></div></div>
-        <div class="debt-nums"><span id="util-dav-current">$0</span><span id="util-dav-limite">Cupo: $0</span></div>
-      </div>
-      <div class="debt-progress">
-        <div class="debt-top"><span class="debt-name">Rappi Card</span><span id="util-rappi-pct">0%</span></div>
-        <div class="debt-track"><div class="debt-fill" id="util-rappi-fill" style="width:0%"></div></div>
-        <div class="debt-nums"><span id="util-rappi-current">$0</span><span id="util-rappi-limite">Cupo: $0</span></div>
-      </div>
+      <div id="util-lista"></div>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-        <span style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Entre las dos tarjetas</span>
+        <span style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Entre tus tarjetas</span>
         <span id="util-total-pct" style="font-family:var(--mono);font-weight:700;font-size:16px">0%</span>
       </div>
     </div>
 
-    <div class="card solo-propio" data-seccion="deuda" hidden>
+    <div class="card solo-tarjetas" data-seccion="deuda" hidden>
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Qué compras con tarjeta</span><span id="credit-cat-month-label" style="font-weight:400;font-size:12px"></span></div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Compras del ciclo con Davivienda TC y Rappi Card.</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Compras del ciclo con <span id="credit-cat-nombres">tus tarjetas</span>.</div>
       <div id="credit-cat-list"></div>
     </div>
 
@@ -1087,7 +1002,7 @@
       <div id="category-trend-chart"></div>
     </div>
 
-    <div class="card solo-propio" data-seccion="tendencias" hidden>
+    <div class="card solo-emergencia" data-seccion="tendencias" hidden>
       <div class="card-title colapsable" data-colapsable="m-crecimientod" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Tu fondo de emergencia</span></div>
       <div id="emergency-growth" style="font-size:13px;line-height:2"></div>
     </div>
@@ -1166,30 +1081,30 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=bec3bb288c"></script>
-<script src="js/filtros-busqueda.js?v=bec3bb288c"></script>
-<script src="js/modales.js?v=bec3bb288c"></script>
-<script src="js/guardado-core.js?v=bec3bb288c"></script>
-<script src="js/metas.js?v=bec3bb288c"></script>
-<script src="js/cuentas-carga.js?v=bec3bb288c"></script>
-<script src="js/balances-formato.js?v=bec3bb288c"></script>
-<script src="js/movimientos.js?v=bec3bb288c"></script>
-<script src="js/render-metricas.js?v=bec3bb288c"></script>
-<script src="js/pendientes-transferencias.js?v=bec3bb288c"></script>
-<script src="js/movimiento-list-renderer.js?v=bec3bb288c"></script>
-<script src="js/pendiente-list-renderer.js?v=bec3bb288c"></script>
-<script src="js/swipe-delete.js?v=bec3bb288c"></script>
-<script src="js/accesibilidad.js?v=bec3bb288c"></script>
-<script src="js/respaldo.js?v=bec3bb288c"></script>
-<script src="js/verificacion-sync.js?v=bec3bb288c"></script>
-<script src="js/offline-sync.js?v=bec3bb288c"></script>
-<script src="js/prestamos.js?v=bec3bb288c"></script>
-<script src="js/dolar-fisico.js?v=bec3bb288c"></script>
-<script src="js/express-notif.js?v=bec3bb288c"></script>
-<script src="js/demo-mode.js?v=bec3bb288c"></script>
-<script src="js/selectores.js?v=bec3bb288c"></script>
-<script src="js/experiencia.js?v=bec3bb288c"></script>
-<script src="js/auth-arranque.js?v=bec3bb288c"></script>
+<script src="js/constantes.js?v=eaa3dbca20"></script>
+<script src="js/filtros-busqueda.js?v=eaa3dbca20"></script>
+<script src="js/modales.js?v=eaa3dbca20"></script>
+<script src="js/guardado-core.js?v=eaa3dbca20"></script>
+<script src="js/metas.js?v=eaa3dbca20"></script>
+<script src="js/cuentas-carga.js?v=eaa3dbca20"></script>
+<script src="js/balances-formato.js?v=eaa3dbca20"></script>
+<script src="js/movimientos.js?v=eaa3dbca20"></script>
+<script src="js/render-metricas.js?v=eaa3dbca20"></script>
+<script src="js/pendientes-transferencias.js?v=eaa3dbca20"></script>
+<script src="js/movimiento-list-renderer.js?v=eaa3dbca20"></script>
+<script src="js/pendiente-list-renderer.js?v=eaa3dbca20"></script>
+<script src="js/swipe-delete.js?v=eaa3dbca20"></script>
+<script src="js/accesibilidad.js?v=eaa3dbca20"></script>
+<script src="js/respaldo.js?v=eaa3dbca20"></script>
+<script src="js/verificacion-sync.js?v=eaa3dbca20"></script>
+<script src="js/offline-sync.js?v=eaa3dbca20"></script>
+<script src="js/prestamos.js?v=eaa3dbca20"></script>
+<script src="js/dolar-fisico.js?v=eaa3dbca20"></script>
+<script src="js/express-notif.js?v=eaa3dbca20"></script>
+<script src="js/demo-mode.js?v=eaa3dbca20"></script>
+<script src="js/selectores.js?v=eaa3dbca20"></script>
+<script src="js/experiencia.js?v=eaa3dbca20"></script>
+<script src="js/auth-arranque.js?v=eaa3dbca20"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })
