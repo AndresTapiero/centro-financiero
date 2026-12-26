@@ -16,11 +16,19 @@ function pintarCamposTarjeta(){
   const esTarjeta=document.getElementById('nueva-cuenta-tipo').value==='credito';
   document.getElementById('nueva-tarjeta-campos').hidden=!esTarjeta;
   const moneda=document.getElementById('nueva-cuenta-moneda').value;
+  document.getElementById('nueva-cuenta-crear').textContent=esTarjeta?'Crear tarjeta':'Crear cuenta';
   ['nueva-tarjeta-cupo','nueva-tarjeta-deuda'].forEach(id=>{ document.getElementById(id).dataset.currency=moneda; });
 }
 
-/** Crea la tarjeta en una sola escritura: o queda completa o no queda. Devuelve true si se creó. */
+let creandoTarjeta=false; // un segundo toque con mala señal no debe duplicar la deuda
 async function crearTarjeta(nombre,moneda){
+  if(creandoTarjeta)return false;
+  creandoTarjeta=true;
+  try{ return await insertarTarjeta(nombre,moneda); }finally{ creandoTarjeta=false; }
+}
+
+/** Crea la tarjeta en una sola escritura: o queda completa o no queda. Devuelve true si se creó. */
+async function insertarTarjeta(nombre,moneda){
   if(modoDemo){ toastError('En el modo demo no se guardan cambios'); return false; }
   if(!exigirInternet('crear una tarjeta'))return false;
   if(cargaConFallos){ toastError('Tus datos no terminaron de cargar. Recarga e inténtalo otra vez.'); return false; }
@@ -63,7 +71,7 @@ async function guardarCupoYDia(slug,{cupo,dia}){
   }catch(e){ registrarErrorDiagnostico('fin_accounts (cupo y día)',e); toastError('No se guardaron el cupo ni el día de pago.'); return; }
   meta.cupo=cupo; meta.diaPago=dia;
   // La barra de cupo se quita a mano cuando ya no hay cupo
-  if(!cupo)document.getElementById('card-'+slug)?.querySelector('.cupo-barra')?.remove();
+  if(!cupo)document.getElementById('card-'+slug)?.querySelector('.acc-util')?.remove();
   fillAccountInputs();
   render();
   avisarGuardado('✓ Tarjeta actualizada');

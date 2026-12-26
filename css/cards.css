@@ -247,3 +247,4 @@ body:not(.con-tarjetas) .solo-tarjetas,body:not(.con-emergencia) .solo-emergenci
 .tarjeta-campos[hidden]{display:none}
 .tarjeta-campos .inp{width:100%}
 .tarjeta-campos .inp{background:var(--surface);border-color:var(--border2)}
+#nueva-cuenta-modal>div{max-height:92dvh;overflow-y:auto}
