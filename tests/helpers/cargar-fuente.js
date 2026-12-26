@@ -55,11 +55,13 @@ function crearSandbox() {
  * @param {string[]} archivos - rutas relativas a la raíz del repo, en orden de carga
  * @param {string[]} [nombres] - identificadores declarados con const/let que se quieren exponer
  *                               (las `function` ya quedan en el global por sí solas)
+ * @param {{sinEjemplo?: boolean}} [opciones] - sin las cuentas de ejemplo, como un usuario nuevo
  * @returns {object} el contexto con las funciones y variables globales definidas
  */
-export function cargarFuente(archivos, nombres = []) {
+export function cargarFuente(archivos, nombres = [], { sinEjemplo = false } = {}) {
   const ctx = crearSandbox();
-  const partes = archivos.map(rel => {
+  const lista = sinEjemplo ? archivos : archivos.flatMap(a => a === 'js/constantes.js' ? [a, 'tests/helpers/usuario-ejemplo.js'] : [a]);
+  const partes = lista.map(rel => {
     const codigo = fs.readFileSync(path.join(RAIZ, rel), 'utf8');
     return `/* ─── ${rel} ─── */\n${codigo}`;
   });

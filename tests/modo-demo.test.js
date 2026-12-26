@@ -48,12 +48,14 @@ test('los pendientes quedan dentro del ciclo actual', () => {
 });
 
 console.log('\nactivar con cuentas propias:');
-test('las cuentas creadas por el usuario no quedan sin saldo (sería $NaN)', () => {
+test('el demo muestra solo cuentas inventadas, todas con saldo', () => {
   ev(`ACCOUNTS_META.bolsillo = {label:'Bolsillo',currency:'COP',type:'debito'}`);
   ev(`document.getElementById = () => ({ style:{}, dataset:{}, classList:{add(){},remove(){},toggle(){}}, value:'', textContent:'', innerHTML:'', querySelector(){return null}, querySelectorAll(){return []}, options:[], appendChild(){}, addEventListener(){} })`);
   ['fillAccountInputs','populateMonthSelector','render','renderPendientes','renderGoals','switchTab','limpiarFiltros'].forEach(f => ev(`globalThis.${f} = function(){}`));
   ev('activarModoDemo()');
-  assert(ev('accounts.bolsillo'), 0);
+  assert(ev("Object.keys(ACCOUNTS_META).every(k => k.startsWith('demo_'))"), true);
+  assert(ev('Object.keys(ACCOUNTS_META).every(k => Number.isFinite(accounts[k]))'), true);
+  assert(ev('RECURRENTES.length'), 0);
   assert(ev('currentMonth'), ev('cicloActual()'));
   assert(ev('goals[0].deadline') > ev('todayStr()'), true);
 });

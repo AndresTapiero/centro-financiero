@@ -195,7 +195,7 @@ async function guardarCopia(){
   Object.keys(accounts).forEach(k=>{ cuentas[k]=k==='trm'?accounts[k]:redondear3(accounts[k]-efectoCola(k)); });
   const copia={
     fecha:new Date().toISOString(),accounts:cuentas,accountIdBySlug,meta:ACCOUNTS_META,dynamicAccounts,
-    entries:entries.filter(e=>!e.porSubir),pendientes,prestamos,vehiculos,caps:CAPS,recurrentesMontos,
+    entries:entries.filter(e=>!e.porSubir),pendientes,prestamos,vehiculos,caps:CAPS,config:CONFIG,recurrentes:RECURRENTES,
     goals:goals.map(g=>g.accumulated===undefined?g:{...g,accumulated:g.accumulated-efectoColaMeta(g.id)}),
   };
   try{ await _escribir(COPIA,s=>s.put(JSON.parse(JSON.stringify(copia)),currentUserId)); }
@@ -210,10 +210,13 @@ async function usarCopia(){
   if(!db||!currentUserId)return false;
   let c;
   try{ c=await _pedir(db.transaction([COPIA],'readonly').objectStore(COPIA).get(currentUserId)); }catch(e){ return false; }
-  if(!c)return false;
+  if(!c||!c.config)return false; // una copia de una versión anterior no trae la configuración
   accounts=c.accounts; accountIdBySlug=c.accountIdBySlug; entries=c.entries; pendientes=c.pendientes;
-  goals=c.goals; prestamos=c.prestamos||[]; vehiculos=c.vehiculos||vehiculos; recurrentesMontos=c.recurrentesMontos||{};
-  Object.assign(ACCOUNTS_META,c.meta); Object.assign(dynamicAccounts,c.dynamicAccounts); Object.assign(CAPS,c.caps);
+  goals=c.goals; prestamos=c.prestamos||[]; vehiculos=c.vehiculos||[]; RECURRENTES=c.recurrentes||[];
+  usarConfig(c.config);
+  Object.keys(ACCOUNTS_META).forEach(k=>delete ACCOUNTS_META[k]); Object.assign(ACCOUNTS_META,c.meta);
+  Object.keys(dynamicAccounts).forEach(k=>delete dynamicAccounts[k]); Object.assign(dynamicAccounts,c.dynamicAccounts);
+  reiniciarTopes(); Object.assign(CAPS,c.caps);
   goals.filter(g=>g.type==='categoria'&&g.color).forEach(g=>{ COLORS[g.cat]=g.color; });
   ['cuentas','movimientos','metas'].forEach(aplicarCola);
   datosDeCopia=true; fechaCopia=c.fecha;

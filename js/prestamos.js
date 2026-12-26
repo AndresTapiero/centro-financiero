@@ -45,7 +45,7 @@ function saldoTrasPrestar(acc,monto){
 function avisoPrestamo(acc,monto){
   const meta=ACCOUNTS_META[acc], nuevo=saldoTrasPrestar(acc,monto);
   if(_esTarjeta(acc)){
-    const cupo=CREDIT_LIMITS[acc];
+    const cupo=(ACCOUNTS_META[acc]||{}).cupo;
     return cupo&&nuevo>cupo?`Con este préstamo deberías ${_fmtMonto(nuevo,meta.currency)} en ${meta.label}, más que su cupo de ${_fmtMonto(cupo,meta.currency)}. ¿Registrar de todos modos?`:null;
   }
   return nuevo<0?`${meta.label} tiene ${_fmtMonto(accounts[acc]||0,meta.currency)} y vas a prestar ${_fmtMonto(monto,meta.currency)}. Quedaría en negativo. ¿Registrar de todos modos?`:null;
@@ -225,7 +225,7 @@ async function quitarPlan(id){
 
 function abrirPrestarModal(){
   const sel=document.getElementById('prestar-cuenta');
-  _opcionesCuentaPrestamo(sel,'debito',true);
+  _opcionesCuentaPrestamo(sel,cuentaPrincipal(),true);
   document.getElementById('prestar-persona').value='';
   document.getElementById('prestar-monto').value='';
   document.getElementById('prestar-nota').value='';
@@ -327,7 +327,7 @@ function abrirCobrarPrestamo(id){
   // Por defecto, una cuenta en la moneda del préstamo (casi siempre de la que salió)
   const origen=_movDelPrestamo(p.movId);
   // Si salió de una tarjeta, el cobro llega a tu cuenta de siempre
-  _opcionesCuentaPrestamo(sel,origen&&!_esTarjeta(origen.acc)?origen.acc:'debito');
+  _opcionesCuentaPrestamo(sel,origen&&!_esTarjeta(origen.acc)?origen.acc:cuentaPrincipal());
   document.getElementById('cobrar-titulo').textContent=`Cobrar a ${p.persona}`;
   document.getElementById('cobrar-pendiente').textContent=`Te debe ${_fmtMonto(saldoPrestamo(p),p.moneda)}`;
   document.getElementById('cobrar-recibido').value='';

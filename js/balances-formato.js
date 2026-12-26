@@ -142,12 +142,12 @@ function cancelAdjustment(){
 }
 
 /**
- * Reconstruye el saldo de nequi/debito/arq/ontop al CIERRE del mes dado, deshaciendo
+ * Reconstruye el saldo de las cuentas de gasto al CIERRE del mes dado, deshaciendo
  * (en memoria, sin tocar nada real) todos los movimientos posteriores a ese mes.
  * Límites conocidos, comunicados en la interfaz:
  *  - Las transferencias solo tienen registro en la cuenta de ORIGEN (no en la que recibe),
  *    así que el saldo reconstruido de la cuenta receptora puede desviarse cerca de esas fechas.
- *  - ARQ/Ontop se convierten con la TRM de HOY, no la del mes reconstruido (no se guarda TRM histórica).
+ *  - Las cuentas en dólares se convierten con la TRM de HOY, no la del mes reconstruido (no se guarda TRM histórica).
  */
 function calcularSaldoHistorico(mesSeleccionado){
   const hoy=cicloActual();
@@ -175,8 +175,8 @@ function calcularSaldoHistorico(mesSeleccionado){
 /**
  * Versión generalizada de calcularSaldoHistorico(): reconstruye el patrimonio neto
  * (líquido − deuda) al CIERRE del mes dado, deshaciendo en memoria los movimientos
- * posteriores. A diferencia de calcularSaldoHistorico (solo nequi/debito/arq/ontop,
- * pensada para el hero de Cuentas), esta también reconstruye nu, lulo y las tarjetas
+ * posteriores. A diferencia de calcularSaldoHistorico (solo cuentas de gasto,
+ * pensada para el hero de Cuentas), esta también reconstruye el ahorro y las tarjetas
  * de crédito, para poder graficar la serie completa de patrimonio en Métricas.
  * Incluye las cuentas creadas por el usuario (en pesos o dólares). Limitación: las cuentas en
  * dólares se convierten con la TRM de HOY, no la histórica.
@@ -185,7 +185,7 @@ function calcularPatrimonioMes(mesISO){
   const hoy=cicloActual();
   if(mesISO>=hoy||(cargaConFallos&&!(typeof datosDeCopia!=='undefined'&&datosDeCopia)))return null; // mes actual/futuro, o datos no confiables: no reconstruir
   // Salen de ACCOUNTS_META en vez de listas fijas: con listas fijas, el dinero de una cuenta
-  // nueva (ej. "Lulo X" en dólares) no aparecía en ningún mes pasado del patrimonio.
+  // nueva (ej. en dólares) no aparecía en ningún mes pasado del patrimonio.
   const todas=Object.keys(ACCOUNTS_META);
   const debtAccs=todas.filter(k=>ACCOUNTS_META[k].type==='credito');
   const liquidAccs=todas.filter(k=>ACCOUNTS_META[k].type!=='credito'&&ACCOUNTS_META[k].currency!=='USD');
@@ -208,12 +208,14 @@ function calcularPatrimonioMes(mesISO){
   return {liquido,deuda,neto:liquido-deuda};
 }
 
-// Cuentas de ahorro "de fábrica": el fondo de emergencia y el ahorro de vivienda.
-const CUENTAS_AHORRO_BASE=['nu','lulo'];
+/** Cuentas marcadas como ahorro o como fondo de emergencia. */
+function cuentasDeAhorroMarcadas(){
+  return Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito'&&['ahorro','emergencia'].includes(ACCOUNTS_META[k].rol));
+}
 
 /**
- * Cuentas donde guardas plata que NO es para gastar: Nu, Lulo y cualquiera vinculada a una
- * meta de ahorro.
+ * Cuentas donde guardas plata que NO es para gastar: las de ahorro o emergencia y cualquiera
+ * vinculada a una meta de ahorro.
  *
  * Una cuenta creada con el botón "Crear cuenta nueva" ya NO cuenta como ahorro por defecto:
  * puede ser perfectamente una cuenta de gasto (ej. donde cae un segundo salario). Antes toda
@@ -221,10 +223,13 @@ const CUENTAS_AHORRO_BASE=['nu','lulo'];
  * Si es un bolsillo de ahorro, se vincula a una meta y desde ahí se reconoce como tal.
  */
 function cuentasDeAhorro(){
-  const ahorro=new Set(CUENTAS_AHORRO_BASE);
+  const ahorro=new Set(cuentasDeAhorroMarcadas());
   (typeof goals!=='undefined'?goals:[]).forEach(g=>{ if(g.type==='cuenta'&&g.acc)ahorro.add(g.acc); });
   return ahorro;
 }
+
+function cuentasDeEmergencia(){ return Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].rol==='emergencia'); }
+function saldoEmergencia(){ return sumarEnCOP(cuentasDeEmergencia()); }
 
 /** Cuentas líquidas de las que sí puedes gastar: todo lo que no es crédito ni ahorro. */
 function cuentasDeGastoDiario(){
@@ -258,7 +263,7 @@ function calcularLiquidezTotal(){
  * menos lo que sacaste de ellas, más los ingresos que entraron directo al ahorro.
  *
  * Sirve para que el desglose cuadre. El hero dice "Ingresos − Gastos = Saldo actual", pero si
- * moviste un millón a Lulo esa resta no daba: la plata ni se gastó ni sigue disponible, y el
+ * moviste un millón al ahorro esa resta no daba: la plata ni se gastó ni sigue disponible, y el
  * millón simplemente desaparecía de la cuenta sin aparecer en ningún renglón.
  *
  * Limitación: una transferencia solo deja registro en la cuenta de ORIGEN, así que el destino
@@ -388,7 +393,7 @@ function updateNetWorth(){
     const quedan=dias===1?'Último día del ciclo':`Quedan ${dias} días de ciclo`;
     document.getElementById('ats-nota').textContent=libreReal>0
       ?(dias===1?quedan:`${quedan} · unos ${fmtCOP(Math.floor(libreReal/dias/1000)*1000)} al día`)
-      :`${quedan} · te faltan ${fmtCOP(Math.abs(libreReal))} para cubrir lo pendiente`;
+      :libreReal<0?`${quedan} · te faltan ${fmtCOP(Math.abs(libreReal))} para cubrir lo pendiente`:quedan;
 
     const b=puenteDelCiclo(currentMonth);
     const fila=(texto,v,clase='')=>`<div class="${clase}"><span>${texto}</span><span>${v<0?'−':''}${fmtCOP(Math.abs(v))}</span></div>`;
@@ -396,7 +401,7 @@ function updateNetWorth(){
     document.getElementById('ats-puente').innerHTML=
       fila('Empezaste el ciclo con',b.inicio)+siHay('Entró a tus cuentas',b.ingresos)+siHay('Gastos pagados de tus cuentas',b.gastos)+
       siHay('Pagos a tarjetas',b.tarjetas)+siHay(b.ahorro<0?'Pasaste a ahorro':'Trajiste de ahorro',b.ahorro)+
-      siHay('TAM, préstamos y ajustes',b.otros)+
+      siHay(`${CONFIG.usaReembolsos?esc(CONFIG.etiquetaReembolso)+', préstamos':'Préstamos'} y ajustes`,b.otros)+
       fila('En tus cuentas hoy',b.saldo,'total')+siHay('Pendientes por pagar',-pendCOP)+fila('Libre real',libreReal,'total');
   }else{
     breakdownEl.style.display='none';
@@ -418,14 +423,19 @@ function updateNetWorth(){
   }
 
   // Fondo de emergencia — mini progreso en pestaña Cuentas
-  const metaEmergencia=7000000;
-  const pctEmergenciaReal=accounts.nu/metaEmergencia*100;
-  const pctEmergencia=Math.min(100,Math.round(pctEmergenciaReal));
-  const {color:colorEmergencia,mensaje:mensajeEmergencia}=colorYMensajeProgreso(pctEmergenciaReal);
+  const metaEmergencia=CONFIG.metaEmergencia;
   const miniFill=document.getElementById('emergency-mini-fill');
   const miniLabel=document.getElementById('emergency-mini-label');
-  if(miniFill){ miniFill.style.width=pctEmergencia+'%'; miniFill.style.background=colorEmergencia; }
-  if(miniLabel){ miniLabel.innerHTML=`<span style="color:${colorEmergencia};font-weight:600">${mensajeEmergencia}</span> · ${pctEmergencia}% de $7.000.000`; }
+  if(!metaEmergencia){
+    if(miniFill)miniFill.style.width='0%';
+    if(miniLabel)miniLabel.textContent='';
+  }else{
+    const pctReal=saldoEmergencia()/metaEmergencia*100;
+    const pct=Math.min(100,Math.round(pctReal));
+    const {color,mensaje}=colorYMensajeProgreso(pctReal);
+    if(miniFill){ miniFill.style.width=pct+'%'; miniFill.style.background=color; }
+    if(miniLabel)miniLabel.innerHTML=`<span style="color:${color};font-weight:600">${mensaje}</span> · ${pct}% de ${fmtCOP(metaEmergencia)}`;
+  }
 
   renderEstadoMes();
   updateFilterBalanceBanner();
@@ -506,7 +516,7 @@ function renderEstadoMes(){
     <div class="networth-row"><span class="networth-label">Lo que entró menos lo gastado</span><span class="networth-value" style="color:${balanceNeto>=0?'var(--safe)':'var(--danger)'}">${balanceNeto>=0?'+':''}${fmtCOP(balanceNeto)}</span></div>
     <div class="networth-row"><span class="networth-label">Gastado de lo que entró</span><span class="networth-value"${pctComprometido===null?' style="color:var(--warn)"':''}>${pctComprometido===null?'Aún no entra nada':pctComprometido+'%'}</span></div>
     <div class="networth-row">${filaRitmo}</div>
-    ${tamPendiente>0?`<div class="networth-row"><span class="networth-label">TAM por reembolsar</span><span class="networth-value" style="color:var(--brand)">${fmtCOP(tamPendiente)}</span></div>`:''}
+    ${tamPendiente>0?`<div class="networth-row"><span class="networth-label">${esc(CONFIG.etiquetaReembolso)}: por reembolsar</span><span class="networth-value" style="color:var(--brand)">${fmtCOP(tamPendiente)}</span></div>`:''}
     <div style="font-size:12px;color:var(--text3);margin-top:6px">Día ${diaActual} de ${diasEnMes} · ${fmtCOP(gastoVariable)} en gastos que puedes controlar</div>
   `;
 }
@@ -580,7 +590,7 @@ const KEYWORD_MAP=[
   {keywords:['cine','pelicula','concierto','fiesta','entretenimiento','salida'],cat:'Entretenimiento'},
   {keywords:['corte','peluqueria','barberia','manicure'],cat:'Cuidado personal'},
   {keywords:['skin','serum','protector solar','hidratante','facial','tonico','retinol','colageno','limpiador','fotoprotector','contorno de ojos'],cat:'Cuidado personal · Skin Care'},
-  {keywords:['pago tarjeta','pago tc','pago rappi card','pago davivienda'],cat:'Pago Deuda'},
+  {keywords:['pago tarjeta','pago tc'],cat:'Pago Deuda'},
   {keywords:['donacion','diezmo','ofrenda','caridad'],cat:'Donación'},
   {keywords:['intereses','interes tc','interes tarjeta','mora'],cat:'Costos financieros · Intereses'},
   {keywords:['cuota de manejo','cuota manejo'],cat:'Costos financieros · Cuota de manejo'},
@@ -673,7 +683,7 @@ function suggestCategoryPend(){
   if(badgeEl) badgeEl.style.display='none';
 }
 
-let vehiculos=['Moto']; // lista dinámica de vehículos — empieza con Moto, crece cuando agregues otro
+let vehiculos=[]; // los del usuario; crece cuando agrega uno
 
 function setTipoMovimiento(tipo){
   document.getElementById('inp-type').value=tipo;
@@ -708,7 +718,7 @@ function populateVehiculoSelect(){
   const sel=document.getElementById('inp-vehiculo');
   if(!sel)return;
   const actual=sel.value;
-  sel.innerHTML=vehiculos.map(v=>`<option value="${v}">${v}</option>`).join('')+'<option value="__nuevo__">Agregar otro vehículo…</option>';
+  sel.innerHTML=(vehiculos.length?'':'<option value="">Sin especificar</option>')+vehiculos.map(v=>`<option value="${v}">${v}</option>`).join('')+'<option value="__nuevo__">Agregar otro vehículo…</option>';
   if(vehiculos.includes(actual))sel.value=actual;
 }
 
@@ -719,6 +729,7 @@ document.getElementById('inp-vehiculo')?.addEventListener('change',function(){
 function onAccountChange(){
   const acc=document.getElementById('inp-account').value;
   const meta=ACCOUNTS_META[acc];
+  if(!meta)return;
   const hint=document.getElementById('acc-hint');
   const type=document.getElementById('inp-type').value;
   if(meta.type==='credito'){

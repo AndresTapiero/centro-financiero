@@ -54,15 +54,15 @@ const ES_MEDIA=/\bmedia\b|c[aá]mara|\blentes?\b|fotograf|\bvideo/i;
 /** La idea del bolsillo de Media se muestra hasta que exista uno (o una meta parecida) o la descartes. */
 function mostrarIdeaBolsilloMedia(){
   let descartada=false;
-  try{ descartada=localStorage.getItem('cf_sin_bolsillo_media')==='1'; }catch(e){}
-  return !descartada&&!goals.some(g=>ES_MEDIA.test(g.name))&&!Object.values(dynamicAccounts).some(a=>ES_MEDIA.test(a.label));
+  try{ descartada=localStorage.getItem(claveUsuario('cf_sin_bolsillo_media'))==='1'; }catch(e){}
+  return entries.some(e=>String(e.cat).startsWith('Media'))&&!descartada&&!goals.some(g=>ES_MEDIA.test(g.name))&&!Object.values(dynamicAccounts).some(a=>ES_MEDIA.test(a.label));
 }
 function pintarIdeaBolsillo(){
   const el=document.getElementById('bolsillo-media');
   if(el)el.hidden=!mostrarIdeaBolsilloMedia();
 }
 function descartarBolsilloMedia(){
-  try{ localStorage.setItem('cf_sin_bolsillo_media','1'); }catch(e){}
+  try{ localStorage.setItem(claveUsuario('cf_sin_bolsillo_media'),'1'); }catch(e){}
   document.getElementById('bolsillo-media').hidden=true;
 }
 
@@ -103,11 +103,11 @@ async function crearMetaVinculada(nombre,accSlug){
 
 async function createDynamicAccount(name,currency){
   const key=slugify(name)+'_'+Date.now().toString(36).slice(-4);
-  ACCOUNTS_META[key]={label:name,currency,type:'debito'};
+  ACCOUNTS_META[key]=cuentaDesdeFila({label:name,currency,account_type:'debito',is_dynamic:true});
   accounts[key]=0;
   dynamicAccounts[key]={label:name,currency};
   refreshAllAccountSelectors();
-  renderDynamicAccountCard(key);
+  pintarCuentas();
   await saveAccountsData(); // ya escribe esta cuenta nueva (y todas las demás) en Supabase, incluida esta
   return key;
 }
@@ -115,40 +115,21 @@ async function createDynamicAccount(name,currency){
 function refreshAllAccountSelectors(){
   populateGoalAccountOptions();
   poblarFiltroCuentaBusqueda();
-  // Movimientos, modal rápido, transferencias y pendientes: agregar cuentas dinámicas si no están.
-  // 'express-account' (el modal del botón +) faltaba en esta lista: la cuenta nueva aparecía en
-  // "Nuevo movimiento" pero no al registrar un ingreso o gasto desde el modal rápido.
-  ['inp-account','express-account','tr-origen','tr-destino','pend-account'].forEach(id=>{
-    const sel=document.getElementById(id);
-    if(!sel)return;
-    Object.keys(dynamicAccounts).forEach(key=>{
-      if(sel.querySelector(`option[value="${key}"]`))return;
-      const meta=dynamicAccounts[key];
-      // Los grupos se llaman distinto según el selector ("Dólares (USD)" en unos, "USD" en el
-      // modal rápido): se busca por cualquiera de las dos palabras.
-      const claves=meta.currency==='USD'?['Dólares','USD']:['líquidas','COP'];
-      const group=[...sel.querySelectorAll('optgroup')].find(g=>claves.some(c=>g.label.includes(c)));
-      const opt=document.createElement('option');
-      opt.value=key;
-      opt.textContent=meta.label;
-      if(group)group.appendChild(opt); else sel.appendChild(opt);
-    });
-  });
+  if(typeof pintarSelectores==='function')pintarSelectores();
 }
 
 /** Dónde va la tarjeta: las de ahorro con las metas, las demás con las cuentas líquidas. */
 function gridDeTarjeta(key){
-  const id=cuentasDeAhorro().has(key)?'metas-accounts-grid':'liquid-accounts-grid';
+  const meta=ACCOUNTS_META[key]||{};
+  const id=meta.type==='credito'?'tarjetas-grid':meta.rol==='emergencia'?'emergencia-grid'
+    :cuentasDeAhorro().has(key)?'metas-accounts-grid':'liquid-accounts-grid';
   return document.getElementById(id);
 }
 
 /** Mueve las tarjetas ya dibujadas a su sección si cambió su clasificación (ej. al vincularlas a una meta). */
 function reubicarTarjetasDinamicas(){
   Object.keys(dynamicAccounts).forEach(key=>{
-    const card=document.getElementById('card-'+key);
-    const grid=gridDeTarjeta(key);
-    if(card&&grid&&card.parentElement!==grid)grid.appendChild(card);
-    actualizarBotonMover(key);
+    renderDynamicAccountCard(key);
   });
 }
 
@@ -186,23 +167,34 @@ async function moverCuentaDeSeccion(key){
 }
 
 function renderDynamicAccountCard(key){
-  // Antes iban siempre a "Cuentas de ahorro para metas", aunque fueran cuentas de gasto
-  // (ej. donde cae un segundo salario). Ahora van a la sección que les corresponde.
+  // Sirve para cualquier cuenta: de gasto, de ahorro, fondo de emergencia o tarjeta de crédito.
   const grid=gridDeTarjeta(key);
   if(!grid)return;
-  const existente=document.getElementById('card-'+key);
-  if(existente){ if(existente.parentElement!==grid)grid.appendChild(existente); return; }
   const meta=ACCOUNTS_META[key];
-  const card=document.createElement('div');
-  card.className='acc-card';
-  card.id='card-'+key;
-  const inicial=meta.label.charAt(0).toUpperCase();
-  const monedaTexto=meta.currency==='USD'?'Dólares':'Pesos';
-  // meta.label lo escribes tú al crear la cuenta, así que va escapado antes de entrar a innerHTML.
-  card.innerHTML=`<div class="acc-label"><span class="avatar-square" style="background:#2563EB">${esc(inicial)}</span><span>${esc(meta.label)}</span><span class="currency-badge">${monedaTexto}</span></div><input class="acc-value" id="acc-${key}" onblur="handleAccountFieldBlur('${key}')"><button type="button" class="move-acc-btn" id="move-${key}" onclick="moverCuentaDeSeccion('${key}')"></button>`;
-  grid.appendChild(card);
+  const esTarjeta=meta.type==='credito';
+  const insignia=esTarjeta?'Crédito':meta.currency==='USD'?'Dólares':'Pesos';
+  const color=meta.color||(esTarjeta?'#DC2626':'#2563EB');
+  const movible=!esTarjeta&&meta.dinamica&&meta.rol!=='emergencia';
+  const firma=[meta.label,insignia,color,movible].join('|');
+  let card=document.getElementById('card-'+key);
+  if(!card){ card=document.createElement('div'); card.id='card-'+key; card.dataset.cuenta=key; card.dataset.firma=''; }
+  if(card.dataset.firma!==firma){
+    card.dataset.firma=firma;
+    card.className=esTarjeta?'acc-card debt':'acc-card';
+    if(esTarjeta)card.dataset.abono=key;
+    // meta.label lo escribes tú al crear la cuenta, así que va escapado antes de entrar a innerHTML.
+    card.innerHTML=`<div class="acc-label"><span class="avatar-square" style="background:${esc(color)}">${esc(meta.label.charAt(0).toUpperCase())}</span><span>${esc(meta.label)}</span><span class="currency-badge">${insignia}</span></div>`
+      +`<input class="acc-value${esTarjeta?' debt':''}" id="acc-${key}" onblur="handleAccountFieldBlur('${key}')">`
+      +(esTarjeta?`<div id="due-${key}" style="font-size:12px;color:var(--text3);margin-top:4px"></div>`:'')
+      +(movible?`<button type="button" class="move-acc-btn" id="move-${key}" onclick="moverCuentaDeSeccion('${key}')"></button>`:'');
+  }
+  if(card.parentElement!==grid){
+    const trm=grid.querySelector&&grid.querySelector('#card-trm');
+    if(trm)grid.insertBefore(card,trm); else grid.appendChild(card);
+  }
   actualizarBotonMover(key);
-  document.getElementById('acc-'+key).value=meta.currency==='USD'?fmtUSD(accounts[key]):fmtCOP(accounts[key]);
+  const inp=document.getElementById('acc-'+key);
+  if(inp)inp.value=meta.currency==='USD'?fmtUSD(accounts[key]||0):fmtCOP(accounts[key]||0);
 }
 
 
@@ -258,7 +250,7 @@ async function guardarCuentasSupabase(){
       currency:ACCOUNTS_META[slug].currency,
       account_type:ACCOUNTS_META[slug].type,
       balance:redondear3((accounts[slug]||0)-(typeof efectoCola==='function'?efectoCola(slug):0)), // sin lo que aún no ha subido
-      is_dynamic:!!dynamicAccounts[slug],
+      is_dynamic:!!ACCOUNTS_META[slug].dinamica,
     }));
     const {data:filasGuardadas,error}=await sb.from('fin_accounts').upsert(filas,{onConflict:'user_id,slug'}).select('id,slug');
     if(error)throw error;
@@ -284,7 +276,7 @@ async function saveConfiguracion(){
   showSaveToast('saving');
   try{
     const {error}=await sb.from('fin_configuracion').upsert(
-      {user_id:currentUserId,trm:accounts.trm,vehiculos:vehiculos&&vehiculos.length?vehiculos:['Moto']},
+      {user_id:currentUserId,trm:accounts.trm,vehiculos},
       {onConflict:'user_id'}
     );
     if(error)throw error;
@@ -618,7 +610,7 @@ function renderResumenMetas(){
  */
 function actualizarProgresoCuentas(){
   const conMeta=new Map();
-  goals.forEach(g=>{ if(g.type==='cuenta'&&g.target>0&&g.acc&&g.acc!=='nu'&&!conMeta.has(g.acc))conMeta.set(g.acc,g); });
+  goals.forEach(g=>{ if(g.type==='cuenta'&&g.target>0&&g.acc&&(ACCOUNTS_META[g.acc]||{}).rol!=='emergencia'&&!conMeta.has(g.acc))conMeta.set(g.acc,g); });
   document.querySelectorAll('.acc-meta').forEach(n=>{ const k=n.dataset.acc; if(!conMeta.has(k))n.remove(); });
   conMeta.forEach((g,acc)=>{
     const card=document.getElementById('card-'+acc);
@@ -640,10 +632,10 @@ function anilloProgreso(pct,color){
 
 /** Barra de utilización del cupo en cada tarjeta de crédito de Cuentas (mismo cálculo y semáforo que Métricas). */
 function actualizarUtilizacionTarjetas(){
-  Object.keys(CREDIT_LIMITS).forEach(acc=>{
+  cuentasDeCredito().forEach(acc=>{
     const card=document.querySelector(`[data-abono="${acc}"]`);
     if(!card)return;
-    const cupo=CREDIT_LIMITS[acc]||0;
+    const cupo=ACCOUNTS_META[acc].cupo||0;
     if(cupo<=0)return;
     const pct=Math.min(100,Math.round((accounts[acc]||0)/cupo*100));
     const color=pct>70?'var(--danger)':pct>30?'var(--warn)':'var(--safe)';

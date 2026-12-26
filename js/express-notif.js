@@ -263,7 +263,7 @@ function actualizarBtnNotif() {
 // está abierta o al registrar algo; con la app cerrada no puede avisar (haría falta un servidor).
 const CLAVE_UMBRALES = 'cf_umbrales';
 function _leerUmbrales() {
-  try { const o = JSON.parse(localStorage.getItem(CLAVE_UMBRALES) || '{}'); return o && typeof o === 'object' ? o : {}; }
+  try { const o = JSON.parse(localStorage.getItem(claveUsuario(CLAVE_UMBRALES)) || '{}'); return o && typeof o === 'object' ? o : {}; }
   catch (e) { return {}; }
 }
 /** inicializar=true: guarda el estado de hoy sin avisar (primera vez del ciclo en este dispositivo). */
@@ -276,7 +276,7 @@ function revisarUmbrales(inicializar = false) {
     const { bycat } = calcularResumenMes(ciclo);
     const { alertas, nuevo } = calcularAlertasUmbral(bycat, CAPS, previo || {});
     // Solo se conserva el ciclo actual: el resto ya no sirve
-    localStorage.setItem(CLAVE_UMBRALES, JSON.stringify({ [ciclo]: nuevo }));
+    localStorage.setItem(claveUsuario(CLAVE_UMBRALES), JSON.stringify({ [ciclo]: nuevo }));
     if (!previo) return; // primera vez: solo registrar, no avisar de lo que ya estaba
     alertas.forEach(a => {
       const pasado = a.nivel === 2;
@@ -310,7 +310,7 @@ async function pedirPermisoNotificaciones() {
 function mostrarNotificacionPendientes(forzar = false) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   if (!forzar) {
-    if (localStorage.getItem('cf_notif_fecha') === todayStr()) return;
+    if (localStorage.getItem(claveUsuario('cf_notif_fecha')) === todayStr()) return;
   }
   const limite3 = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
   const urgentes = pendientes.filter(p => {
@@ -318,7 +318,7 @@ function mostrarNotificacionPendientes(forzar = false) {
     return new Date(p.date + 'T00:00:00') <= limite3;
   });
   if (urgentes.length === 0) return;
-  localStorage.setItem('cf_notif_fecha', todayStr());
+  localStorage.setItem(claveUsuario('cf_notif_fecha'), todayStr());
   const nombres = urgentes.slice(0, 2).map(p => p.name).join(', ');
   const body = urgentes.length === 1
     ? `"${nombres}" vence en los próximos 3 días`

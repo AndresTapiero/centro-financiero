@@ -19,17 +19,43 @@ async function test(name, fn) {
 }
 function assert(a, b, msg) { if(a!==b) throw new Error(`${msg||''}: esperado ${JSON.stringify(b)}, obtenido ${JSON.stringify(a)}`); }
 
-console.log('\nmontoRecurrente:');
-const rappi = { name:'Pago Rappi Card', amount:1477710 };
-await test('sin ajuste usa el monto de fábrica', () => { set('recurrentesMontos', {}); assert(src.montoRecurrente(rappi), 1477710); });
-await test('con ajuste manda el ajustado', () => { set('recurrentesMontos', {'Pago Rappi Card':1650000}); assert(src.montoRecurrente(rappi), 1650000); });
-await test('un ajuste inválido (0, texto) se ignora', () => {
-  set('recurrentesMontos', {'Pago Rappi Card':0}); assert(src.montoRecurrente(rappi), 1477710);
-  set('recurrentesMontos', {'Pago Rappi Card':'abc'}); assert(src.montoRecurrente(rappi), 1477710);
+console.log('\npagos fijos del usuario:');
+function entornoSiembra() {
+  src.__fijarTmp = [];
+  ev(`
+    globalThis.__escrito = globalThis.__fijarTmp;
+    globalThis.document = { getElementById: () => ({ style:{}, textContent:'' }) };
+    globalThis.registrarErrorDiagnostico = function(){};
+    globalThis.currentUserId = 'u1';
+    globalThis.sb = { from(t){ return {
+      select(){ return { maybeSingle(){ return Promise.resolve({ data:{ seeded_months:[] }, error:null }); } }; },
+      insert(f){ __escrito.push([t,f]); return { select(){ return Promise.resolve({ data:f.map((x,i)=>({ id:'p'+i })), error:null }); } }; },
+      upsert(f){ __escrito.push([t,f]); return Promise.resolve({ error:null }); },
+    }; } };
+  `);
+  set('pendientes', []); set('entries', []); set('cargaConFallos', false);
+  return src.__eval('__escrito');
+}
+await test('sin pagos fijos no escribe nada (ni marca el mes como sembrado)', async () => {
+  const escrito = entornoSiembra(); set('RECURRENTES', []);
+  await src.autoSeedRecurrentes();
+  assert(escrito.length, 0);
 });
-await test('el ajuste de una tarjeta no afecta a otra', () => {
-  set('recurrentesMontos', {'Pago Rappi Card':1650000});
-  assert(src.montoRecurrente({name:'Pago mínimo Davivienda TC',amount:785246}), 785246);
+await test('con la base sin actualizar tampoco siembra', async () => {
+  const escrito = entornoSiembra(); set('esquemaPendiente', true);
+  set('RECURRENTES', [{ id:'r1', name:'Arriendo', amount:100, acc:'debito', cat:'Arriendo', day:3 }]);
+  await src.autoSeedRecurrentes();
+  set('esquemaPendiente', false);
+  assert(escrito.length, 0);
+});
+await test('siembra los del usuario y salta los que no tienen cuenta', async () => {
+  const escrito = entornoSiembra();
+  set('RECURRENTES', [{ id:'r1', name:'Arriendo', amount:100, acc:'debito', cat:'Arriendo', day:3 },
+    { id:'r2', name:'Sin cuenta', amount:5, cat:'Otro', day:4 }]);
+  await src.autoSeedRecurrentes();
+  assert(escrito[0][0], 'fin_pendientes');
+  assert(escrito[0][1].length, 1);
+  assert(escrito[0][1][0].monto, 100);
 });
 
 console.log('\najustar meta:');

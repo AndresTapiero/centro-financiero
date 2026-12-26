@@ -96,14 +96,14 @@ console.log('\nPlata apartada en el ciclo:');
 const escenario = movs => {
   limpiar();
   set('goals', [{id:'g',name:'Ahorro Vivienda',type:'cuenta',acc:'lulo',target:30000000}]);
-  set('accounts', {nequi:0,debito:2670000,nu:0,lulo:1000000,arq:0,ontop:0,trm:3596,davtc:0,rappitc:0});
+  set('accounts', {nequi:0,debito:2800000,nu:0,lulo:1000000,arq:0,ontop:0,trm:3596,davtc:0,rappitc:0});
   set('entries', movs);
   set('currentMonth', '2026-09');
 };
 const SUELDO   = {id:'1',date:'2026-08-26',name:'Salario',  amount:4500000,cat:'Ingreso · Salario',        acc:'debito',txType:'ingreso'};
 const EXTRA    = {id:'2',date:'2026-09-02',name:'Freelance',amount:800000, cat:'Ingreso · Freelance/Media',acc:'debito',txType:'ingreso'};
 const A_LULO   = {id:'3',date:'2026-09-04',name:'Transferencia Davivienda → Lulo (Ahorro Vivienda)',amount:1000000,cat:'Transferencia',acc:'debito',txType:'gasto'};
-const ARRIENDO = {id:'4',date:'2026-09-05',name:'Arriendo', amount:1630000,cat:'Arriendo',acc:'debito',txType:'gasto'};
+const ARRIENDO = {id:'4',date:'2026-09-05',name:'Arriendo', amount:1500000,cat:'Arriendo',acc:'debito',txType:'gasto'};
 
 test('mover plata a Lulo cuenta como apartado', () => {
   escenario([SUELDO,EXTRA,A_LULO,ARRIENDO]);
@@ -148,7 +148,7 @@ test('Ingresos − Gastos − Apartado = Saldo disponible', () => {
 test('el ingreso extra sí queda disponible si no lo apartas', () => {
   // Mismo escenario sin la transferencia: el freelance debe sumar al disponible
   escenario([SUELDO,EXTRA,ARRIENDO]);
-  set('accounts', {nequi:0,debito:3670000,nu:0,lulo:0,arq:0,ontop:0,trm:3596,davtc:0,rappitc:0});
+  set('accounts', {nequi:0,debito:3800000,nu:0,lulo:0,arq:0,ontop:0,trm:3596,davtc:0,rappitc:0});
   const delCiclo = src.__eval('entries').filter(e => cicloDe(e.date) === '2026-09');
   const ing = delCiclo.filter(esIngresoReal).reduce((s,e)=>s+e.amount,0);
   const gas = delCiclo.filter(esGastoReal).reduce((s,e)=>s+e.amount,0);

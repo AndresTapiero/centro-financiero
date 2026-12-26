@@ -63,6 +63,19 @@ function conInternet(fn,accion){
 }
 
 /* Las funciones se llaman desde onclick="…" por su nombre global: reasignarlas las cubre a todas. */
+/** Sin ninguna cuenta no hay de dónde registrar: primero se crea una. */
+function conCuentas(fn){
+  return function(...args){
+    if(!Object.keys(ACCOUNTS_META).length){ toastError('Primero crea una cuenta'); abrirNuevaCuentaModal(); return Promise.resolve(false); }
+    return fn.apply(this,args);
+  };
+}
+abrirModalExpress=conCuentas(abrirModalExpress);
+abrirModalNuevoMovimiento=conCuentas(abrirModalNuevoMovimiento);
+abrirTransferModal=conCuentas(abrirTransferModal);
+abrirNuevoPendiente=conCuentas(abrirNuevoPendiente);
+abrirPrestarModal=conCuentas(abrirPrestarModal);
+
 addEntry=unaVez(addEntry);
 addEntryExpress=unaVez(addEntryExpress);
 doTransfer=unaVez(doTransfer);
@@ -193,10 +206,10 @@ function revisarMetasCumplidas(recienCargado){
   if(!_metasCargadas)return;
   const cumplidas=goals.filter(g=>g.id&&datosMeta(g).cumplida).map(g=>String(g.id));
   let previas=null;
-  try{ previas=JSON.parse(localStorage.getItem(CLAVE_CELEBRADAS)); }catch(e){}
+  try{ previas=JSON.parse(localStorage.getItem(claveUsuario(CLAVE_CELEBRADAS))); }catch(e){}
   // Se acumulan: una meta que baja del objetivo y vuelve a subir no se celebra otra vez
   const vistas=[...new Set([...(Array.isArray(previas)?previas:[]),...cumplidas])];
-  try{ localStorage.setItem(CLAVE_CELEBRADAS,JSON.stringify(vistas)); }catch(e){}
+  try{ localStorage.setItem(claveUsuario(CLAVE_CELEBRADAS),JSON.stringify(vistas)); }catch(e){}
   if(!Array.isArray(previas))return; // primera vez en este dispositivo: no celebrar lo viejo
   const nueva=cumplidas.find(id=>!previas.includes(id));
   if(nueva)celebrarMeta(goals.find(g=>String(g.id)===nueva));

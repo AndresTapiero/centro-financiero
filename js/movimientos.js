@@ -485,7 +485,7 @@ async function resolverEditEntryModal(confirmado){
   const sign=e.txType==='gasto'?1:-1;
 
   // 1. Revertir el impacto en la cuenta anterior con lo que REALMENTE movió en su moneda.
-  // Antes se usaba el monto escrito tal cual: un gasto de 45.000 pesos en ARQ (cuenta en dólares)
+  // Antes se usaba el monto escrito tal cual: un gasto de 45.000 pesos en una cuenta en dólares
   // devolvía 45.000 USD al saldo al editarlo.
   const viejoNativo=montoNativo(e,oldMeta);
   if(oldMeta.type==='credito'){ accounts[oldAcc]=redondear3(accounts[oldAcc]-(sign*viejoNativo)); }
@@ -620,7 +620,7 @@ function parejaDeTransferencia(e){
 function _revertirSaldoDeEntry(e){
   const meta=ACCOUNTS_META[e.acc];
   const sign=e.txType==='gasto'?1:-1;
-  // En la moneda de la cuenta: 45.000 pesos gastados desde ARQ devuelven ~11 USD, no 45.000 USD
+  // En la moneda de la cuenta: 45.000 pesos gastados desde una cuenta en dólares devuelven ~11 USD, no 45.000 USD
   const movido=montoNativo(e,meta);
   if(meta.type==='credito'){ accounts[e.acc]=redondear3(accounts[e.acc]-(sign*movido)); }
   else{ accounts[e.acc]=redondear3(accounts[e.acc]+(sign*movido)); }

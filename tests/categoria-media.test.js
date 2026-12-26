@@ -17,7 +17,7 @@ test('"Servicio luz" sigue siendo Servicios', ()=>eq(sug('Servicio luz'),'Servic
 
 console.log('\nreglas:');
 const subs=['Cámaras','Lentes','Iluminación','Audio','Accesorios'].map(s=>'Media · '+s);
-test('tienen tope y color propio', ()=>subs.forEach(c=>{ if(!src.__eval('CAPS_DEFAULT')[c]||!src.__eval('COLORS')[c])throw new Error(c); }));
+test('tienen tope y color propio', ()=>subs.forEach(c=>{ if(!src.__eval('CAPS')[c]||!src.__eval('COLORS')[c])throw new Error(c); }));
 test('son irregulares (no distorsionan el ritmo de gasto)', ()=>subs.forEach(c=>eq(src.__eval('CATEGORIAS_IRREGULARES').has(c),true)));
 test('no son gasto hormiga', ()=>subs.forEach(c=>eq(src.__eval('CATS_EXCLUIDAS_HORMIGA').has(c),true)));
 test('el grupo tiene ícono', ()=>eq(src.__eval('EMOJI_GRUPO')['Media'],'🎬'));

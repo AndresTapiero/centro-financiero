@@ -1,47 +1,45 @@
 let accounts={};
-let accountIdBySlug={}; // slug ('nequi','davtc',...) -> UUID real de fin_accounts, necesario para referenciar cuentas desde metas/pendientes/movimientos
+let accountIdBySlug={}; // slug de la cuenta -> UUID real de fin_accounts, necesario para referenciar cuentas desde metas/pendientes/movimientos
 
 let cargaConFallos=false; // true si alguna lectura falló durante loadData — bloquea cualquier siembra automática para no arriesgarse a sobrescribir datos reales con listas "vacías" por error
-
-/**
- * Lee los montos que ajustaste para los próximos meses. Va en su propia consulta: si la columna
- * `recurrentes` todavía no existe en Supabase (sql/recurrentes-montos.sql), esto falla solo y no
- * arrastra la lectura de TRM/vehículos. Mientras tanto se usa la copia de este dispositivo.
- */
-let nombresRenombrados=[]; // slugs de cuentas de fábrica con nombre propio; se pintan al terminar de cargar
 
 /** Rechaza si la promesa tarda más de ms: con mala señal, una petición puede quedarse colgada un minuto. */
 function conLimite(promesa,ms){
   return Promise.race([promesa,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout: la base no respondió')),ms))]);
 }
 
-async function cargarRecurrentesMontos(){
-  let local={};
-  try{ local=JSON.parse(localStorage.getItem(CLAVE_RECURRENTES_LOCAL)||'{}')||{}; }catch(e){}
-  recurrentesMontos=local;
-  try{
-    const {data,error}=await sb.from('fin_configuracion').select('recurrentes').maybeSingle();
-    if(error)throw error;
-    if(data&&data.recurrentes&&typeof data.recurrentes==='object')recurrentesMontos=data.recurrentes;
-  }catch(e){ /* sin columna todavía: se queda con la copia local */ }
+/** Deja en memoria las cuentas que devolvió la base; la TRM vigente se conserva. */
+function cargarCuentasDesdeFilas(filas){
+  const trm=accounts.trm;
+  accounts={}; accountIdBySlug={};
+  registrarCuentas(filas);
+  Object.keys(dynamicAccounts).forEach(k=>delete dynamicAccounts[k]);
+  filas.forEach(r=>{
+    accounts[r.slug]=Number(r.balance);
+    accountIdBySlug[r.slug]=r.id;
+    dynamicAccounts[r.slug]={label:r.label,currency:r.currency};
+  });
+  accounts.trm=trm&&!isNaN(trm)?trm:4000;
 }
 
-/** Guarda los montos ajustados. Devuelve true si quedaron en Supabase, false si solo en este dispositivo. */
-async function guardarRecurrentesMontos(){
-  if(typeof modoDemo!=='undefined'&&modoDemo)return false;
-  try{ localStorage.setItem(CLAVE_RECURRENTES_LOCAL,JSON.stringify(recurrentesMontos)); }catch(e){}
-  if(!currentUserId)return false;
+/** Lee la configuración del usuario. Lanza si falla: con un día de corte equivocado los meses saldrían mal. */
+async function cargarConfiguracion(){
+  const {data,error}=await conLimite(sb.from('fin_configuracion').select('*').maybeSingle(),12000);
+  if(error)throw error;
+  aplicarConfiguracion(data);
+  if(data&&Number(data.trm))accounts.trm=Number(data.trm);
+  vehiculos=(data&&data.vehiculos)||[];
+}
+
+/** Pagos fijos del usuario. Si la lectura falla quedan vacíos y no se siembra nada. */
+async function cargarRecurrentes(){
   try{
-    const {error}=await sb.from('fin_configuracion').upsert(
-      {user_id:currentUserId,trm:accounts.trm,vehiculos:vehiculos&&vehiculos.length?vehiculos:['Moto'],recurrentes:recurrentesMontos},
-      {onConflict:'user_id'}
-    );
+    const {data,error}=await sb.from('fin_recurrentes').select('*').eq('activo',true);
     if(error)throw error;
-    return true;
-  }catch(e){
-    registrarErrorDiagnostico('fin_configuracion (montos recurrentes)',e);
-    return false;
-  }
+    const slugDe=id=>Object.keys(accountIdBySlug).find(s=>accountIdBySlug[s]===id);
+    RECURRENTES=(data||[]).map(r=>({id:r.id,name:r.nombre,amount:Number(r.monto),acc:slugDe(r.account_id),
+      cat:categoriaVigente(r.categoria),day:r.dia_del_mes,isIncome:!!r.is_income}));
+  }catch(e){ RECURRENTES=[]; registrarErrorDiagnostico('fin_recurrentes (lectura)',e); }
 }
 
 /** Sin base a mano: la copia de este dispositivo o, si no hay, una pantalla que lo dice claro (nunca datos de ejemplo). */
@@ -59,7 +57,6 @@ async function loadData(sinRed){
   await colaLista;
   if(sinRed===true||!hayInternet())return cargarSinBase();
   cargaConFallos=false;
-  nombresRenombrados=[];
   statusEl.style.display='';
   try{
     let resA=null,resAFallo=null;
@@ -70,29 +67,10 @@ async function loadData(sinRed){
     }catch(e){ resAFallo=e; cargaConFallos=true; registrarErrorDiagnostico('fin_accounts (Supabase)',e); }
     if(resAFallo)return cargarSinBase(resAFallo);
     if(resA){
-      accounts={};
-      resA.forEach(row=>{
-        accounts[row.slug]=Number(row.balance);
-        accountIdBySlug[row.slug]=row.id;
-        if(row.is_dynamic){
-          ACCOUNTS_META[row.slug]={label:row.label,currency:row.currency,type:row.account_type};
-          dynamicAccounts[row.slug]={label:row.label,currency:row.currency};
-        }else if(ACCOUNTS_META[row.slug]&&row.label&&row.label!==ACCOUNTS_META[row.slug].label&&ACCOUNTS_META[row.slug].type!=='credito'){
-          // Una cuenta de fábrica (Nu, Lulo…) que renombraste: el nombre guardado manda sobre el del código.
-          ACCOUNTS_META[row.slug].label=row.label;
-          nombresRenombrados.push(row.slug);
-        }
-      });
-      if(accounts.trm===undefined)accounts.trm=4000; // valor de respaldo si la lectura de abajo también falla
-      try{
-        const {data:cfg,error:errCfg}=await sb.from('fin_configuracion').select('trm,vehiculos').maybeSingle();
-        if(!errCfg&&cfg){
-          accounts.trm=Number(cfg.trm);
-          if(cfg.vehiculos&&cfg.vehiculos.length)vehiculos=cfg.vehiculos;
-        }
-      }catch(e){ registrarErrorDiagnostico('fin_configuracion (lectura TRM/vehículos)',e); }
-      await cargarRecurrentesMontos();
-      nombresRenombrados.forEach(k=>aplicarNombreCuentaEnPantalla(k));
+      cargarCuentasDesdeFilas(resA);
+      try{ await cargarConfiguracion(); }
+      catch(e){ cargaConFallos=true; registrarErrorDiagnostico('fin_configuracion (lectura)',e); return cargarSinBase(e); }
+      await cargarRecurrentes();
     }
 
     let resFallo=null;
@@ -116,6 +94,7 @@ async function loadData(sinRed){
     try{
       const {data:topes,error:errTopes}=await sb.from('fin_presupuesto_topes').select('*');
       if(errTopes)throw errTopes;
+      reiniciarTopes();
       (topes||[]).forEach(t=>{ CAPS[t.categoria]=Number(t.tope); });
     }catch(e){ registrarErrorDiagnostico('fin_presupuesto_topes (lectura)',e); }
 
@@ -178,13 +157,13 @@ async function loadData(sinRed){
 
 /** Pinta la app con lo que haya quedado en memoria (de la nube o de la copia). */
 async function terminarCarga(){
+  pintarCuentas();
+  refreshAllAccountSelectors();
   fillAccountInputs();
   populateMonthSelector();
   await autoSeedRecurrentes();
   refreshGoalCategoryOptions();
   populateVehiculoSelect();
-  Object.keys(dynamicAccounts).forEach(key=>renderDynamicAccountCard(key));
-  refreshAllAccountSelectors();
   render();
   renderPendientes();
   if(typeof actualizarBadgePendientes==='function') actualizarBadgePendientes();
@@ -194,9 +173,15 @@ async function terminarCarga(){
   pintarRed();
   revisarMetasCumplidas(true);
   revisarUmbrales(true); // deja registrado el estado de hoy sin avisar de lo que ya estaba
+  if(esquemaPendiente){
+    const s=document.getElementById('sync-status');
+    s.style.display='block'; s.style.opacity='1'; s.className='sync-status error';
+    s.textContent='Falta actualizar la base de datos para esta versión (SQL de configuración).';
+  }
 }
 
 async function autoSeedRecurrentes(){
+  if(esquemaPendiente||!RECURRENTES.length)return; // sin pagos fijos no se marca el mes como sembrado
   if(cargaConFallos)return; // sin la base completa no se sabe qué pendientes ya existen: sembrar podría duplicarlos
   const mesActual=cicloActual();
   let seeded=[];
@@ -211,10 +196,10 @@ async function autoSeedRecurrentes(){
   const yaGastados=new Set(entries.filter(e=>cicloDe(e.date)===mesActual).map(e=>e.name));
   const nuevos=[];
   RECURRENTES.forEach(r=>{
-    if(yaExisten.has(r.name)||yaGastados.has(r.name))return;
+    if(!r.acc||yaExisten.has(r.name)||yaGastados.has(r.name))return;
     // fechaEnCiclo, no `${mesActual}-${dd}`: un recurrente del día 26 pertenece al mes
     // ANTERIOR al que da nombre al ciclo.
-    nuevos.push({name:r.name,amount:montoRecurrente(r),date:conDiaDelMes(fechaEnCiclo(mesActual,diaRecurrente(r)),diaRecurrente(r)),acc:cuentaRecurrente(r),cat:r.cat,isIncome:r.isIncome||false});
+    nuevos.push({name:r.name,amount:r.amount,date:fechaEnCiclo(mesActual,r.day),acc:r.acc,cat:r.cat,isIncome:r.isIncome});
   });
   seeded.push(mesActual);
   let agregados=0;
@@ -236,7 +221,7 @@ async function autoSeedRecurrentes(){
   }
   try{
     const {error}=await sb.from('fin_configuracion').upsert(
-      {user_id:currentUserId,trm:accounts.trm,vehiculos:vehiculos&&vehiculos.length?vehiculos:['Moto'],seeded_months:seeded},
+      {user_id:currentUserId,trm:accounts.trm,vehiculos,seeded_months:seeded},
       {onConflict:'user_id'}
     );
     if(error)throw error;
@@ -267,25 +252,15 @@ function onMonthChange(){
 }
 
 function fillAccountInputs(){
-  if(accounts.lulo===undefined)accounts.lulo=0; // migración para sesiones que no tenían esta cuenta
-  document.getElementById('acc-nequi').value=fmtCOP(accounts.nequi);
-  document.getElementById('acc-debito').value=fmtCOP(accounts.debito);
-  document.getElementById('acc-nu').value=fmtCOP(accounts.nu);
-  document.getElementById('acc-lulo').value=fmtCOP(accounts.lulo);
-  document.getElementById('acc-arq').value=fmtUSD(accounts.arq);
-  document.getElementById('acc-ontop').value=fmtUSD(accounts.ontop);
-  document.getElementById('acc-trm').value=textoTRM(accounts.trm);
-  document.getElementById('acc-davtc').value=fmtCOP(accounts.davtc);
-  document.getElementById('acc-rappitc').value=fmtCOP(accounts.rappitc);
+  Object.keys(ACCOUNTS_META).forEach(key=>{
+    if(accounts[key]===undefined)accounts[key]=0;
+    const inp=document.getElementById('acc-'+key);
+    if(inp)inp.value=ACCOUNTS_META[key].currency==='USD'?fmtUSD(accounts[key]):fmtCOP(accounts[key]);
+  });
+  const trm=document.getElementById('acc-trm');
+  if(trm)trm.value=textoTRM(accounts.trm);
   const trInp=document.getElementById('tr-trm');
   if(trInp)trInp.value=textoCampoTransferencia(accounts.trm,true);
-  Object.keys(dynamicAccounts).forEach(key=>{
-    const inp=document.getElementById('acc-'+key);
-    if(inp){
-      const meta=ACCOUNTS_META[key];
-      inp.value=meta.currency==='USD'?fmtUSD(accounts[key]):fmtCOP(accounts[key]);
-    }
-  });
   updateNetWorth();
   checkLowBalances();
   updateDueDates();
@@ -307,40 +282,28 @@ function updateDeudaTotalTarjetas(){
 function updateDueDates(){
   const hoy=new Date();
   const diaHoy=hoy.getDate();
-  const diaVencimiento=10; // Davivienda TC y Rappi Card vencen el día 10 de cada mes
-
-  let diasFaltantes=diaVencimiento-diaHoy;
-  if(diasFaltantes<0){
-    const diasEnMes=new Date(hoy.getFullYear(),hoy.getMonth()+1,0).getDate();
-    diasFaltantes=diasEnMes-diaHoy+diaVencimiento;
-  }
-
-  const tarjetas={davtc:{id:'due-davtc',nombre:'Davivienda TC'},rappitc:{id:'due-rappitc',nombre:'Rappi Card'}};
-  Object.entries(tarjetas).forEach(([acc,info])=>{
-    const el=document.getElementById(info.id);
+  cuentasDeCredito().forEach(acc=>{
+    const el=document.getElementById('due-'+acc);
     if(!el)return;
-
-    const pagado=estadoPagoMinimo(acc).hecho;
-    if(pagado){
+    const dia=ACCOUNTS_META[acc].diaPago;
+    if(!dia){ el.textContent=''; return; }
+    if(estadoPagoMinimo(acc).hecho){
       // Ya se pagó este mes, esperar al siguiente
       el.textContent='✓ Pago mínimo registrado';
       el.style.color='var(--accent)';
-    }else{
-      // Aún no se ha pagado
-      const texto=diasFaltantes===0?'⚠ Vence HOY (día 10)':diasFaltantes<=3?`⚠ Vence en ${diasFaltantes} día(s) — día 10`:`Vence día 10 · faltan ${diasFaltantes} días`;
-      const color=diasFaltantes<=3?'var(--danger)':'var(--text3)';
-      el.textContent=texto;
-      el.style.color=color;
+      return;
     }
+    const faltan=dia>=diaHoy?dia-diaHoy:new Date(hoy.getFullYear(),hoy.getMonth()+1,0).getDate()-diaHoy+dia;
+    el.textContent=faltan===0?`⚠ Vence HOY (día ${dia})`:faltan<=3?`⚠ Vence en ${faltan} día(s) — día ${dia}`:`Vence día ${dia} · faltan ${faltan} días`;
+    el.style.color=faltan<=3?'var(--danger)':'var(--text3)';
   });
 }
 
-const LOW_BALANCE_THRESHOLD={nequi:50000,debito:150000,nu:500000,arq:20,ontop:20};
 function checkLowBalances(){
-  Object.keys(LOW_BALANCE_THRESHOLD).forEach(key=>{
+  Object.keys(ACCOUNTS_META).forEach(key=>{
     const card=document.getElementById('card-'+key);
     if(!card)return;
-    const umbral=LOW_BALANCE_THRESHOLD[key];
+    const umbral=ACCOUNTS_META[key].saldoMinimo||0;
     const bajo=umbral>0&&accounts[key]<umbral&&accounts[key]>=0;
     const existente=card.querySelector('.low-balance-badge');
     card.classList.toggle('low-balance',bajo);
@@ -368,4 +331,58 @@ function parseNum(str){
   return parseMontoFormateado(limpio);
 }
 
-const FIELD_TO_ID={nequi:'acc-nequi',debito:'acc-debito',nu:'acc-nu',lulo:'acc-lulo',arq:'acc-arq',ontop:'acc-ontop',trm:'acc-trm',davtc:'acc-davtc',rappitc:'acc-rappitc'};
+const FIELD_TO_ID={trm:'acc-trm'}; // las cuentas usan «acc-<slug>»
+
+// ─── Pantalla según las cuentas del usuario ─────────────────────────────────
+
+const SELECTORES_CUENTA={
+  'inp-account':{credito:true},'express-account':{credito:true,corto:true},'pend-account':{credito:true},
+  'tr-origen':{},'tr-destino':{},
+};
+/** Las listas de cuentas salen de las cuentas del usuario; se conserva lo que estaba elegido. */
+function pintarSelectores(){
+  Object.entries(SELECTORES_CUENTA).forEach(([id,op])=>{
+    const sel=document.getElementById(id);
+    if(!sel)return;
+    const elegida=sel.value;
+    const todas=Object.keys(ACCOUNTS_META);
+    const debito=todas.filter(k=>ACCOUNTS_META[k].type!=='credito');
+    const grupos=[
+      [op.corto?'Pesos (COP)':'Cuentas en pesos (COP)',debito.filter(k=>ACCOUNTS_META[k].currency!=='USD')],
+      [op.corto?'Crédito':'Tarjetas de crédito',op.credito?todas.filter(k=>ACCOUNTS_META[k].type==='credito'):[]],
+      [op.corto?'USD':'Dólares (USD)',debito.filter(k=>ACCOUNTS_META[k].currency==='USD')],
+    ];
+    sel.innerHTML=grupos.filter(([,l])=>l.length).map(([titulo,l])=>
+      `<optgroup label="${titulo}">${l.map(k=>`<option value="${k}">${esc(ACCOUNTS_META[k].label)}</option>`).join('')}</optgroup>`).join('');
+    sel.value=ACCOUNTS_META[elegida]?elegida:cuentaPrincipal();
+  });
+}
+
+/** La categoría de reembolsos solo aparece para quien la usa, con el nombre que le puso. */
+const _opcionReembolso={};
+function pintarReembolsos(){
+  ['inp-cat','express-category','pend-cat'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(!sel||!sel.querySelector)return;
+    let op=sel.querySelector('option[value="TAM"]');
+    if(op)_opcionReembolso[id]={op,grupo:op.parentElement};
+    if(!CONFIG.usaReembolsos){ if(op)op.remove(); return; }
+    if(!op&&_opcionReembolso[id]){ ({op}=_opcionReembolso[id]); _opcionReembolso[id].grupo.appendChild(op); }
+    if(op)op.textContent=`${CONFIG.etiquetaReembolso} (te lo reembolsan)`;
+  });
+}
+
+/** Tarjetas de cuenta y secciones visibles según lo que el usuario tiene. */
+function pintarCuentas(){
+  const cuerpo=document.body;
+  if(cuerpo&&cuerpo.classList){
+    const lista=Object.values(ACCOUNTS_META);
+    cuerpo.classList.toggle('sin-cuentas',!lista.length);
+    cuerpo.classList.toggle('con-tarjetas',lista.some(m=>m.type==='credito'));
+    cuerpo.classList.toggle('con-emergencia',lista.some(m=>m.rol==='emergencia'));
+    cuerpo.classList.toggle('con-dolares',lista.some(m=>m.currency==='USD'));
+  }
+  if(document.querySelectorAll)document.querySelectorAll('.acc-card[data-cuenta]').forEach(c=>{ if(!ACCOUNTS_META[c.dataset.cuenta])c.remove(); });
+  Object.keys(ACCOUNTS_META).forEach(renderDynamicAccountCard);
+  pintarReembolsos();
+}

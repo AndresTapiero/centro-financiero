@@ -93,8 +93,8 @@ let n = 0;
 const add = (d,name,amount,cat,acc,t='gasto') =>
   movs.push({id:'x'+(++n), date:d, name, amount, cat, acc, txType:t});
 for (const m of ['2026-06','2026-07','2026-08']) add(m+'-26','Salario',4500000,'Ingreso · Salario','debito','ingreso');
-add('2026-09-03','Arriendo',1630000,'Arriendo','debito');
-add('2026-09-03','Salud EPS',615500,'Salud','debito');
+add('2026-09-03','Arriendo',1500000,'Arriendo','debito');
+add('2026-09-03','Salud EPS',500000,'Salud','debito');
 add('2026-09-12','Almuerzo',15000,'Alimentación · Comidas afuera · Entre semana','nequi');
 set('entries', movs);
 set('accounts', {nequi:3000,debito:605254,nu:0,lulo:0,arq:0,ontop:0,trm:3596,davtc:0,rappitc:0});
@@ -107,7 +107,7 @@ const gastosDe   = c => delCiclo(c).filter(esGastoReal).reduce((s,e)=>s+e.amount
 test('el sueldo del 26 de agosto cuenta como ingreso del ciclo de septiembre', () =>
   assert(ingresosDe('2026-09'), 4500000));
 test('los gastos de septiembre están en ese mismo ciclo', () =>
-  assert(gastosDe('2026-09'), 2260500));
+  assert(gastosDe('2026-09'), 2015000));
 test('la proporción gasto/ingreso ya se puede calcular', () => {
   const pct = Math.round(gastosDe('2026-09')/ingresosDe('2026-09')*100);
   ok(pct > 0 && pct < 100, `esperado un valor real, obtenido ${pct}%`);

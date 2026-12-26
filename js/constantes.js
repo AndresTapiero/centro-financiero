@@ -1,6 +1,5 @@
 
-const CAPS_DEFAULT={'Alimentación · Mercado':800000,'Alimentación · Comidas afuera · Entre semana':200000,'Alimentación · Comidas afuera · Fin de semana':300000,'Deportes · Ciclismo':150000,'Servicios':400000,'Salud':1000000,'Vehículo · Seguros':615500,'Vehículo · Gasolina':150000,'Vehículo · Taller':200000,'Vehículo · Lavada':50000,'Vehículo · Parqueadero':80000,'Entretenimiento':450000,'Suscripciones':150000,'Ropa':200000,'Tecnología':200000,'Hogar':200000,'Transporte':150000,'Regalos':100000,'Arriendo':1630000,'Inversiones':300000,'Donación':900000,'Turismo · Alojamiento':300000,'Turismo · Transporte':200000,'Turismo · Actividades':150000,'Turismo · Alimentación':150000,'Turismo · Compras':100000,'Costos financieros · Intereses':50000,'Costos financieros · Cuota de manejo':60000,'Costos financieros · Comisiones':30000,'Costos financieros · 4x1000':40000,'Media · Cámaras':300000,'Media · Lentes':300000,'Media · Iluminación':200000,'Media · Audio':150000,'Media · Accesorios':150000};
-let CAPS=Object.assign({},CAPS_DEFAULT);
+let CAPS={}; // topes del usuario (fin_presupuesto_topes)
 const COLORS={
   // Alimentación e Ingresos comparten familia esmeralda (dinero que entra / sustento) — 3 tonos
   'Alimentación · Mercado':'#34D399','Alimentación · Comidas afuera · Entre semana':'#10B981','Alimentación · Comidas afuera · Fin de semana':'#059669',
@@ -88,19 +87,49 @@ function topeControlable(){
 // el ritmo de gasto diario cuando aparece de forma puntual.
 const CATEGORIAS_IRREGULARES=new Set(['Vehículo · Taller','Vehículo · Seguros','Turismo · Alojamiento','Turismo · Transporte','Turismo · Actividades','Turismo · Alimentación','Turismo · Compras',
   'Media · Cámaras','Media · Lentes','Media · Iluminación','Media · Audio','Media · Accesorios']);
-const ACCOUNTS_META={
-  nequi:{label:'Nequi',currency:'COP',type:'debito'},
-  debito:{label:'Davivienda',currency:'COP',type:'debito'},
-  nu:{label:'Nu cajitas',currency:'COP',type:'debito'},
-  lulo:{label:'Lulo (Ahorro Vivienda)',currency:'COP',type:'debito'},
-  arq:{label:'ARQ',currency:'USD',type:'debito'},
-  ontop:{label:'Ontop',currency:'USD',type:'debito'},
-  davtc:{label:'Davivienda TC',currency:'COP',type:'credito'},
-  rappitc:{label:'Rappi Card',currency:'COP',type:'credito'},
-};
+// ─── Datos de cada usuario ──────────────────────────────────────────────────
+// Aquí no hay cuentas, pagos fijos, topes ni fechas de nadie: todo se llena con las filas del
+// usuario que entró. Lo único escrito en el código es lo que sirve a cualquiera (categorías).
+const ACCOUNTS_META={}; // slug -> {label,currency,type,rol,cupo,diaPago,deudaPico,color,saldoMinimo,orden,dinamica}
+const CONFIG_POR_DEFECTO={diaCorte:1,metaEmergencia:null,usaReembolsos:false,etiquetaReembolso:'Reembolsable'};
+let CONFIG={...CONFIG_POR_DEFECTO};
+let esquemaPendiente=false; // la base todavía no tiene las columnas de sql/configuracion-usuario.sql
+let RECURRENTES=[]; // pagos fijos (fin_recurrentes): [{id,name,amount,acc,cat,day,isIncome}]
 
-const DEBT_ORIGINAL={davtc:5150000,rappitc:5150000};
-const CREDIT_LIMITS={davtc:18019994,rappitc:10379999}; // cupo aprobado de cada tarjeta, para calcular % de utilización
+function cuentaDesdeFila(r){
+  const num=v=>v===null||v===undefined||v===''?null:Number(v);
+  return {label:r.label,currency:r.currency,type:r.account_type,rol:r.rol||'gasto',cupo:num(r.cupo),diaPago:num(r.dia_pago),
+    deudaPico:num(r.deuda_pico),color:r.color||null,saldoMinimo:num(r.saldo_minimo),orden:num(r.orden),dinamica:!!r.is_dynamic};
+}
+/** Reemplaza las cuentas en memoria por las de estas filas, en el orden que el usuario tenga. */
+function registrarCuentas(filas){
+  Object.keys(ACCOUNTS_META).forEach(k=>delete ACCOUNTS_META[k]);
+  const pos=r=>r.orden===null||r.orden===undefined?999:Number(r.orden);
+  [...filas].sort((a,b)=>pos(a)-pos(b)||String(a.created_at||'').localeCompare(String(b.created_at||'')))
+    .forEach(r=>{ ACCOUNTS_META[r.slug]=cuentaDesdeFila(r); });
+}
+/** Fila de fin_configuracion (o null si el usuario todavía no tiene) a ajustes en memoria. */
+function aplicarConfiguracion(fila){
+  esquemaPendiente=!!fila&&!('dia_corte' in fila);
+  const c=fila||{};
+  usarConfig({
+    diaCorte:Number(c.dia_corte)||CONFIG_POR_DEFECTO.diaCorte,
+    metaEmergencia:Number(c.meta_emergencia)||null,
+    usaReembolsos:!!c.usa_reembolsos,
+    etiquetaReembolso:c.etiqueta_reembolso||CONFIG_POR_DEFECTO.etiquetaReembolso,
+  });
+}
+function usarConfig(c){ CONFIG={...CONFIG_POR_DEFECTO,...c}; DIA_CORTE_MES=CONFIG.diaCorte; }
+function reiniciarTopes(){ Object.keys(CAPS).forEach(c=>delete CAPS[c]); }
+/** Primera cuenta de gasto en pesos: la que se propone por defecto. */
+function cuentaPrincipal(){
+  const k=Object.keys(ACCOUNTS_META);
+  return k.find(s=>ACCOUNTS_META[s].type!=='credito'&&ACCOUNTS_META[s].currency==='COP'&&(ACCOUNTS_META[s].rol||'gasto')==='gasto')||k[0]||'';
+}
+function cuentasDeCredito(){ return Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type==='credito'); }
+/** Las preferencias guardadas en el dispositivo van por usuario: en un celular compartido no se mezclan. */
+function claveUsuario(clave){ return `${clave}:${(typeof currentUserId!=='undefined'&&currentUserId)||''}`; }
+
 // Categorías que cuentan como "necesidad básica" para la regla del 50% (definidas junto al usuario,
 // no es una clasificación universal — ajusta esta lista si tu criterio cambia).
 const NECESIDADES_BASICAS=['Arriendo','Servicios','Alimentación · Mercado','Salud','Vehículo · Gasolina','Transporte'];
@@ -156,13 +185,19 @@ function esIngresoReal(e){
 // Un ciclo se identifica con el mes que financia: el que va del 26 de agosto al 25 de
 // septiembre se llama '2026-09'. Así "septiembre" contiene el sueldo con el que pagas
 // septiembre, y los dos lados de cada métrica hablan del mismo período.
-const DIA_CORTE_MES=26; // día en que te pagan. TODO: mover a fin_configuracion cuando se versione el esquema (ver sql/README.md)
+let DIA_CORTE_MES=1; // día en que empieza el mes del usuario (el que le pagan). 1 = mes calendario.
+
+const _isoFecha=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const _diasDeMes=(y,m)=>new Date(y,m,0).getDate();
+/** El día de corte dentro de un mes concreto: un corte el 31 en febrero es su último día. */
+const _corteEn=(y,m)=>Math.min(DIA_CORTE_MES,_diasDeMes(y,m));
+const _mesAnterior=(y,m)=>m===1?[y-1,12]:[y,m-1];
 
 /** Ciclo ('YYYY-MM') al que pertenece una fecha ISO. */
 function cicloDe(fechaISO){
   const [y,m,d]=fechaISO.split('-').map(Number);
-  if(d<DIA_CORTE_MES)return `${y}-${String(m).padStart(2,'0')}`;
-  return m===12?`${y+1}-01`:`${y}-${String(m+1).padStart(2,'0')}`; // del 26 en adelante ya financia el mes que viene
+  if(DIA_CORTE_MES<=1||d<_corteEn(y,m))return `${y}-${String(m).padStart(2,'0')}`;
+  return m===12?`${y+1}-01`:`${y}-${String(m+1).padStart(2,'0')}`; // desde el corte ya financia el mes que viene
 }
 
 /** El ciclo en el que estamos hoy. */
@@ -171,25 +206,26 @@ function cicloActual(){ return cicloDe(todayStr()); }
 /** Primer y último día (ISO) de un ciclo, para mostrarlo y para contar cuánto lleva corrido. */
 function rangoDelCiclo(ciclo){
   const [y,m]=ciclo.split('-').map(Number);
-  const inicio=m===1?new Date(y-1,11,DIA_CORTE_MES):new Date(y,m-2,DIA_CORTE_MES);
-  const fin=new Date(y,m-1,DIA_CORTE_MES-1);
-  const iso=dt=>`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
-  return {desde:iso(inicio),hasta:iso(fin)};
+  if(DIA_CORTE_MES<=1)return {desde:_isoFecha(y,m,1),hasta:_isoFecha(y,m,_diasDeMes(y,m))};
+  const [ya,ma]=_mesAnterior(y,m);
+  const fin=new Date(y,m-1,_corteEn(y,m)-1);
+  return {desde:_isoFecha(ya,ma,_corteEn(ya,ma)),hasta:_isoFecha(fin.getFullYear(),fin.getMonth()+1,fin.getDate())};
 }
 
 /**
  * Fecha real (ISO) del día `dia` dentro de un ciclo. Un ciclo cruza dos meses de calendario:
- * los días >= DIA_CORTE_MES caen en el primero y los < DIA_CORTE_MES en el segundo. Sin esto,
- * un recurrente del día 26 en el ciclo '2026-09' se guardaba como 2026-09-26, que ya pertenece
- * al ciclo siguiente — el sueldo se sembraba en el ciclo equivocado.
+ * los días desde el corte caen en el primero y los anteriores en el segundo. Sin esto,
+ * un recurrente del día de pago se guardaba en el ciclo siguiente.
  */
 function fechaEnCiclo(ciclo,dia){
   const [y,m]=ciclo.split('-').map(Number);
-  const dd=String(dia).padStart(2,'0');
-  if(dia>=DIA_CORTE_MES){ // primer mes del ciclo: el anterior al que le da nombre
-    return m===1?`${y-1}-12-${dd}`:`${y}-${String(m-1).padStart(2,'0')}-${dd}`;
+  if(DIA_CORTE_MES>1){
+    const [ya,ma]=_mesAnterior(y,m);
+    if(dia>=_corteEn(ya,ma))return _isoFecha(ya,ma,Math.min(dia,_diasDeMes(ya,ma)));
   }
-  return `${y}-${String(m).padStart(2,'0')}-${dd}`;
+  const fecha=_isoFecha(y,m,Math.min(dia,_diasDeMes(y,m)));
+  // Con corte 29 a 31, un día de febrero puede no existir dentro del ciclo: queda en su último día
+  return cicloDe(fecha)===ciclo?fecha:rangoDelCiclo(ciclo).hasta;
 }
 
 /** Cuántos días dura un ciclo (varía: 28 a 31 según los meses que cruza). */

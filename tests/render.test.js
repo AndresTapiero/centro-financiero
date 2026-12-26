@@ -123,7 +123,7 @@ console.log('\nPendienteListRenderer:');
 
 const HOY = '2026-08-20';
 const PENDS = [
-  { id:'p1', name:'Arriendo',  amount:1630000, date:'2026-08-25', acc:'debito', cat:'Otro',  isIncome:false },
+  { id:'p1', name:'Arriendo',  amount:1500000, date:'2026-08-25', acc:'debito', cat:'Otro',  isIncome:false },
   { id:'p2', name:'Vencido',   amount:50000,   date:'2026-08-01', acc:'nequi',  cat:'Otro',  isIncome:false },
   { id:'p3', name:'Sin fecha', amount:10000,   date:null,          acc:'nequi',  cat:'Otro',  isIncome:false },
 ];

@@ -39,11 +39,11 @@ const add = (mes,dia,name,amount,cat,acc,txType='gasto') =>
 
 for (const m of MESES) {
   add(m,'26','Salario',4500000,'Ingreso · Salario','debito','ingreso');
-  add(m,'03','Arriendo',1630000,'Arriendo','debito');
-  add(m,'03','Salud Andrés (EPS)',615500,'Salud','debito');
+  add(m,'03','Arriendo',1500000,'Arriendo','debito');
+  add(m,'03','Salud EPS (familia)',500000,'Salud','debito');
   add(m,'03','Donación (15%)',900000,'Otro','debito');
   add(m,'05','Inversión mensual',300000,'Inversiones','debito');
-  add(m,'10','Pago mínimo Davivienda TC',785246,'Pago Deuda','debito');
+  add(m,'10','Pago mínimo Davivienda TC',700000,'Pago Deuda','debito');
   add(m,'27','Intereses TC',32023,'Intereses','davtc');
   add(m,'05','Servicio luz',69003,'Servicios','debito');
   add(m,'09','Mercado',99910,'Alimentación · Mercado','davtc');
@@ -130,7 +130,7 @@ src.__nodos = nodos;
 renderGastoHormiga();
 const hormiga = nodos['gasto-hormiga-list']._html;
 
-for (const fuera of ['Arriendo','Donación','Inversión','Salud Andrés','Pago mínimo','Intereses TC','Mercado','Servicio luz']) {
+for (const fuera of ['Arriendo','Donación','Inversión','Salud EPS','Pago mínimo','Intereses TC','Mercado','Servicio luz']) {
   test(`NO aparece "${fuera}"`, () => ok(!hormiga.includes(fuera), `apareció "${fuera}"`));
 }
 for (const dentro of ['Almuerzo','Spotify','Parqueadero moto']) {

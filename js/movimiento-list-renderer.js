@@ -70,7 +70,7 @@ class MovimientoListRenderer {
     const amtStr = (displayCurrency === 'USD' ? fmtUSD(e.amount) : fmtCOP(e.amount));
     const cop = entryCOP(e);
     const esAnomalia = cop > 5000000;
-    const cardColor = e.acc === 'davtc' ? '#EF4444' : e.acc === 'rappitc' ? '#FF8C42' : null;
+    const cardColor = meta.type === 'credito' ? meta.color || '#DC2626' : null;
     const borderStyle = esAnomalia
       ? 'border-left:3px solid var(--danger)'
       : cardColor ? `border-left:3px solid ${cardColor}` : '';
