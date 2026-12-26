@@ -462,15 +462,20 @@ function pintarResumenCuentas(){
   poner('total-tarjetas',deuda>0?`${vence?'⚠ vence pronto · ':''}debes ${fmtCOP(deuda)}`:'al día');
   const neto=document.getElementById('nw-net');
   poner('total-patrimonio',neto?neto.textContent:'');
-  ubicarEmergencia(!!CONFIG.metaEmergencia&&saldoEmergencia()>=CONFIG.metaEmergencia);
+  ubicarEmergencia(emergenciaCompleta());
 }
+
+function emergenciaCompleta(){ return !!CONFIG.metaEmergencia&&saldoEmergencia()>=CONFIG.metaEmergencia; }
 
 function ubicarEmergencia(completo){
   const card=document.getElementById('emergencia-card');
   const destino=completo?document.getElementById('metas-resumen'):document.querySelector('#tab-cuentas .solo-tarjetas');
-  if(!card||!destino||!destino.parentNode||!destino.parentNode.insertBefore)return;
+  if(!card||!card.closest||!destino||!destino.parentNode)return;
+  // Solo se mueve al cambiar de estado: reinsertarla en cada guardado le quitaba el foco al saldo
+  if(!!card.closest('#tab-metas')===completo)return;
   if(completo)destino.parentNode.insertBefore(card,destino.nextSibling);
   else destino.parentNode.insertBefore(card,destino);
+  if(typeof renderGoals==='function')renderGoals();
 }
 
 /**
