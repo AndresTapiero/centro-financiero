@@ -77,6 +77,7 @@ function entrar(user,sinRed){
   currentUserId=user.id;
   poblarMenuUsuario(user.email);
   pintarSaludo(user.user_metadata&&user.user_metadata.nombre);
+  cargarAliasGastos(user.user_metadata&&user.user_metadata.alias_gastos);
   document.getElementById('login-gate').style.display='none';
   mostrarCarga();
   loadData(sinRed);

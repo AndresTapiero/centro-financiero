@@ -630,18 +630,92 @@ function claveHormiga(nombre){
     .join(' ');
 }
 
+/**
+ * Nombres que cada usuario marcó como el mismo gasto: {clave del otro nombre → nombre con el que
+ * se muestran}. Solo afecta esta agrupación; los movimientos conservan su nombre.
+ */
+let aliasGastos={};
+function cargarAliasGastos(mapa){ aliasGastos={...(mapa||{})}; }
+function nombreUnido(nombre){
+  const k=claveHormiga(nombre);
+  return Object.prototype.hasOwnProperty.call(aliasGastos,k)?aliasGastos[k]:null;
+}
+const claveGasto=nombre=>claveHormiga(nombreUnido(nombre)??nombre);
+
+/** El mapa que queda al unir el grupo `otro` con el grupo `destino` (lo que ya estaba unido a `otro` se mueve con él). */
+function aliasTrasUnir(mapa,otro,destino){
+  const nuevo={...mapa}, kOtro=claveHormiga(otro), kDestino=claveHormiga(destino);
+  Object.keys(nuevo).forEach(k=>{ if(claveHormiga(nuevo[k])===kOtro)nuevo[k]=destino; });
+  delete nuevo[kDestino];
+  if(kOtro!==kDestino)nuevo[kOtro]=destino;
+  return nuevo;
+}
+
+let _hormigas=[], _hormigaElegida=null;
+
+function abrirUnirGasto(i){
+  _hormigaElegida=_hormigas[i];
+  if(!_hormigaElegida)return;
+  pintarUnirGasto();
+  document.getElementById('unir-modal').style.display='flex';
+}
+function cerrarUnirGasto(){ document.getElementById('unir-modal').style.display='none'; }
+
+function pintarUnirGasto(){
+  const g=_hormigaElegida, miClave=claveGasto(g.nombre);
+  const otros=new Map();
+  entries.filter(esCandidatoHormiga).forEach(e=>{
+    const clave=claveGasto(e.name);
+    if(clave&&clave!==miClave&&!otros.has(clave))otros.set(clave,nombreUnido(e.name)??e.name);
+  });
+  g.otros=[...otros.values()].sort((a,b)=>a.localeCompare(b,'es'));
+  g.unidos=Object.keys(aliasGastos).filter(k=>claveHormiga(aliasGastos[k])===miClave);
+  document.getElementById('unir-titulo').textContent=`¿Qué es lo mismo que «${g.nombre}»?`;
+  document.getElementById('unir-unidos').innerHTML=g.unidos.map((k,i)=>
+    `<div class="ajuste-item"><span>${esc((entries.find(e=>claveHormiga(e.name)===k)||{}).name||k)}<small>Unido a este gasto</small></span><span class="ajuste-acciones"><button type="button" onclick="separarGasto(${i})">Separar</button></span></div>`).join('');
+  document.getElementById('unir-lista').innerHTML=g.otros.map((n,i)=>
+    `<div class="ajuste-item"><span>${esc(n)}</span><span class="ajuste-acciones"><button type="button" onclick="unirGasto(${i})">Unir</button></span></div>`).join('')
+    ||'<p class="ajuste-nota">No hay más gastos para unir.</p>';
+}
+
+async function guardarAliasGastos(nuevo){
+  if(modoDemo){ toastError('En el modo demo no se guardan cambios'); return false; }
+  if(typeof exigirInternet==='function'&&!exigirInternet('unir gastos'))return false;
+  try{
+    const {error}=await sb.auth.updateUser({data:{alias_gastos:nuevo}});
+    if(error)throw error;
+  }catch(e){ registrarErrorDiagnostico('cuenta (unir gastos)',e); toastError('No se guardó. Sigue como estaba.'); return false; }
+  cargarAliasGastos(nuevo);
+  renderGastoHormiga();
+  return true;
+}
+
+async function unirGasto(i){
+  const g=_hormigaElegida, otro=g&&g.otros[i];
+  if(!otro)return;
+  if(await guardarAliasGastos(aliasTrasUnir(aliasGastos,otro,g.nombre))){ cerrarUnirGasto(); avisarGuardado(`✓ «${otro}» ahora cuenta como «${g.nombre}»`); }
+}
+async function separarGasto(i){
+  const clave=_hormigaElegida&&_hormigaElegida.unidos[i];
+  if(!clave)return;
+  const nuevo={...aliasGastos}; delete nuevo[clave];
+  if(await guardarAliasGastos(nuevo)){ cerrarUnirGasto(); avisarGuardado('✓ Separado'); }
+}
+
+function esCandidatoHormiga(e){
+  return esGastoReal(e)
+    &&!CATS_EXCLUIDAS_HORMIGA.has(e.cat)
+    &&!NOMBRES_EXCLUIDOS_HORMIGA.test(e.name)
+    &&entryCOP(e)<=TOPE_HORMIGA_UNITARIO; // una compra grande nunca es hormiga, se repita o no
+}
+
 function renderGastoHormiga(){
   const el=document.getElementById('gasto-hormiga-list');
   if(!el)return;
-  const gastos=entries.filter(e=>
-    esGastoReal(e)
-    &&!CATS_EXCLUIDAS_HORMIGA.has(e.cat)
-    &&!NOMBRES_EXCLUIDOS_HORMIGA.test(e.name)
-    &&entryCOP(e)<=TOPE_HORMIGA_UNITARIO // una compra grande nunca es hormiga, se repita o no
-  );
+  const gastos=entries.filter(esCandidatoHormiga);
   const grupos={};
   gastos.forEach(e=>{
-    const clave=claveHormiga(e.name);
+    const clave=claveGasto(e.name);
     if(!clave)return;
     if(!grupos[clave])grupos[clave]={meses:new Set(),total:0,compras:0,vecesPorNombre:{},vecesPorCat:{},ultimaFecha:e.date};
     const g=grupos[clave];
@@ -651,6 +725,7 @@ function renderGastoHormiga(){
     // Cuando varios nombres se agrupan (ej. "Gasolina" y "Fuel"), la fila se rotula con el
     // que más veces usaste, no con el último: un nombre suelto no debería renombrar el grupo.
     // En empate gana el más reciente.
+    g.unido=g.unido||nombreUnido(e.name);
     g.vecesPorNombre[e.name]=(g.vecesPorNombre[e.name]||0)+1;
     g.vecesPorCat[e.cat]=(g.vecesPorCat[e.cat]||0)+1;
     if(e.date>=g.ultimaFecha){ g.ultimaFecha=e.date; g.nombreReciente=e.name; g.catReciente=e.cat; }
@@ -667,7 +742,7 @@ function renderGastoHormiga(){
   const recurrentes=Object.values(grupos)
     .filter(g=>g.meses.size>=2)
     .map(g=>{
-      g.nombre=masFrecuente(g.vecesPorNombre,g.nombreReciente);
+      g.nombre=g.unido||masFrecuente(g.vecesPorNombre,g.nombreReciente);
       g.cat=masFrecuente(g.vecesPorCat,g.catReciente);
       const mesesCount=g.meses.size;
       const promedioMensual=g.total/mesesCount;
@@ -682,12 +757,14 @@ function renderGastoHormiga(){
     return;
   }
 
-  el.innerHTML=recurrentes.map(g=>{
+  _hormigas=recurrentes;
+  el.innerHTML=recurrentes.map((g,i)=>{
     const c=col(g.cat);
     return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
       <div style="min-width:0">
         <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.nombre)}</div>
         <div style="font-size:12px;color:var(--text3)"><span style="color:${c}">${scat(g.cat)}</span> · ${g.compras} compras de ~${fmtCOP(g.promedioPorCompra)} · ${g.mesesCount} meses · ~${fmtCOP(g.promedioMensual)}/mes</div>
+        <button type="button" class="hormiga-unir" onclick="abrirUnirGasto(${i})">Unir con otro</button>
       </div>
       <div style="text-align:right;flex-shrink:0;padding-left:10px">
         <div style="font-family:var(--mono);font-weight:700;font-size:13px">${fmtCOP(g.anual)}</div>

@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=c582de0070"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=41fbe4abc6"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=c582de0070">
-<link rel="stylesheet" href="css/layout.css?v=c582de0070">
-<link rel="stylesheet" href="css/hero.css?v=c582de0070">
-<link rel="stylesheet" href="css/cards.css?v=c582de0070">
-<link rel="stylesheet" href="css/forms.css?v=c582de0070">
-<link rel="stylesheet" href="css/buttons.css?v=c582de0070">
-<link rel="stylesheet" href="css/entries-list.css?v=c582de0070">
-<link rel="stylesheet" href="css/presupuesto.css?v=c582de0070">
-<link rel="stylesheet" href="css/metricas.css?v=c582de0070">
+<link rel="stylesheet" href="css/tokens.css?v=41fbe4abc6">
+<link rel="stylesheet" href="css/layout.css?v=41fbe4abc6">
+<link rel="stylesheet" href="css/hero.css?v=41fbe4abc6">
+<link rel="stylesheet" href="css/cards.css?v=41fbe4abc6">
+<link rel="stylesheet" href="css/forms.css?v=41fbe4abc6">
+<link rel="stylesheet" href="css/buttons.css?v=41fbe4abc6">
+<link rel="stylesheet" href="css/entries-list.css?v=41fbe4abc6">
+<link rel="stylesheet" href="css/presupuesto.css?v=41fbe4abc6">
+<link rel="stylesheet" href="css/metricas.css?v=41fbe4abc6">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -651,6 +651,15 @@
     <p class="ajuste-nota">Archivar esconde la cuenta sin borrar su historial, y puedes restaurarla.</p>
   </div>
 </div>
+<div id="unir-modal" class="hoja" role="dialog" aria-modal="true" aria-labelledby="unir-titulo" style="display:none;z-index:1100">
+  <div class="hoja-fondo" onclick="cerrarUnirGasto()"></div>
+  <div class="hoja-caja"><div class="hoja-asa"></div>
+    <div class="hoja-cabeza"><span class="hoja-titulo" id="unir-titulo"></span><button type="button" class="hoja-cerrar" onclick="cerrarUnirGasto()" aria-label="Cerrar">×</button></div>
+    <p class="ajuste-nota">Se sumarán en el gasto hormiga. Tus movimientos no cambian de nombre.</p>
+    <div id="unir-unidos"></div>
+    <div id="unir-lista"></div>
+  </div>
+</div>
 <div id="save-toast" role="status" aria-live="polite" style="display:none"></div>
 <div class="app">
   <div class="nav">
@@ -1115,31 +1124,31 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=c582de0070"></script>
-<script src="js/filtros-busqueda.js?v=c582de0070"></script>
-<script src="js/modales.js?v=c582de0070"></script>
-<script src="js/guardado-core.js?v=c582de0070"></script>
-<script src="js/metas.js?v=c582de0070"></script>
-<script src="js/cuentas-carga.js?v=c582de0070"></script>
-<script src="js/balances-formato.js?v=c582de0070"></script>
-<script src="js/movimientos.js?v=c582de0070"></script>
-<script src="js/render-metricas.js?v=c582de0070"></script>
-<script src="js/pendientes-transferencias.js?v=c582de0070"></script>
-<script src="js/movimiento-list-renderer.js?v=c582de0070"></script>
-<script src="js/pendiente-list-renderer.js?v=c582de0070"></script>
-<script src="js/swipe-delete.js?v=c582de0070"></script>
-<script src="js/accesibilidad.js?v=c582de0070"></script>
-<script src="js/respaldo.js?v=c582de0070"></script>
-<script src="js/ajustes.js?v=c582de0070"></script>
-<script src="js/verificacion-sync.js?v=c582de0070"></script>
-<script src="js/offline-sync.js?v=c582de0070"></script>
-<script src="js/prestamos.js?v=c582de0070"></script>
-<script src="js/dolar-fisico.js?v=c582de0070"></script>
-<script src="js/express-notif.js?v=c582de0070"></script>
-<script src="js/demo-mode.js?v=c582de0070"></script>
-<script src="js/selectores.js?v=c582de0070"></script>
-<script src="js/experiencia.js?v=c582de0070"></script>
-<script src="js/auth-arranque.js?v=c582de0070"></script>
+<script src="js/constantes.js?v=41fbe4abc6"></script>
+<script src="js/filtros-busqueda.js?v=41fbe4abc6"></script>
+<script src="js/modales.js?v=41fbe4abc6"></script>
+<script src="js/guardado-core.js?v=41fbe4abc6"></script>
+<script src="js/metas.js?v=41fbe4abc6"></script>
+<script src="js/cuentas-carga.js?v=41fbe4abc6"></script>
+<script src="js/balances-formato.js?v=41fbe4abc6"></script>
+<script src="js/movimientos.js?v=41fbe4abc6"></script>
+<script src="js/render-metricas.js?v=41fbe4abc6"></script>
+<script src="js/pendientes-transferencias.js?v=41fbe4abc6"></script>
+<script src="js/movimiento-list-renderer.js?v=41fbe4abc6"></script>
+<script src="js/pendiente-list-renderer.js?v=41fbe4abc6"></script>
+<script src="js/swipe-delete.js?v=41fbe4abc6"></script>
+<script src="js/accesibilidad.js?v=41fbe4abc6"></script>
+<script src="js/respaldo.js?v=41fbe4abc6"></script>
+<script src="js/ajustes.js?v=41fbe4abc6"></script>
+<script src="js/verificacion-sync.js?v=41fbe4abc6"></script>
+<script src="js/offline-sync.js?v=41fbe4abc6"></script>
+<script src="js/prestamos.js?v=41fbe4abc6"></script>
+<script src="js/dolar-fisico.js?v=41fbe4abc6"></script>
+<script src="js/express-notif.js?v=41fbe4abc6"></script>
+<script src="js/demo-mode.js?v=41fbe4abc6"></script>
+<script src="js/selectores.js?v=41fbe4abc6"></script>
+<script src="js/experiencia.js?v=41fbe4abc6"></script>
+<script src="js/auth-arranque.js?v=41fbe4abc6"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })
