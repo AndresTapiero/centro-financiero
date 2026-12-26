@@ -31,7 +31,7 @@ function fechasRapidas(hoy){
   const lista=[['Hoy',hoy],['Mañana',mas(1)],['En 8 días',mas(8)],['Fin de ciclo',rangoDelCiclo(cicloDe(hoy)).hasta]];
   return lista.filter(([,f],i)=>lista.findIndex(x=>x[1]===f)===i);
 }
-const REPETICIONES=[['1','No'],['2','2 meses'],['3','3 meses'],['6','6 meses'],['12','12 meses']];
+const REPETICIONES=[['1','No'],['mes','Cada mes'],['2','2 cuotas'],['3','3 cuotas'],['6','6 cuotas'],['12','12 cuotas']];
 
 /** Marca las opciones elegidas y dice en una frase qué se va a guardar. */
 function pintarResumenPend(){
@@ -43,7 +43,8 @@ function pintarResumenPend(){
   document.getElementById('pend-reps').innerHTML=REPETICIONES.map(([v,t])=>boton([t,v],rep)).join('');
   const dia=f=>new Intl.DateTimeFormat('es-CO',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'}).format(new Date(f+'T00:00:00Z'));
   const n=Number(rep);
-  el.textContent=!fecha?(n>1?'Elige la fecha del primero.':'Queda sin fecha.')
+  el.textContent=!fecha?(n>1||rep==='mes'?'Elige la fecha del primero.':'Queda sin fecha.')
+    :rep==='mes'?`Pago fijo: se agrega solo cada mes, el día ${Number(fecha.slice(8,10))}. Verás uno a la vez.`
     :n>1?`Se guardan ${n}: uno por mes, del ${dia(fecha)} al ${dia(sumarMesesFecha(fecha,n-1))}.`:'';
 }
 document.getElementById('pend-fechas')?.addEventListener('click',ev=>{
@@ -117,6 +118,12 @@ async function addPendiente(){
   const veces=Math.max(1,Math.min(24,parseInt(repetirEl&&repetirEl.value,10)||1));
   if(!name){ toastError('Escribe qué es el pendiente'); marcarInvalido(document.getElementById('pend-name')); return; }
   if(isNaN(amount)||amount<=0){ toastError('Escribe un monto mayor a 0'); marcarInvalido(document.getElementById('pend-amount')); return; }
+  const cadaMes=!!repetirEl&&repetirEl.value==='mes';
+  if(cadaMes){
+    const motivo=motivoParaNoRepetir(name,date);
+    if(motivo){ toastError(motivo); return; }
+    if(!_listoParaAjustar())return;
+  }
   if(veces>1&&!date){ toastError('Elige la fecha del primero para repetirlo'); marcarInvalido(document.getElementById('pend-date')); return; }
   const fechas=veces>1?fechasRepeticion(date,veces):[date];
   const nuevos=fechas.map(f=>({name,amount,date:f,acc,cat,isIncome}));
@@ -139,6 +146,7 @@ async function addPendiente(){
     return; // no lo agregamos localmente si no se pudo guardar en la nube
   }
   nuevos.forEach(n=>pendientes.push(n));
+  const fijoGuardado=!cadaMes||await crearPagoFijo(nuevos[0]);
   document.getElementById('pend-name').value='';
   document.getElementById('pend-amount').value='';
   if(repetirEl) repetirEl.value='1';
@@ -148,7 +156,8 @@ async function addPendiente(){
   cerrarNuevoPendiente();
   renderPendientes();
   updateNetWorth();
-  avisarGuardado(nuevos.length>1?`✓ ${nuevos.length} pendientes guardados`:'✓ Pendiente guardado');
+  if(!fijoGuardado)toastError('El pendiente quedó guardado, pero no como pago fijo. Ábrelo y toca «Convertir en pago fijo».');
+  else avisarGuardado(cadaMes?'✓ Guardado. Llegará cada mes':nuevos.length>1?`✓ ${nuevos.length} pendientes guardados`:'✓ Pendiente guardado');
 }
 
 async function deletePendiente(id){
@@ -156,7 +165,8 @@ async function deletePendiente(id){
   if(!p)return false;
   const meta=ACCOUNTS_META[p.acc];
   const montoStr=meta.currency==='USD'?fmtUSD(p.amount):fmtCOP(p.amount);
-  const confirmado=await customConfirm(`¿Eliminar este pendiente?\n\n"${p.name}"\n${montoStr} — ${meta.label}\n${p.date?fmtDate(p.date):'Sin fecha'}`);
+  const fijo=RECURRENTES.some(r=>r.name===p.name)?'\n\nEs un pago fijo: volverá el próximo mes. Para que no llegue más, quítalo en «Mis ajustes».':'';
+  const confirmado=await customConfirm(`¿Eliminar este pendiente?\n\n"${p.name}"\n${montoStr} — ${meta.label}\n${p.date?fmtDate(p.date):'Sin fecha'}${fijo}`);
   if(!confirmado)return false;
 
   // Si el mismo pendiente existe en meses siguientes, se ofrece quitarlos de una vez.
@@ -235,7 +245,40 @@ function editPendiente(id){
       :'Aplicar también a los meses siguientes';
     fila.style.display='flex';
   }else fila.style.display='none';
+  document.getElementById('edit-pendiente-fijo').style.display=p.date&&!rec?'block':'none';
   document.getElementById('edit-pendiente-modal').style.display='flex';
+}
+
+/** De una serie de meses guardados uno por uno a un pago fijo: queda el más próximo y los demás llegan solos. */
+async function convertirEnPagoFijo(){
+  const p=pendientes.find(x=>x.id===_editPendienteId);
+  if(!p||!_listoParaAjustar())return;
+  const serie=pendientes.filter(x=>x.date&&x.name===p.name&&x.acc===p.acc&&x.cat===p.cat&&!!x.isIncome===!!p.isIncome)
+    .sort((a,b)=>a.date.localeCompare(b.date));
+  // Lo atrasado sin pagar se conserva: la referencia es el primero de este ciclo en adelante
+  const ancla=serie.find(x=>cicloDe(x.date)>=cicloActual())||serie[serie.length-1];
+  const sobran=serie.filter(x=>x.date>ancla.date&&cicloDe(x.date)!==cicloDe(ancla.date));
+  const motivo=motivoParaNoRepetir(ancla.name,ancla.date);
+  if(motivo){ toastError(motivo); return; }
+  document.getElementById('edit-pendiente-modal').style.display='none';
+  const quita=sobran.length?`\n\nSe quitan los ${sobran.length} de los meses siguientes: llegarán solos, uno cada mes.`:'';
+  if(!await customConfirm(`¿«${ancla.name}» es un pago de cada mes, el día ${Number(ancla.date.slice(8,10))}?${quita}`,{textoSi:'Sí, convertir'}))return;
+  if(!await crearPagoFijo(ancla)){ toastError('No se guardó el pago fijo. Tus pendientes siguen igual.'); return; }
+  if(sobran.length){
+    const ids=sobran.map(x=>x.id);
+    try{
+      const {error}=await sb.from('fin_pendientes').delete().in('id',ids);
+      if(error)throw error;
+      pendientes=pendientes.filter(x=>!ids.includes(x.id));
+    }catch(e){
+      registrarErrorDiagnostico('fin_pendientes (convertir)',e);
+      toastError('Quedó como pago fijo, pero no se quitaron los de los meses siguientes.');
+    }
+  }
+  renderPendientes();
+  updateNetWorth();
+  render();
+  avisarGuardado(`✓ «${ancla.name}» es ahora un pago fijo`);
 }
 
 function usarSaldoActualEnEdicion(){
