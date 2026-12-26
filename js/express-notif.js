@@ -8,8 +8,8 @@ function categoriaSirvePara(cat, tipo) {
 /** Al cambiar entre Gasto e Ingreso, una categoría del otro tipo se reemplaza por la última que usaste de este. */
 function ajustarCategoriaAlTipo(selId, tipo) {
   const sel = document.getElementById(selId);
-  if (!sel || categoriaSirvePara(sel.value, tipo)) return;
-  const validas = [...sel.options].map(o => o.value).filter(v => v !== 'TAM' && categoriaSirvePara(v, tipo));
+  if (!sel || (categoriaSirvePara(sel.value, tipo) && !categoriaOculta(sel.value))) return;
+  const validas = [...sel.options].map(o => o.value).filter(v => v !== 'TAM' && categoriaSirvePara(v, tipo) && !categoriaOculta(v));
   const ultima = entries.find(e => e.txType === tipo && validas.includes(e.cat));
   sel.value = ultima ? ultima.cat : validas[0];
   actualizarBtnCat(selId);
@@ -21,7 +21,7 @@ let _catPickerTargetId = null;
 
 /** Categorías más usadas en tus movimientos (las que existen en este selector), para la fila "Más usadas". */
 function categoriasMasUsadas(sel, max = 6) {
-  const validas = new Set([...sel.querySelectorAll('option')].map(o => o.value));
+  const validas = new Set([...sel.querySelectorAll('option')].map(o => o.value).filter(v => !categoriaOculta(v)));
   const cuenta = {};
   for (const e of entries) {
     if (!validas.has(e.cat) || e.cat === 'Transferencia' || e.cat === '[Ajuste de saldo]') continue;
@@ -57,9 +57,11 @@ function abrirCatPicker(targetId) {
     html += '<div class="cp-grupo">Más usadas</div><div class="cp-chips">' + usadas.map(v => chipCategoria(v, currentVal)).join('') + '</div>';
   }
   for (const group of sel.querySelectorAll('optgroup')) {
+    const visibles = [...group.querySelectorAll('option')].filter(o => o.value === currentVal || !categoriaOculta(o.value));
+    if (!visibles.length) continue;
     html += encabezadoGrupoCategoria(group.label);
     html += '<div class="cp-chips">';
-    for (const opt of group.querySelectorAll('option')) html += chipCategoria(opt.value, currentVal);
+    for (const opt of visibles) html += chipCategoria(opt.value, currentVal);
     html += '</div>';
   }
   document.getElementById('cat-picker-list').innerHTML = html;

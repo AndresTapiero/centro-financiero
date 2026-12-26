@@ -700,7 +700,7 @@ function suggestCategory(){
   // Primero lo que tú ya elegiste para ese mismo nombre; la regla general es el respaldo
   const plano=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
   const tipo=document.getElementById('inp-type').value;
-  const previo=entries.find(e=>plano(e.name)===text&&e.txType===tipo&&[...catSelect.options].some(o=>o.value===e.cat));
+  const previo=entries.find(e=>plano(e.name)===text&&e.txType===tipo&&!categoriaOculta(e.cat)&&[...catSelect.options].some(o=>o.value===e.cat));
   if(previo){
     catSelect.value=previo.cat;
     badge.style.display='block';
@@ -716,6 +716,7 @@ function suggestCategory(){
       const dow=new Date(document.getElementById('inp-date').value||todayStr()).getUTCDay();
       catFinal=(dow===0||dow===6)?'Alimentación · Comidas afuera · Fin de semana':'Alimentación · Comidas afuera · Entre semana';
     }
+    if(categoriaOculta(catFinal)){ badge.style.display='none'; return; }
     catSelect.value=catFinal;
     catSelect.dispatchEvent(new Event('change'));
     badge.style.display='block';
@@ -739,7 +740,7 @@ function suggestCategoryPend(){
   if(text.length<3){ if(badgeEl) badgeEl.style.display='none'; return; }
   const rule=reglaSugerida(text);
   if(rule){
-    const opts=[...catSelect.options].map(o=>o.value);
+    const opts=[...catSelect.options].map(o=>o.value).filter(v=>!categoriaOculta(v));
     const target=rule.special==='comida'?'Alimentación · Comidas afuera · Entre semana':rule.cat;
     if(opts.includes(target)){
       catSelect.value=target;

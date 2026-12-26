@@ -436,6 +436,7 @@ function openEditEntryModal(id){
 
   const catSel=document.getElementById('edit-entry-category');
   catSel.innerHTML=document.getElementById('inp-cat').innerHTML; // mismas opciones/optgroups, incluye metas por categoría
+  quitarCategoriasOcultas(catSel,e.cat);
   catSel.value=e.cat;
 
   const amtInp=document.getElementById('edit-entry-amount');
