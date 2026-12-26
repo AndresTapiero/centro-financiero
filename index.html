@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=6052c88112"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=03042b850f"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=6052c88112">
-<link rel="stylesheet" href="css/layout.css?v=6052c88112">
-<link rel="stylesheet" href="css/hero.css?v=6052c88112">
-<link rel="stylesheet" href="css/cards.css?v=6052c88112">
-<link rel="stylesheet" href="css/forms.css?v=6052c88112">
-<link rel="stylesheet" href="css/buttons.css?v=6052c88112">
-<link rel="stylesheet" href="css/entries-list.css?v=6052c88112">
-<link rel="stylesheet" href="css/presupuesto.css?v=6052c88112">
-<link rel="stylesheet" href="css/metricas.css?v=6052c88112">
+<link rel="stylesheet" href="css/tokens.css?v=03042b850f">
+<link rel="stylesheet" href="css/layout.css?v=03042b850f">
+<link rel="stylesheet" href="css/hero.css?v=03042b850f">
+<link rel="stylesheet" href="css/cards.css?v=03042b850f">
+<link rel="stylesheet" href="css/forms.css?v=03042b850f">
+<link rel="stylesheet" href="css/buttons.css?v=03042b850f">
+<link rel="stylesheet" href="css/entries-list.css?v=03042b850f">
+<link rel="stylesheet" href="css/presupuesto.css?v=03042b850f">
+<link rel="stylesheet" href="css/metricas.css?v=03042b850f">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -81,15 +81,15 @@
 </defs>
 </svg>
 
-<div id="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title" style="position:fixed;inset:0;background:#0B1020;z-index:9999;display:flex;align-items:center;justify-content:center;padding:28px">
+<div id="login-gate" role="dialog" aria-modal="true" aria-labelledby="login-title" style="position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:28px">
   <div style="width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center">
     <img src="img/alcancia.webp" alt="" width="150" height="150" style="margin-bottom:6px">
-    <div id="login-title" style="font-size:22px;font-weight:800;color:#E6EDF3;letter-spacing:-.3px;margin-bottom:6px;text-align:center">Centro Financiero</div>
-    <div style="font-size:13px;color:#9AA4B2;margin-bottom:28px;text-align:center">Entra para ver cómo va tu plata</div>
-    <input id="login-email" aria-label="Correo electrónico" type="email" placeholder="Correo electrónico" autocomplete="email" style="width:100%;margin-bottom:10px;height:48px;padding:0 16px;border-radius:10px;border:1px solid #30363D;background:#161B22;color:#E6EDF3;font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#2B59FF'" onblur="this.style.borderColor='#30363D'">
-    <input id="login-password" aria-label="Contraseña" type="password" placeholder="Contraseña" autocomplete="current-password" style="width:100%;margin-bottom:20px;height:48px;padding:0 16px;border-radius:10px;border:1px solid #30363D;background:#161B22;color:#E6EDF3;font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#2B59FF'" onblur="this.style.borderColor='#30363D'">
-    <button id="login-btn" style="width:100%;height:48px;border-radius:14px;border:none;background:#2B59FF;color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.1px;transition:background .15s"  onclick="intentarLogin()">Iniciar sesión</button>
-    <div id="login-error" role="alert" style="display:none;margin-top:14px;font-size:13px;color:#ff6b6b;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:8px;padding:10px 14px;width:100%;text-align:center;line-height:1.5"></div>
+    <div id="login-title" style="font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.3px;margin-bottom:6px;text-align:center">Centro Financiero</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:28px;text-align:center">Entra para ver cómo va tu plata</div>
+    <input id="login-email" aria-label="Correo electrónico" type="email" placeholder="Correo electrónico" autocomplete="email" style="width:100%;margin-bottom:10px;height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#2B59FF'" onblur="this.style.borderColor='var(--border2)'">
+    <input id="login-password" aria-label="Contraseña" type="password" placeholder="Contraseña" autocomplete="current-password" style="width:100%;margin-bottom:20px;height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-family:inherit;font-size:16px;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='#2B59FF'" onblur="this.style.borderColor='var(--border2)'">
+    <button id="login-btn" style="width:100%;height:48px;border-radius:14px;border:none;background:var(--brand-fill);color:#fff;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.1px;transition:background .15s"  onclick="intentarLogin()">Iniciar sesión</button>
+    <div id="login-error" role="alert" style="display:none;margin-top:14px;font-size:13px;color:var(--danger);background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:8px;padding:10px 14px;width:100%;text-align:center;line-height:1.5"></div>
   </div>
 </div>
 <div id="loading-gate" role="status" aria-live="polite" style="display:none">
@@ -1124,31 +1124,31 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=6052c88112"></script>
-<script src="js/filtros-busqueda.js?v=6052c88112"></script>
-<script src="js/modales.js?v=6052c88112"></script>
-<script src="js/guardado-core.js?v=6052c88112"></script>
-<script src="js/metas.js?v=6052c88112"></script>
-<script src="js/cuentas-carga.js?v=6052c88112"></script>
-<script src="js/balances-formato.js?v=6052c88112"></script>
-<script src="js/movimientos.js?v=6052c88112"></script>
-<script src="js/render-metricas.js?v=6052c88112"></script>
-<script src="js/pendientes-transferencias.js?v=6052c88112"></script>
-<script src="js/movimiento-list-renderer.js?v=6052c88112"></script>
-<script src="js/pendiente-list-renderer.js?v=6052c88112"></script>
-<script src="js/swipe-delete.js?v=6052c88112"></script>
-<script src="js/accesibilidad.js?v=6052c88112"></script>
-<script src="js/respaldo.js?v=6052c88112"></script>
-<script src="js/ajustes.js?v=6052c88112"></script>
-<script src="js/verificacion-sync.js?v=6052c88112"></script>
-<script src="js/offline-sync.js?v=6052c88112"></script>
-<script src="js/prestamos.js?v=6052c88112"></script>
-<script src="js/dolar-fisico.js?v=6052c88112"></script>
-<script src="js/express-notif.js?v=6052c88112"></script>
-<script src="js/demo-mode.js?v=6052c88112"></script>
-<script src="js/selectores.js?v=6052c88112"></script>
-<script src="js/experiencia.js?v=6052c88112"></script>
-<script src="js/auth-arranque.js?v=6052c88112"></script>
+<script src="js/constantes.js?v=03042b850f"></script>
+<script src="js/filtros-busqueda.js?v=03042b850f"></script>
+<script src="js/modales.js?v=03042b850f"></script>
+<script src="js/guardado-core.js?v=03042b850f"></script>
+<script src="js/metas.js?v=03042b850f"></script>
+<script src="js/cuentas-carga.js?v=03042b850f"></script>
+<script src="js/balances-formato.js?v=03042b850f"></script>
+<script src="js/movimientos.js?v=03042b850f"></script>
+<script src="js/render-metricas.js?v=03042b850f"></script>
+<script src="js/pendientes-transferencias.js?v=03042b850f"></script>
+<script src="js/movimiento-list-renderer.js?v=03042b850f"></script>
+<script src="js/pendiente-list-renderer.js?v=03042b850f"></script>
+<script src="js/swipe-delete.js?v=03042b850f"></script>
+<script src="js/accesibilidad.js?v=03042b850f"></script>
+<script src="js/respaldo.js?v=03042b850f"></script>
+<script src="js/ajustes.js?v=03042b850f"></script>
+<script src="js/verificacion-sync.js?v=03042b850f"></script>
+<script src="js/offline-sync.js?v=03042b850f"></script>
+<script src="js/prestamos.js?v=03042b850f"></script>
+<script src="js/dolar-fisico.js?v=03042b850f"></script>
+<script src="js/express-notif.js?v=03042b850f"></script>
+<script src="js/demo-mode.js?v=03042b850f"></script>
+<script src="js/selectores.js?v=03042b850f"></script>
+<script src="js/experiencia.js?v=03042b850f"></script>
+<script src="js/auth-arranque.js?v=03042b850f"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })
