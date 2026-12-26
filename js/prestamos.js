@@ -33,7 +33,7 @@ function _opcionesCuentaPrestamo(sel,preferida,conTarjetas){
   const todas=Object.keys(ACCOUNTS_META);
   grupo('Cuentas',todas.filter(k=>!_esTarjeta(k)));
   if(conTarjetas)grupo('Tarjetas de crédito',todas.filter(_esTarjeta));
-  if(preferida&&ACCOUNTS_META[preferida]&&(conTarjetas||!_esTarjeta(preferida)))sel.value=preferida;
+  if(preferida&&ACCOUNTS_META[preferida]&&!cuentaArchivada(preferida)&&(conTarjetas||!_esTarjeta(preferida)))sel.value=preferida;
 }
 
 /** Saldo de la cuenta después de prestar: en una cuenta baja; en una tarjeta sube lo que debes. */
@@ -511,6 +511,7 @@ async function deshacerCobro(id,idx){
   const a=p&&(p.abonos||[])[idx];
   if(!a)return;
   const mC=ACCOUNTS_META[a.acc]?ACCOUNTS_META[a.acc].currency:p.moneda;
+  if(cuentaArchivada(a.acc)){ await avisarCuentaArchivada(); return; }
   const ok=await customConfirm(`¿Deshacer el cobro de ${_fmtMonto(a.recibido,mC)} del ${fmtDate(a.fecha)}?\n\nSe devuelve ese dinero fuera de ${ACCOUNTS_META[a.acc]?ACCOUNTS_META[a.acc].label:'la cuenta'} y vuelve a quedar por cobrar.`,{textoSi:'Sí, deshacer'});
   if(!ok)return;
   const abonos=p.abonos.filter((_,i)=>i!==idx);

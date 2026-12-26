@@ -819,7 +819,7 @@ function abrirRenombrarCuenta(slug){
 function errorNombreCuenta(slug,nombre){
   if(!nombre)return 'Escribe un nombre para la cuenta';
   if(nombre.length>40)return 'El nombre es muy largo (máximo 40 caracteres)';
-  const repetido=Object.keys(ACCOUNTS_META).find(k=>k!==slug&&ACCOUNTS_META[k].label.trim().toLowerCase()===nombre.toLowerCase());
+  const repetido=todasLasCuentas().find(k=>k!==slug&&ACCOUNTS_META[k].label.trim().toLowerCase()===nombre.toLowerCase());
   if(repetido)return 'Ya tienes una cuenta con ese nombre';
   return null;
 }

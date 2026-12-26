@@ -17,7 +17,7 @@ function cargarCuentasDesdeFilas(filas){
   filas.forEach(r=>{
     accounts[r.slug]=Number(r.balance);
     accountIdBySlug[r.slug]=r.id;
-    dynamicAccounts[r.slug]={label:r.label,currency:r.currency};
+    if(!r.archived)dynamicAccounts[r.slug]={label:r.label,currency:r.currency};
   });
   accounts.trm=trm&&!isNaN(trm)?trm:4000;
 }
@@ -61,7 +61,7 @@ async function loadData(sinRed){
   try{
     let resA=null,resAFallo=null;
     try{
-      const {data,error}=await conLimite(sb.from('fin_accounts').select('*').eq('archived',false),12000);
+      const {data,error}=await conLimite(sb.from('fin_accounts').select('*'),12000);
       if(error)throw error;
       resA=data;
     }catch(e){ resAFallo=e; cargaConFallos=true; registrarErrorDiagnostico('fin_accounts (Supabase)',e); }
@@ -354,7 +354,7 @@ function pintarSelectores(){
     ];
     sel.innerHTML=grupos.filter(([,l])=>l.length).map(([titulo,l])=>
       `<optgroup label="${titulo}">${l.map(k=>`<option value="${k}">${esc(ACCOUNTS_META[k].label)}</option>`).join('')}</optgroup>`).join('');
-    sel.value=ACCOUNTS_META[elegida]?elegida:cuentaPrincipal();
+    sel.value=ACCOUNTS_META[elegida]&&!cuentaArchivada(elegida)?elegida:cuentaPrincipal();
   });
 }
 
@@ -382,7 +382,7 @@ function pintarCuentas(){
     cuerpo.classList.toggle('con-emergencia',lista.some(m=>m.rol==='emergencia'));
     cuerpo.classList.toggle('con-dolares',lista.some(m=>m.currency==='USD'));
   }
-  if(document.querySelectorAll)document.querySelectorAll('.acc-card[data-cuenta]').forEach(c=>{ if(!ACCOUNTS_META[c.dataset.cuenta])c.remove(); });
+  if(document.querySelectorAll)document.querySelectorAll('.acc-card[data-cuenta]').forEach(c=>{ if(!ACCOUNTS_META[c.dataset.cuenta]||cuentaArchivada(c.dataset.cuenta))c.remove(); });
   Object.keys(ACCOUNTS_META).forEach(renderDynamicAccountCard);
   pintarReembolsos();
 }

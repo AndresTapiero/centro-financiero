@@ -32,7 +32,7 @@ async function syncNow(){
   try{
     let resA=null;
     try{
-      const {data,error}=await sb.from('fin_accounts').select('*').eq('archived',false);
+      const {data,error}=await sb.from('fin_accounts').select('*');
       if(error)throw error;
       resA=data;
       // Cero filas cuando ya había cuentas es una lectura rara (sesión caída): no se aplica

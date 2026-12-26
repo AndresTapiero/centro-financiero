@@ -306,7 +306,7 @@ async function fixCurrency(id){
 function renderAlertaMontos(){
   const el=document.getElementById('alerta-montos');
   if(!el)return;
-  const sospechosos=entries.filter(montoSospechoso).sort((a,b)=>b.date.localeCompare(a.date));
+  const sospechosos=entries.filter(e=>!cuentaArchivada(e.acc)&&montoSospechoso(e)).sort((a,b)=>b.date.localeCompare(a.date));
   if(!sospechosos.length){ el.style.display='none'; el.innerHTML=''; return; }
   el.style.display='block';
   const enUSD=sospechosos.filter(e=>(e.currency||ACCOUNTS_META[e.acc].currency)==='USD');
@@ -331,7 +331,7 @@ function renderAlertaMontos(){
  * Igual que fixCurrency, el saldo se corrige solo si confirmas, mostrando cómo queda cada cuenta.
  */
 async function fixCurrencyTodos(){
-  const lista=entries.filter(e=>montoSospechoso(e)&&(e.currency||ACCOUNTS_META[e.acc].currency)==='USD');
+  const lista=entries.filter(e=>!cuentaArchivada(e.acc)&&montoSospechoso(e)&&(e.currency||ACCOUNTS_META[e.acc].currency)==='USD');
   if(!lista.length)return;
   const ok=await customConfirm(`Se van a marcar ${lista.length} movimientos como pesos:\n\n`+
     lista.slice(0,8).map(e=>`• ${e.name}: ${fmtCOP(e.amount)}`).join('\n')+(lista.length>8?`\n… y ${lista.length-8} más`:''),
@@ -377,6 +377,7 @@ function openEditEntryModal(id){
   const e=entries.find(x=>x.id===id);
   if(!e)return;
   if(esPrestamo(e)&&prestamoDeMovimiento(e)){ avisarMovimientoDePrestamo(); return; }
+  if(cuentaArchivada(e.acc)){ avisarCuentaArchivada(); return; }
   _editEntryId=id;
   const meta=ACCOUNTS_META[e.acc];
   const curDisplay=e.currency||meta.currency;
@@ -646,6 +647,8 @@ async function deleteEntry(id,sinPreguntar=false){
   if(!e)return false;
   if(esPrestamo(e)&&typeof prestamoDeMovimiento==='function'&&prestamoDeMovimiento(e)){ await avisarMovimientoDePrestamo(); return false; }
   if(e.porSubir)return quitarMovimientoPorSubir(e,sinPreguntar);
+  const otraPata=parejaDeTransferencia(e);
+  if(cuentaArchivada(e.acc)||(otraPata&&cuentaArchivada(otraPata.acc))){ await avisarCuentaArchivada(); return false; }
   if(typeof exigirInternet==='function'&&!exigirInternet('eliminar'))return false;
   const meta=ACCOUNTS_META[e.acc];
   const montoStr=(e.currency||meta.currency)==='USD'?fmtUSD(e.amount):fmtCOP(e.amount);

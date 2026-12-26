@@ -58,6 +58,23 @@ test('fechaEnCiclo siempre devuelve una fecha que pertenece a ese ciclo', ()=>{
   }
 });
 
+console.log('\nCuentas archivadas:');
+
+test('siguen consultables para el historial, pero no se listan', ()=>{
+  ev(`registrarCuentas([
+    {slug:'a',label:'Activa',currency:'COP',account_type:'debito'},
+    {slug:'v',label:'Vieja',currency:'USD',account_type:'debito',archived:true}])`);
+  assert(ev('Object.keys(ACCOUNTS_META).join()')==='a', 'la archivada se enumera');
+  assert(ev("ACCOUNTS_META.v.currency")==='USD', 'el historial perdió la moneda');
+  assert(ev("cuentaArchivada('v') && !cuentaArchivada('a')"), 'marca de archivada');
+  assert(ev('todasLasCuentas().length')===2, 'todasLasCuentas');
+});
+
+test('al registrar otras cuentas no queda la archivada anterior', ()=>{
+  ev("registrarCuentas([{slug:'b',label:'B',currency:'COP',account_type:'debito'}])");
+  assert(ev("todasLasCuentas().join()")==='b', ev('todasLasCuentas().join()'));
+});
+
 console.log('\nNada personal en la app:');
 const archivos = ['index.html', ...fs.readdirSync(path.join(RAIZ,'js')).filter(f=>f.endsWith('.js')).map(f=>'js/'+f)];
 // Cuentas, tarjetas y pagos que antes venían escritos. («rappi food» es el servicio de domicilios.)

@@ -72,7 +72,7 @@ function _render(){
   // El orden por cuenta sale de ACCOUNTS_META, no de una lista fija de 7 slugs: con una lista
   // fija, cualquier cuenta creada por el usuario daba undefined, la resta daba NaN y el
   // comparador dejaba de ser consistente (el orden resultante quedaba al azar).
-  const ordenCuentas=Object.keys(ACCOUNTS_META);
+  const ordenCuentas=todasLasCuentas();
   const posicionCuenta=acc=>{
     const i=ordenCuentas.indexOf(acc);
     return i===-1?Number.MAX_SAFE_INTEGER:i; // cuentas eliminadas, al final

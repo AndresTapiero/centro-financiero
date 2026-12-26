@@ -194,7 +194,7 @@ async function guardarCopia(){
   const cuentas={};
   Object.keys(accounts).forEach(k=>{ cuentas[k]=k==='trm'?accounts[k]:redondear3(accounts[k]-efectoCola(k)); });
   const copia={
-    fecha:new Date().toISOString(),accounts:cuentas,accountIdBySlug,meta:ACCOUNTS_META,dynamicAccounts,
+    fecha:new Date().toISOString(),accounts:cuentas,accountIdBySlug,meta:Object.fromEntries(todasLasCuentas().map(k=>[k,ACCOUNTS_META[k]])),dynamicAccounts,
     entries:entries.filter(e=>!e.porSubir),pendientes,prestamos,vehiculos,caps:CAPS,config:CONFIG,recurrentes:RECURRENTES,
     goals:goals.map(g=>g.accumulated===undefined?g:{...g,accumulated:g.accumulated-efectoColaMeta(g.id)}),
   };
@@ -214,7 +214,7 @@ async function usarCopia(){
   accounts=c.accounts; accountIdBySlug=c.accountIdBySlug; entries=c.entries; pendientes=c.pendientes;
   goals=c.goals; prestamos=c.prestamos||[]; vehiculos=c.vehiculos||[]; RECURRENTES=c.recurrentes||[];
   usarConfig(c.config);
-  Object.keys(ACCOUNTS_META).forEach(k=>delete ACCOUNTS_META[k]); Object.assign(ACCOUNTS_META,c.meta);
+  vaciarCuentas(); Object.entries(c.meta).forEach(([k,m])=>ponerCuenta(k,m));
   Object.keys(dynamicAccounts).forEach(k=>delete dynamicAccounts[k]); Object.assign(dynamicAccounts,c.dynamicAccounts);
   reiniciarTopes(); Object.assign(CAPS,c.caps);
   goals.filter(g=>g.type==='categoria'&&g.color).forEach(g=>{ COLORS[g.cat]=g.color; });

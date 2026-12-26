@@ -186,7 +186,7 @@ function calcularPatrimonioMes(mesISO){
   if(mesISO>=hoy||(cargaConFallos&&!(typeof datosDeCopia!=='undefined'&&datosDeCopia)))return null; // mes actual/futuro, o datos no confiables: no reconstruir
   // Salen de ACCOUNTS_META en vez de listas fijas: con listas fijas, el dinero de una cuenta
   // nueva (ej. en dólares) no aparecía en ningún mes pasado del patrimonio.
-  const todas=Object.keys(ACCOUNTS_META);
+  const todas=todasLasCuentas();
   const debtAccs=todas.filter(k=>ACCOUNTS_META[k].type==='credito');
   const liquidAccs=todas.filter(k=>ACCOUNTS_META[k].type!=='credito'&&ACCOUNTS_META[k].currency!=='USD');
   const usdAccs=todas.filter(k=>ACCOUNTS_META[k].type!=='credito'&&ACCOUNTS_META[k].currency==='USD');
@@ -210,7 +210,7 @@ function calcularPatrimonioMes(mesISO){
 
 /** Cuentas marcadas como ahorro o como fondo de emergencia. */
 function cuentasDeAhorroMarcadas(){
-  return Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito'&&['ahorro','emergencia'].includes(ACCOUNTS_META[k].rol));
+  return todasLasCuentas().filter(k=>ACCOUNTS_META[k].type!=='credito'&&['ahorro','emergencia'].includes(ACCOUNTS_META[k].rol));
 }
 
 /**
@@ -228,13 +228,13 @@ function cuentasDeAhorro(){
   return ahorro;
 }
 
-function cuentasDeEmergencia(){ return Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].rol==='emergencia'); }
+function cuentasDeEmergencia(){ return todasLasCuentas().filter(k=>ACCOUNTS_META[k].rol==='emergencia'); }
 function saldoEmergencia(){ return sumarEnCOP(cuentasDeEmergencia()); }
 
 /** Cuentas líquidas de las que sí puedes gastar: todo lo que no es crédito ni ahorro. */
 function cuentasDeGastoDiario(){
   const ahorro=cuentasDeAhorro();
-  return Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito'&&!ahorro.has(k));
+  return todasLasCuentas().filter(k=>ACCOUNTS_META[k].type!=='credito'&&!ahorro.has(k));
 }
 
 /** Suma en COP de un grupo de cuentas, convirtiendo las que están en dólares. */
@@ -254,7 +254,7 @@ function calcularSaldoDisponible(){
 
 /** Todo el dinero líquido, ahorros y cuentas creadas por ti incluidos. Es la base del patrimonio. */
 function calcularLiquidezTotal(){
-  const slugs=Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito');
+  const slugs=todasLasCuentas().filter(k=>ACCOUNTS_META[k].type!=='credito');
   return sumarEnCOP(slugs);
 }
 
@@ -280,7 +280,7 @@ function apartadoAAhorro(ciclo){
   // destino suma si entra a ahorro. Si las dos son de ahorro (mover plata entre fondos) o
   // las dos son de gasto diario, se cancelan solas — no hace falta saber qué es "la otra punta".
   const slugPorEtiqueta={};
-  Object.keys(ACCOUNTS_META).forEach(k=>{ slugPorEtiqueta[ACCOUNTS_META[k].label]=k; });
+  todasLasCuentas().forEach(k=>{ slugPorEtiqueta[ACCOUNTS_META[k].label]=k; });
 
   return delCiclo.reduce((suma,e)=>{
     if(e.cat==='Transferencia'){
@@ -337,7 +337,7 @@ function sumarPendientesDeGastoDiario(){
 
 /** Deuda total de tarjetas, en COP. */
 function calcularDeudaTotal(){
-  const slugs=Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type==='credito');
+  const slugs=todasLasCuentas().filter(k=>ACCOUNTS_META[k].type==='credito');
   return sumarEnCOP(slugs);
 }
 

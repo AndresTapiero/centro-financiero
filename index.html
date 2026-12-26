@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=012fbf6fb6"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=8b8f241a13"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/layout.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/hero.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/cards.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/forms.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/buttons.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/entries-list.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/presupuesto.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/metricas.css?v=012fbf6fb6">
+<link rel="stylesheet" href="css/tokens.css?v=8b8f241a13">
+<link rel="stylesheet" href="css/layout.css?v=8b8f241a13">
+<link rel="stylesheet" href="css/hero.css?v=8b8f241a13">
+<link rel="stylesheet" href="css/cards.css?v=8b8f241a13">
+<link rel="stylesheet" href="css/forms.css?v=8b8f241a13">
+<link rel="stylesheet" href="css/buttons.css?v=8b8f241a13">
+<link rel="stylesheet" href="css/entries-list.css?v=8b8f241a13">
+<link rel="stylesheet" href="css/presupuesto.css?v=8b8f241a13">
+<link rel="stylesheet" href="css/metricas.css?v=8b8f241a13">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -619,6 +619,32 @@
     <button class="btn-add is-text" style="margin:0" onclick="document.getElementById('opciones-modal').style.display='none'">Cerrar</button>
   </div>
 </div>
+<div id="ajustes-modal" class="hoja" role="dialog" aria-modal="true" aria-labelledby="ajustes-titulo" style="display:none;z-index:1100">
+  <div class="hoja-fondo" onclick="cerrarAjustes()"></div>
+  <div class="hoja-caja"><div class="hoja-asa"></div>
+    <div class="hoja-cabeza"><span class="hoja-titulo" id="ajustes-titulo">Cuentas y pagos fijos</span><button type="button" class="hoja-cerrar" onclick="cerrarAjustes()" aria-label="Cerrar">×</button></div>
+    <label class="campo" for="ajuste-corte">Tu mes empieza el día</label>
+    <div class="ajuste-fila"><select class="inp" id="ajuste-corte"></select><button type="button" class="btn-add" onclick="guardarDiaCorte()">Guardar</button></div>
+    <p class="ajuste-nota">Normalmente es el día en que te pagan. Con el 1 es el mes calendario.</p>
+    <h3 class="ajuste-titulo">Pagos fijos</h3>
+    <div id="ajuste-pagos"></div>
+    <button type="button" class="btn-add is-ghost" onclick="abrirPagoFijo()">+ Nuevo pago fijo</button>
+    <form id="pago-fijo-form" class="ajuste-form" style="display:none" onsubmit="event.preventDefault();guardarPagoFijo()">
+      <label class="campo" for="pf-nombre">Nombre</label><input class="inp" id="pf-nombre" type="text" maxlength="60" autocomplete="off">
+      <div class="pend-par">
+        <div><label class="campo" for="pf-tipo">Tipo</label><select class="inp" id="pf-tipo"><option value="gasto">Por pagar</option><option value="ingreso">Por recibir</option></select></div>
+        <div><label class="campo" for="pf-dia">Día del mes</label><select class="inp" id="pf-dia"></select></div>
+      </div>
+      <label class="campo" for="pf-cuenta">Cuenta</label><select class="inp" id="pf-cuenta" onchange="pintarMonedaPagoFijo()"></select>
+      <label class="campo" for="pf-monto">Monto</label><input class="inp inp-num" id="pf-monto" type="text" inputmode="decimal" autocomplete="off" data-currency="COP" oninput="formatearInputMonto(this)">
+      <div class="ajuste-fila"><button type="submit" class="btn-add">Guardar pago fijo</button><button type="button" class="btn-add is-ghost" onclick="cerrarPagoFijo()">Cancelar</button></div>
+    </form>
+    <p class="ajuste-nota">Los cambios aplican a los pendientes que se creen desde ahora. Los que ya están en Pendientes no cambian.</p>
+    <h3 class="ajuste-titulo">Cuentas</h3>
+    <div id="ajuste-cuentas"></div>
+    <p class="ajuste-nota">Archivar esconde la cuenta sin borrar su historial, y puedes restaurarla.</p>
+  </div>
+</div>
 <div id="save-toast" role="status" aria-live="polite" style="display:none"></div>
 <div class="app">
   <div class="nav">
@@ -629,6 +655,7 @@
         <div id="user-menu" role="menu" aria-label="Menú de cuenta" style="display:none;position:absolute;top:38px;right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:6px;min-width:190px;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:500">
           <div id="user-menu-email" style="font-size:12px;color:var(--text2);padding:8px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
           <button class="user-menu-item" id="tema-menu-item" onclick="toggleDarkMode()"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg> Tema: Automático</button>
+          <button class="user-menu-item" onclick="toggleUserMenu();abrirAjustes()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Cuentas y pagos fijos</button>
           <button class="user-menu-item" onclick="toggleUserMenu();document.getElementById('opciones-modal').style.display='flex'"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg> Opciones</button>
           <button class="user-menu-item" onclick="toggleUserMenu();switchTab('diagnostico')"><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg> Diagnóstico</button>
           <button class="user-menu-item" id="demo-toggle-btn" onclick="toggleUserMenu();modoDemo?desactivarModoDemo():activarModoDemo()"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg> Modo demo</button>
@@ -1081,30 +1108,31 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=012fbf6fb6"></script>
-<script src="js/filtros-busqueda.js?v=012fbf6fb6"></script>
-<script src="js/modales.js?v=012fbf6fb6"></script>
-<script src="js/guardado-core.js?v=012fbf6fb6"></script>
-<script src="js/metas.js?v=012fbf6fb6"></script>
-<script src="js/cuentas-carga.js?v=012fbf6fb6"></script>
-<script src="js/balances-formato.js?v=012fbf6fb6"></script>
-<script src="js/movimientos.js?v=012fbf6fb6"></script>
-<script src="js/render-metricas.js?v=012fbf6fb6"></script>
-<script src="js/pendientes-transferencias.js?v=012fbf6fb6"></script>
-<script src="js/movimiento-list-renderer.js?v=012fbf6fb6"></script>
-<script src="js/pendiente-list-renderer.js?v=012fbf6fb6"></script>
-<script src="js/swipe-delete.js?v=012fbf6fb6"></script>
-<script src="js/accesibilidad.js?v=012fbf6fb6"></script>
-<script src="js/respaldo.js?v=012fbf6fb6"></script>
-<script src="js/verificacion-sync.js?v=012fbf6fb6"></script>
-<script src="js/offline-sync.js?v=012fbf6fb6"></script>
-<script src="js/prestamos.js?v=012fbf6fb6"></script>
-<script src="js/dolar-fisico.js?v=012fbf6fb6"></script>
-<script src="js/express-notif.js?v=012fbf6fb6"></script>
-<script src="js/demo-mode.js?v=012fbf6fb6"></script>
-<script src="js/selectores.js?v=012fbf6fb6"></script>
-<script src="js/experiencia.js?v=012fbf6fb6"></script>
-<script src="js/auth-arranque.js?v=012fbf6fb6"></script>
+<script src="js/constantes.js?v=8b8f241a13"></script>
+<script src="js/filtros-busqueda.js?v=8b8f241a13"></script>
+<script src="js/modales.js?v=8b8f241a13"></script>
+<script src="js/guardado-core.js?v=8b8f241a13"></script>
+<script src="js/metas.js?v=8b8f241a13"></script>
+<script src="js/cuentas-carga.js?v=8b8f241a13"></script>
+<script src="js/balances-formato.js?v=8b8f241a13"></script>
+<script src="js/movimientos.js?v=8b8f241a13"></script>
+<script src="js/render-metricas.js?v=8b8f241a13"></script>
+<script src="js/pendientes-transferencias.js?v=8b8f241a13"></script>
+<script src="js/movimiento-list-renderer.js?v=8b8f241a13"></script>
+<script src="js/pendiente-list-renderer.js?v=8b8f241a13"></script>
+<script src="js/swipe-delete.js?v=8b8f241a13"></script>
+<script src="js/accesibilidad.js?v=8b8f241a13"></script>
+<script src="js/respaldo.js?v=8b8f241a13"></script>
+<script src="js/ajustes.js?v=8b8f241a13"></script>
+<script src="js/verificacion-sync.js?v=8b8f241a13"></script>
+<script src="js/offline-sync.js?v=8b8f241a13"></script>
+<script src="js/prestamos.js?v=8b8f241a13"></script>
+<script src="js/dolar-fisico.js?v=8b8f241a13"></script>
+<script src="js/express-notif.js?v=8b8f241a13"></script>
+<script src="js/demo-mode.js?v=8b8f241a13"></script>
+<script src="js/selectores.js?v=8b8f241a13"></script>
+<script src="js/experiencia.js?v=8b8f241a13"></script>
+<script src="js/auth-arranque.js?v=8b8f241a13"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })
