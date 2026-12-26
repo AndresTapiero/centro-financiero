@@ -53,6 +53,7 @@ const MODALES = {
   'sel-sheet':              ()=>cerrarHojaSelect(),
   'pend-modal':             ()=>cerrarNuevoPendiente(),
   'fbar-filtros':           ()=>toggleFiltrosMovimientos(false),
+  'bien-modal':             ()=>cerrarBien(),
   'nuevo-movimiento-modal': ()=>cerrarModalNuevoMovimiento(),
   'edit-entry-modal':       ()=>resolverEditEntryModal(false),
   'edit-pendiente-modal':   ()=>resolverEditPendienteModal(false),

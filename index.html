@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=54ef0fc687"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=61f86d74d2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=54ef0fc687">
-<link rel="stylesheet" href="css/layout.css?v=54ef0fc687">
-<link rel="stylesheet" href="css/hero.css?v=54ef0fc687">
-<link rel="stylesheet" href="css/cards.css?v=54ef0fc687">
-<link rel="stylesheet" href="css/forms.css?v=54ef0fc687">
-<link rel="stylesheet" href="css/buttons.css?v=54ef0fc687">
-<link rel="stylesheet" href="css/entries-list.css?v=54ef0fc687">
-<link rel="stylesheet" href="css/presupuesto.css?v=54ef0fc687">
-<link rel="stylesheet" href="css/metricas.css?v=54ef0fc687">
+<link rel="stylesheet" href="css/tokens.css?v=61f86d74d2">
+<link rel="stylesheet" href="css/layout.css?v=61f86d74d2">
+<link rel="stylesheet" href="css/hero.css?v=61f86d74d2">
+<link rel="stylesheet" href="css/cards.css?v=61f86d74d2">
+<link rel="stylesheet" href="css/forms.css?v=61f86d74d2">
+<link rel="stylesheet" href="css/buttons.css?v=61f86d74d2">
+<link rel="stylesheet" href="css/entries-list.css?v=61f86d74d2">
+<link rel="stylesheet" href="css/presupuesto.css?v=61f86d74d2">
+<link rel="stylesheet" href="css/metricas.css?v=61f86d74d2">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -628,6 +628,18 @@
     <div id="unir-lista"></div>
   </div>
 </div>
+<div id="bien-modal" class="hoja" role="dialog" aria-modal="true" aria-labelledby="bien-titulo" style="display:none;z-index:1100">
+  <div class="hoja-fondo" onclick="cerrarBien()"></div>
+  <div class="hoja-caja"><div class="hoja-asa"></div>
+    <div class="hoja-cabeza"><span class="hoja-titulo" id="bien-titulo">Agregar un bien</span><button type="button" class="hoja-cerrar" onclick="cerrarBien()" aria-label="Cerrar">×</button></div>
+    <label for="bien-nombre" class="bien-etq">¿Qué es?</label>
+    <input class="inp" id="bien-nombre" type="text" maxlength="40" placeholder="Ej: moto, muebles, computador" autocomplete="off">
+    <label for="bien-valor" class="bien-etq">¿Cuánto te darían hoy si lo vendieras? (pesos)</label>
+    <input class="inp inp-num" id="bien-valor" type="text" inputmode="numeric" data-currency="COP" oninput="formatearInputMonto(this)" autocomplete="off">
+    <button type="button" class="btn-add bien-guardar" onclick="confirmarBien()">Guardar</button>
+    <button type="button" class="btn-add is-text bien-agregar" id="bien-borrar" onclick="borrarBien()" hidden>Quitar de mis bienes</button>
+  </div>
+</div>
 <div id="save-toast" role="status" aria-live="polite" style="display:none"></div>
 <div class="app">
   <div class="nav">
@@ -766,6 +778,9 @@
       <div class="networth-grupo">Activos: lo que tienes</div>
       <div class="networth-row"><span class="networth-label">Plata en tus cuentas, con ahorro</span><span class="networth-value" id="nw-liquid">$0</span></div>
       <div class="networth-row" id="nw-inversiones-row" style="display:none"><span class="networth-label" id="nw-inversiones-etq">Inversiones</span><span class="networth-value" id="nw-inversiones">$0</span></div>
+      <div class="networth-row" id="nw-bienes-row" style="display:none"><span class="networth-label">Bienes (según tu estimado)</span><span class="networth-value" id="nw-bienes">$0</span></div>
+      <div id="bienes-lista"></div>
+      <button type="button" class="btn-add is-text bien-agregar" onclick="abrirBien()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Agregar un bien</button>
       <div class="networth-row" id="nw-porcobrar-row" style="display:none"><span class="networth-label">Por cobrar</span><span class="networth-value" id="nw-porcobrar">$0</span></div>
       <div class="networth-row"><span class="networth-label">Total activos</span><span class="networth-value" id="nw-activos">$0</span></div>
       <div class="networth-grupo">Pasivos: lo que debes</div>
@@ -1095,32 +1110,33 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalNuevoMovimiento()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=54ef0fc687"></script>
-<script src="js/filtros-busqueda.js?v=54ef0fc687"></script>
-<script src="js/modales.js?v=54ef0fc687"></script>
-<script src="js/guardado-core.js?v=54ef0fc687"></script>
-<script src="js/metas.js?v=54ef0fc687"></script>
-<script src="js/cuentas-carga.js?v=54ef0fc687"></script>
-<script src="js/balances-formato.js?v=54ef0fc687"></script>
-<script src="js/movimientos.js?v=54ef0fc687"></script>
-<script src="js/render-metricas.js?v=54ef0fc687"></script>
-<script src="js/pendientes-transferencias.js?v=54ef0fc687"></script>
-<script src="js/movimiento-list-renderer.js?v=54ef0fc687"></script>
-<script src="js/pendiente-list-renderer.js?v=54ef0fc687"></script>
-<script src="js/swipe-delete.js?v=54ef0fc687"></script>
-<script src="js/accesibilidad.js?v=54ef0fc687"></script>
-<script src="js/respaldo.js?v=54ef0fc687"></script>
-<script src="js/ajustes.js?v=54ef0fc687"></script>
-<script src="js/verificacion-sync.js?v=54ef0fc687"></script>
-<script src="js/offline-sync.js?v=54ef0fc687"></script>
-<script src="js/prestamos.js?v=54ef0fc687"></script>
-<script src="js/dolar-fisico.js?v=54ef0fc687"></script>
-<script src="js/inversiones.js?v=54ef0fc687"></script>
-<script src="js/express-notif.js?v=54ef0fc687"></script>
-<script src="js/demo-mode.js?v=54ef0fc687"></script>
-<script src="js/selectores.js?v=54ef0fc687"></script>
-<script src="js/experiencia.js?v=54ef0fc687"></script>
-<script src="js/auth-arranque.js?v=54ef0fc687"></script>
+<script src="js/constantes.js?v=61f86d74d2"></script>
+<script src="js/filtros-busqueda.js?v=61f86d74d2"></script>
+<script src="js/modales.js?v=61f86d74d2"></script>
+<script src="js/guardado-core.js?v=61f86d74d2"></script>
+<script src="js/metas.js?v=61f86d74d2"></script>
+<script src="js/cuentas-carga.js?v=61f86d74d2"></script>
+<script src="js/balances-formato.js?v=61f86d74d2"></script>
+<script src="js/movimientos.js?v=61f86d74d2"></script>
+<script src="js/render-metricas.js?v=61f86d74d2"></script>
+<script src="js/pendientes-transferencias.js?v=61f86d74d2"></script>
+<script src="js/movimiento-list-renderer.js?v=61f86d74d2"></script>
+<script src="js/pendiente-list-renderer.js?v=61f86d74d2"></script>
+<script src="js/swipe-delete.js?v=61f86d74d2"></script>
+<script src="js/accesibilidad.js?v=61f86d74d2"></script>
+<script src="js/respaldo.js?v=61f86d74d2"></script>
+<script src="js/ajustes.js?v=61f86d74d2"></script>
+<script src="js/verificacion-sync.js?v=61f86d74d2"></script>
+<script src="js/offline-sync.js?v=61f86d74d2"></script>
+<script src="js/prestamos.js?v=61f86d74d2"></script>
+<script src="js/dolar-fisico.js?v=61f86d74d2"></script>
+<script src="js/inversiones.js?v=61f86d74d2"></script>
+<script src="js/bienes.js?v=61f86d74d2"></script>
+<script src="js/express-notif.js?v=61f86d74d2"></script>
+<script src="js/demo-mode.js?v=61f86d74d2"></script>
+<script src="js/selectores.js?v=61f86d74d2"></script>
+<script src="js/experiencia.js?v=61f86d74d2"></script>
+<script src="js/auth-arranque.js?v=61f86d74d2"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })

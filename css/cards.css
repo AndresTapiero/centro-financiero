@@ -235,3 +235,10 @@ body:not(.con-tarjetas) .solo-tarjetas,body:not(.con-emergencia) .solo-emergenci
 .inv-pierde{color:var(--danger)}
 
 .networth-grupo{font-size:12px;font-weight:700;color:var(--text3);margin:10px 0 2px}
+
+.bien-fila{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:36px;align-items:center;padding:4px 0 4px 14px;background:none;border:0;border-bottom:1px solid var(--border);font:500 13px var(--sans);color:var(--text2);cursor:pointer;text-align:left}
+.bien-agregar{width:100%;margin:4px 0}
+.bien-etq{display:block;font-size:13px;font-weight:600;color:var(--text2);margin:8px 0 4px}
+#bien-nombre,#bien-valor{width:100%}
+.bien-guardar{width:100%;margin:14px 0 0}
+#bien-borrar[hidden]{display:none}

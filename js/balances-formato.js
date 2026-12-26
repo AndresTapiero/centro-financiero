@@ -350,10 +350,13 @@ function pintarPatrimonio(){
   const inv=typeof inversiones!=='undefined'?inversiones:null;
   const invCOP=inv?inv.total*accounts.trm:0;
   const porCobrar=typeof prestamos!=='undefined'?totalPorCobrarCOP(prestamos,accounts.trm):0;
-  const activos=cuentas+invCOP+porCobrar, neto=activos-deuda;
+  const enBienes=typeof bienes!=='undefined'&&!modoDemo?sumarBienes(bienes):0;
+  const activos=cuentas+invCOP+enBienes+porCobrar, neto=activos-deuda;
   poner('nw-liquid',fmtCOP(cuentas));
   ver('nw-inversiones-row',!!inv);
   if(inv){ poner('nw-inversiones-etq',`Inversiones (reporte del ${fmtFechaCorta(inv.fecha)})`); poner('nw-inversiones',fmtCOP(invCOP)); }
+  ver('nw-bienes-row',enBienes>0);
+  poner('nw-bienes',fmtCOP(enBienes));
   ver('nw-porcobrar-row',porCobrar>0);
   poner('nw-porcobrar',fmtCOP(porCobrar));
   poner('nw-activos',fmtCOP(activos));
