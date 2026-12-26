@@ -171,6 +171,7 @@ async function terminarCarga(){
   if(typeof actualizarBtnNotif==='function') actualizarBtnNotif();
   ocultarCarga();
   pintarRed();
+  if(typeof cargarInversiones==='function')cargarInversiones(); // sin esperarla: nada depende de ella
   revisarMetasCumplidas(true);
   revisarUmbrales(true); // deja registrado el estado de hoy sin avisar de lo que ya estaba
   if(esquemaPendiente){
@@ -284,6 +285,14 @@ function updateDeudaTotalTarjetas(){
   el.textContent=fmtCOP(totalCOP);
 }
 
+/** Días que faltan para pagar una tarjeta; Infinity si no tiene día o ya se pagó. */
+function venceEnDias(acc){
+  const dia=ACCOUNTS_META[acc].diaPago;
+  if(!dia||!(accounts[acc]>0)||estadoPagoMinimo(acc).hecho)return Infinity;
+  const hoy=new Date(), d=hoy.getDate();
+  return dia>=d?dia-d:new Date(hoy.getFullYear(),hoy.getMonth()+1,0).getDate()-d+dia;
+}
+
 function updateDueDates(){
   const hoy=new Date();
   const diaHoy=hoy.getDate();
@@ -341,7 +350,7 @@ const FIELD_TO_ID={trm:'acc-trm'}; // las cuentas usan «acc-<slug>»
 // ─── Pantalla según las cuentas del usuario ─────────────────────────────────
 
 const SELECTORES_CUENTA={
-  'inp-account':{credito:true},'express-account':{credito:true,corto:true},'pend-account':{credito:true},
+  'inp-account':{credito:true,corto:true},'pend-account':{credito:true},
   'tr-origen':{},'tr-destino':{},
 };
 /** Las listas de cuentas salen de las cuentas del usuario; se conserva lo que estaba elegido. */
@@ -366,7 +375,7 @@ function pintarSelectores(){
 /** La categoría de reembolsos solo aparece para quien la usa, con el nombre que le puso. */
 const _opcionReembolso={};
 function pintarReembolsos(){
-  ['inp-cat','express-category','pend-cat'].forEach(id=>{
+  ['inp-cat','pend-cat'].forEach(id=>{
     const sel=document.getElementById(id);
     if(!sel||!sel.querySelector)return;
     let op=sel.querySelector('option[value="TAM"]');

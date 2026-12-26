@@ -70,14 +70,12 @@ function conCuentas(fn){
     return fn.apply(this,args);
   };
 }
-abrirModalExpress=conCuentas(abrirModalExpress);
 abrirModalNuevoMovimiento=conCuentas(abrirModalNuevoMovimiento);
 abrirTransferModal=conCuentas(abrirTransferModal);
 abrirNuevoPendiente=conCuentas(abrirNuevoPendiente);
 abrirPrestarModal=conCuentas(abrirPrestarModal);
 
 addEntry=unaVez(addEntry);
-addEntryExpress=unaVez(addEntryExpress);
 doTransfer=unaVez(doTransfer);
 payPendiente=unaVez(payPendiente);
 addPendiente=unaVez(addPendiente);

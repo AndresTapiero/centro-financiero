@@ -37,7 +37,6 @@ function mockInput(id, value='', dataCurrency='COP') {
 // ─── Reset del estado global entre tests ─────────────────────────────────────
 function resetMoneda() {
   _monedaInput['inp-amount']     = 'COP';
-  _monedaInput['express-amount'] = 'COP';
   _monedaInput['pend-amount']    = 'COP';
 }
 
@@ -54,7 +53,7 @@ console.log('\nformatearInputMonto (COP, variable global):');
 
 test('"50000" → "50.000"', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '50000');
+  const el = mockInput('inp-amount', '50000');
   formatearInputMonto(el); assert(el.value, '50.000');
 });
 test('"1234567" → "1.234.567"', () => {
@@ -64,45 +63,45 @@ test('"1234567" → "1.234.567"', () => {
 });
 test('"12." → "12" (strip punto en COP)', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '12.');
+  const el = mockInput('inp-amount', '12.');
   formatearInputMonto(el); assert(el.value, '12');
 });
 test('vacío → vacío', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '');
+  const el = mockInput('inp-amount', '');
   formatearInputMonto(el); assert(el.value, '');
 });
 
 // ─── Tests: setAmountInputMode cambia la variable global ──────────────────────
 console.log('\nsetAmountInputMode (actualiza _monedaInput):');
 
-test('isUSD=true → _monedaInput[express-amount]="USD"', () => {
+test('isUSD=true → _monedaInput[inp-amount]="USD"', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '');
+  const el = mockInput('inp-amount', '');
   setAmountInputMode(el, true, '0');
-  assert(_monedaInput['express-amount'], 'USD');
+  assert(_monedaInput['inp-amount'], 'USD');
 });
-test('isUSD=false → _monedaInput[express-amount]="COP"', () => {
-  _monedaInput['express-amount'] = 'USD';
-  const el = mockInput('express-amount', '');
+test('isUSD=false → _monedaInput[inp-amount]="COP"', () => {
+  _monedaInput['inp-amount'] = 'USD';
+  const el = mockInput('inp-amount', '');
   setAmountInputMode(el, false, '0');
-  assert(_monedaInput['express-amount'], 'COP');
+  assert(_monedaInput['inp-amount'], 'COP');
 });
 test('también actualiza data-currency en el DOM', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '');
+  const el = mockInput('inp-amount', '');
   setAmountInputMode(el, true, '0');
   assert(el.getAttribute('data-currency'), 'USD');
 });
 test('cambio COP→USD limpia valor', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '50.000');
+  const el = mockInput('inp-amount', '50.000');
   setAmountInputMode(el, true, '0');
   assert(el.value, '');
 });
 test('misma moneda NO limpia valor', () => {
-  _monedaInput['express-amount'] = 'USD';
-  const el = mockInput('express-amount', '10.40');
+  _monedaInput['inp-amount'] = 'USD';
+  const el = mockInput('inp-amount', '10.40');
   el.setAttribute('data-currency', 'USD');
   setAmountInputMode(el, true, '0');
   assert(el.value, '10.40');
@@ -113,7 +112,7 @@ console.log('\nformatearInputMonto (USD — después de setAmountInputMode):');
 
 test('Ontop: "10." no se altera', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '');
+  const el = mockInput('inp-amount', '');
   setAmountInputMode(el, true, '0');   // simula cambio a Ontop
   el.value = '10.';
   formatearInputMonto(el);
@@ -121,7 +120,7 @@ test('Ontop: "10." no se altera', () => {
 });
 test('Ontop: "10.4" no se altera', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '');
+  const el = mockInput('inp-amount', '');
   setAmountInputMode(el, true, '0');
   el.value = '10.4';
   formatearInputMonto(el);
@@ -129,7 +128,7 @@ test('Ontop: "10.4" no se altera', () => {
 });
 test('Ontop: "10.40" no se altera', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '');
+  const el = mockInput('inp-amount', '');
   setAmountInputMode(el, true, '0');
   el.value = '10.40';
   formatearInputMonto(el);
@@ -137,7 +136,7 @@ test('Ontop: "10.40" no se altera', () => {
 });
 test('ARQ: "0.99" no se altera', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '');
+  const el = mockInput('inp-amount', '');
   setAmountInputMode(el, true, '0');
   el.value = '0.99';
   formatearInputMonto(el);
@@ -149,10 +148,10 @@ console.log('\nFlujo express completo (COP → USD → "10.40"):');
 
 test('Flujo completo sin alterar el decimal', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '', 'COP');
-  assert(_monedaInput['express-amount'], 'COP');
+  const el = mockInput('inp-amount', '', 'COP');
+  assert(_monedaInput['inp-amount'], 'COP');
   setAmountInputMode(el, true, '0');
-  assert(_monedaInput['express-amount'], 'USD', 'variable global debe ser USD');
+  assert(_monedaInput['inp-amount'], 'USD', 'variable global debe ser USD');
   el.value='10.'; formatearInputMonto(el); assert(el.value,'10.','10. debe pasar');
   el.value='10.4'; formatearInputMonto(el); assert(el.value,'10.4','10.4 debe pasar');
   el.value='10.40'; formatearInputMonto(el); assert(el.value,'10.40','10.40 debe pasar');
@@ -161,10 +160,10 @@ test('Flujo completo sin alterar el decimal', () => {
 
 test('Volver a COP → decimal se strip', () => {
   resetMoneda();
-  const el = mockInput('express-amount', '');
+  const el = mockInput('inp-amount', '');
   setAmountInputMode(el, true, '0');   // USD
   setAmountInputMode(el, false, '0');  // vuelve a COP
-  assert(_monedaInput['express-amount'], 'COP');
+  assert(_monedaInput['inp-amount'], 'COP');
   el.value = '10.';
   formatearInputMonto(el);
   assert(el.value, '10'); // punto eliminado en COP

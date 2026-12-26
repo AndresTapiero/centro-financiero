@@ -109,6 +109,7 @@ async function createDynamicAccount(name,currency){
   refreshAllAccountSelectors();
   pintarCuentas();
   await saveAccountsData(); // ya escribe esta cuenta nueva (y todas las demás) en Supabase, incluida esta
+  abrirSeccionDe(key);
   return key;
 }
 
@@ -116,6 +117,15 @@ function refreshAllAccountSelectors(){
   populateGoalAccountOptions();
   poblarFiltroCuentaBusqueda();
   if(typeof pintarSelectores==='function')pintarSelectores();
+}
+
+/** Abre la sección donde quedó una cuenta, para que no parezca que desapareció. */
+function abrirSeccionDe(key){
+  const tarjeta=document.getElementById('card-'+key);
+  const seccion=tarjeta&&tarjeta.closest&&tarjeta.closest('.card.plegada');
+  if(!seccion)return;
+  seccion.classList.remove('plegada');
+  seccion.querySelector('.card-title')?.setAttribute('aria-expanded','true');
 }
 
 /** Dónde va la tarjeta: las de ahorro con las metas, las demás con las cuentas líquidas. */
@@ -147,6 +157,7 @@ async function moverCuentaDeSeccion(key){
   if(!meta)return;
   if(!cuentasDeAhorro().has(key)){
     await crearMetaVinculada(meta.label,key);
+    abrirSeccionDe(key);
     return;
   }
   const vinculadas=goals.filter(g=>g.type==='cuenta'&&g.acc===key);
@@ -665,9 +676,11 @@ function renderGoals(){
     list.innerHTML='<div class="card"><div class="empty"><img class="render" src="img/alcancia.webp" alt="">Aún no tienes metas.<br>Crea la primera arriba: un viaje, tu fondo o lo que quieras lograr.</div></div>';
     return;
   }
+  // El fondo completo y el dólar físico ya tienen su propia tarjeta en Metas: no se repiten en la lista
+  const conTarjetaPropia=g=>g.type==='cuenta'&&((emergenciaCompleta()&&cuentasDeEmergencia().includes(g.acc))||(!g.target&&g.acc===cuentaDolarFisico()));
   // Primero las que siguen en curso (de la más avanzada a la menos), luego las sin objetivo y al final las cumplidas
   const orden=g=>{ const d=datosMeta(g); return d.cumplida?2:d.conObjetivo?0:1; };
-  const ordenadas=[...goals].sort((a,b)=>orden(a)-orden(b)||(datosMeta(b).pct||0)-(datosMeta(a).pct||0));
+  const ordenadas=goals.filter(g=>!conTarjetaPropia(g)).sort((a,b)=>orden(a)-orden(b)||(datosMeta(b).pct||0)-(datosMeta(a).pct||0));
   list.innerHTML=ordenadas.map(g=>{
     const {actual,moneda,actualCOP,targetCOP,pct,cumplida}=datosMeta(g);
     const actualStr=moneda==='USD'?fmtUSD(actual):fmtCOP(actual);

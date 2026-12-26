@@ -67,7 +67,7 @@ function verMontosSospechosos(){
   switchTab('movimientos',btn);
   actualizarBotonLimpiarFiltros();
   render();
-  document.querySelector('.fbar')?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelector('#tab-movimientos .entries-wrap')?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 const TITULOS_RANGO={ciclo:'Movimientos del mes',anterior:'Movimientos · ciclo anterior','3m':'Movimientos · últimos 3 ciclos',anio:'Movimientos · este año',todo:'Movimientos · todos los meses'};
@@ -403,8 +403,38 @@ function actualizarBotonLimpiarFiltros(){
   if(!btn)return;
   const hayFiltros=filterAccount!=='todas'||filterType!=='todos'||filterCategory!=='todas'||filterAllMonths||filterRange!=='ciclo'||filterSospechosos;
   btn.style.display=hayFiltros?'block':'none';
+  pintarFiltrosActivos();
+}
+
+/** Los filtros puestos, a la vista y con un toque para quitar cada uno. */
+function filtrosActivos(){
+  const lista=[];
+  if(filterSospechosos)lista.push(['sospechosos','Montos que no cuadran']);
+  if(filterAllMonths||filterRange!=='ciclo')lista.push(['rango',{anterior:'Ciclo anterior','3m':'Últimos 3 ciclos',anio:'Este año'}[filterRange]||'Todo el historial']);
+  if(filterType!=='todos')lista.push(['tipo',filterType==='gasto'?'Gastos':'Ingresos']);
+  if(filterAccount!=='todas')lista.push(['cuenta',(ACCOUNTS_META[filterAccount]||{}).label||'Cuenta']);
+  if(filterCategory!=='todas')lista.push(['cat',scat(filterCategory)]);
+  return lista;
+}
+function pintarFiltrosActivos(){
+  const lista=filtrosActivos();
   const estado=document.getElementById('ft-estado');
-  if(estado)estado.textContent=hayFiltros?'activos':'';
+  if(estado)estado.textContent=lista.length?String(lista.length):'';
+  const cont=document.getElementById('filtros-activos');
+  if(cont)cont.innerHTML=lista.map(([clave,texto])=>`<button type="button" data-quitar="${clave}" aria-label="Quitar filtro ${esc(texto)}">${esc(texto)} ×</button>`).join('');
+}
+function quitarFiltro(ev){
+  const b=ev.target.closest('[data-quitar]');
+  if(!b)return;
+  const clave=b.dataset.quitar;
+  if(clave==='rango')return setRango('ciclo');
+  if(clave==='sospechosos')filterSospechosos=false;
+  else if(clave==='tipo'){ filterType='todos'; marcarChips('fchips-tipo','todos'); }
+  else if(clave==='cuenta'){ filterAccount='todas'; updateFilterBalanceBanner(); }
+  else filterCategory='todas';
+  actualizarBotonTodosLosMeses();
+  actualizarBotonLimpiarFiltros();
+  render();
 }
 
 function updateFilterBalanceBanner(){
@@ -443,6 +473,8 @@ function updateEntriesSummary(){
   summaryEl.style.display=totalMovimientos>0?'block':'none';
 
   document.getElementById('summary-count').textContent=totalMovimientos.toLocaleString('es-CO');
+  const ver=document.getElementById('fbar-ver');
+  if(ver)ver.textContent=totalMovimientos===1?'Ver 1 movimiento':`Ver ${totalMovimientos.toLocaleString('es-CO')} movimientos`;
   document.getElementById('summary-ingresos').textContent=fmtCOP(ingresos);
   document.getElementById('summary-gastos').textContent=fmtCOP(gastos);
 
