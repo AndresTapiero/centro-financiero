@@ -401,7 +401,7 @@ function updateNetWorth(){
     document.getElementById('ats-puente').innerHTML=
       fila('Empezaste el ciclo con',b.inicio)+siHay('Entró a tus cuentas',b.ingresos)+siHay('Gastos pagados de tus cuentas',b.gastos)+
       siHay('Pagos a tarjetas',b.tarjetas)+siHay(b.ahorro<0?'Pasaste a ahorro':'Trajiste de ahorro',b.ahorro)+
-      siHay('TAM, préstamos y ajustes',b.otros)+
+      siHay(`${CONFIG.usaReembolsos?esc(CONFIG.etiquetaReembolso)+', préstamos':'Préstamos'} y ajustes`,b.otros)+
       fila('En tus cuentas hoy',b.saldo,'total')+siHay('Pendientes por pagar',-pendCOP)+fila('Libre real',libreReal,'total');
   }else{
     breakdownEl.style.display='none';
@@ -516,7 +516,7 @@ function renderEstadoMes(){
     <div class="networth-row"><span class="networth-label">Lo que entró menos lo gastado</span><span class="networth-value" style="color:${balanceNeto>=0?'var(--safe)':'var(--danger)'}">${balanceNeto>=0?'+':''}${fmtCOP(balanceNeto)}</span></div>
     <div class="networth-row"><span class="networth-label">Gastado de lo que entró</span><span class="networth-value"${pctComprometido===null?' style="color:var(--warn)"':''}>${pctComprometido===null?'Aún no entra nada':pctComprometido+'%'}</span></div>
     <div class="networth-row">${filaRitmo}</div>
-    ${tamPendiente>0?`<div class="networth-row"><span class="networth-label">TAM por reembolsar</span><span class="networth-value" style="color:var(--brand)">${fmtCOP(tamPendiente)}</span></div>`:''}
+    ${tamPendiente>0?`<div class="networth-row"><span class="networth-label">${esc(CONFIG.etiquetaReembolso)}: por reembolsar</span><span class="networth-value" style="color:var(--brand)">${fmtCOP(tamPendiente)}</span></div>`:''}
     <div style="font-size:12px;color:var(--text3);margin-top:6px">Día ${diaActual} de ${diasEnMes} · ${fmtCOP(gastoVariable)} en gastos que puedes controlar</div>
   `;
 }

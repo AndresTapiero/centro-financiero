@@ -47,6 +47,17 @@ test('cada día pertenece a un ciclo cuyo rango lo contiene', ()=>{
   }
 });
 
+test('fechaEnCiclo siempre devuelve una fecha que pertenece a ese ciclo', ()=>{
+  for (let corte=1; corte<=31; corte++) {
+    ev(`usarConfig({diaCorte:${corte}})`);
+    for (const c of ['2027-01','2027-02','2027-03','2027-04','2028-02','2028-03']) for (let d=1; d<=31; d++) {
+      const f = ev(`fechaEnCiclo('${c}',${d})`);
+      if (ev(`cicloDe('${f}')`) !== c) throw new Error(`corte ${corte}, ciclo ${c}, día ${d}: ${f}`);
+      if (new Date(f+'T12:00:00Z').toISOString().slice(0,10) !== f) throw new Error(`fecha inexistente ${f}`);
+    }
+  }
+});
+
 console.log('\nNada personal en la app:');
 const archivos = ['index.html', ...fs.readdirSync(path.join(RAIZ,'js')).filter(f=>f.endsWith('.js')).map(f=>'js/'+f)];
 // Cuentas, tarjetas y pagos que antes venían escritos. («rappi food» es el servicio de domicilios.)

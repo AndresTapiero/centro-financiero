@@ -176,7 +176,7 @@ async function terminarCarga(){
   if(esquemaPendiente){
     const s=document.getElementById('sync-status');
     s.style.display='block'; s.style.opacity='1'; s.className='sync-status error';
-    s.textContent='Falta actualizar tu base: corre sql/configuracion-usuario.sql en Supabase.';
+    s.textContent='Falta actualizar la base de datos para esta versión (SQL de configuración).';
   }
 }
 

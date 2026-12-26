@@ -223,7 +223,9 @@ function fechaEnCiclo(ciclo,dia){
     const [ya,ma]=_mesAnterior(y,m);
     if(dia>=_corteEn(ya,ma))return _isoFecha(ya,ma,Math.min(dia,_diasDeMes(ya,ma)));
   }
-  return _isoFecha(y,m,Math.min(dia,_diasDeMes(y,m)));
+  const fecha=_isoFecha(y,m,Math.min(dia,_diasDeMes(y,m)));
+  // Con corte 29 a 31, un día de febrero puede no existir dentro del ciclo: queda en su último día
+  return cicloDe(fecha)===ciclo?fecha:rangoDelCiclo(ciclo).hasta;
 }
 
 /** Cuántos días dura un ciclo (varía: 28 a 31 según los meses que cruza). */

@@ -104,13 +104,12 @@ function _sumarDias(iso, dias) {
 /** Hace `dias` días, sin salirse del ciclo actual (si cae antes de su inicio, queda en el día 26). */
 function fechaDemoAtras(dias) {
   const iso = _sumarDias(todayStr(), -dias);
-  return cicloDe(iso) === cicloActual() ? iso : fechaEnCiclo(cicloActual(), DIA_CORTE_MES);
+  return cicloDe(iso) === cicloActual() ? iso : rangoDelCiclo(cicloActual()).desde;
 }
 /** Dentro de `dias` días (negativo = ya vencido), sin pasar del último día del ciclo. */
 function fechaDemoDentroDe(dias) {
   const iso = _sumarDias(todayStr(), dias);
-  const fin = fechaEnCiclo(cicloActual(), DIA_CORTE_MES - 1);
-  const ini = fechaEnCiclo(cicloActual(), DIA_CORTE_MES);
+  const { desde: ini, hasta: fin } = rangoDelCiclo(cicloActual());
   return iso > fin ? fin : iso < ini ? ini : iso;
 }
 
