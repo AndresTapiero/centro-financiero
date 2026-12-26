@@ -58,6 +58,7 @@ test('fechaEnCiclo siempre devuelve una fecha que pertenece a ese ciclo', ()=>{
   }
 });
 
+const assert=(ok,msg)=>{ if(!ok)throw new Error(msg); };
 console.log('\nCuentas archivadas:');
 
 test('siguen consultables para el historial, pero no se listan', ()=>{
