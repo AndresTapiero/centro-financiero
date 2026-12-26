@@ -203,7 +203,7 @@ function renderDynamicAccountCard(key){
     if(esTarjeta)card.dataset.abono=key;
     // meta.label lo escribes tú al crear la cuenta, así que va escapado antes de entrar a innerHTML.
     card.innerHTML=`<div class="acc-label"><span class="avatar-square" style="background:${esc(color)}">${esc(meta.label.charAt(0).toUpperCase())}</span><span>${esc(meta.label)}</span><span class="currency-badge">${insignia}</span></div>`
-      +`<input class="acc-value${esTarjeta?' debt':''}" id="acc-${key}" onblur="handleAccountFieldBlur('${key}')">`
+      +`<input class="acc-value${esTarjeta?' debt':''}" id="acc-${key}" inputmode="decimal" autocomplete="off" oninput="formatearSaldo(this,'${key}')" onblur="handleAccountFieldBlur('${key}')">`
       +(esTarjeta?`<div id="due-${key}" style="font-size:12px;color:var(--text3);margin-top:4px"></div><button type="button" class="move-acc-btn editar-tarjeta" onclick="abrirRenombrarCuenta('${key}')">Editar tarjeta</button>`:'')
       +(movible?`<button type="button" class="move-acc-btn" id="move-${key}" onclick="moverCuentaDeSeccion('${key}')"></button>`:'');
   }

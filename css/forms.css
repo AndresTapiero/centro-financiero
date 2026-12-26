@@ -141,3 +141,4 @@ option{color:var(--text);padding:6px}
 #cat-picker-buscar{width:100%;margin:8px 0 0}
 .cp-familia{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text3);cursor:pointer;margin-bottom:6px;padding:0}
 .cp-familia .cp-grupo{margin:0}
+#filtro-sheet-buscar,#filtro-sheet .ajuste-fila{flex:none}

@@ -118,7 +118,8 @@ function renderFiltrosChips(visibles){
   visibles.filter(e=>(filterType==='todos'||e.txType===filterType)&&pasaCategoria(e.cat)).forEach(e=>{ if(e.acc in _conteoCuentas)_conteoCuentas[e.acc]++; });
   _conteoCats={};
   visibles.filter(e=>(filterType==='todos'||e.txType===filterType)&&pasaCuenta(e.acc)).forEach(e=>{ _conteoCats[e.cat]=(_conteoCats[e.cat]||0)+1; });
-  filterCategories=filterCategories.filter(c=>_conteoCats[c]); // ya no hay de esa categoría con estos filtros
+  const vigentes=filterCategories.filter(c=>_conteoCats[c]); // ya no hay de esa categoría con estos filtros
+  if(vigentes.length!==filterCategories.length){ filterCategories=vigentes; actualizarBotonLimpiarFiltros(); }
   pintarFilasFiltro();
   marcarChips('fchips-tipo',filterType);
   actualizarBotonTodosLosMeses();

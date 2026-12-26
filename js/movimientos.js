@@ -8,6 +8,17 @@ function formatearInputMonto(el){
   el.value=formatearTextoMonto(el.value,moneda==='USD'||(el.dataset&&el.dataset.decimales)==='1');
 }
 
+/** El saldo escrito en una tarjeta de cuenta: miles mientras se escribe, sin perder el signo ni el cursor. */
+function formatearSaldo(el,slug){
+  const texto=el.value;
+  const digitosDespues=texto.slice(el.selectionStart??texto.length).replace(/\D/g,'').length;
+  const out=(/[-−]/.test(texto)?'−':'')+formatearTextoMonto(texto,(ACCOUNTS_META[slug]||{}).currency==='USD');
+  el.value=out;
+  let pos=out.length;
+  for(let faltan=digitosDespues;faltan>0&&pos>0;pos--){ if(/\d/.test(out[pos-1]))faltan--; }
+  el.setSelectionRange?.(pos,pos);
+}
+
 /**
  * Formato de un monto mientras se escribe. Pesos: enteros con punto de miles (1.234.567).
  * Dólares y TRM: miles con coma y decimales con punto (1,234.50), como se escriben los dólares.
