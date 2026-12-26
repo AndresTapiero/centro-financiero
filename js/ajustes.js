@@ -53,7 +53,7 @@ async function guardarDiaCorte(){
     // Los meses posteriores al actual, marcados con el corte viejo, se vuelven a llenar cuando lleguen
     // (lo que ya esté en Pendientes no se repite: la siembra compara por nombre dentro del mes)
     const sembrados=((data&&data.seeded_months)||[]).filter(m=>m<=cicloActual());
-    const {error:e2}=await sb.from('fin_configuracion').upsert({user_id:currentUserId,dia_corte:dia,seeded_months:sembrados},{onConflict:'user_id'});
+    const {error:e2}=await sb.from('fin_configuracion').upsert({user_id:currentUserId,dia_corte:dia,seeded_months:sembrados,trm:accounts.trm,vehiculos},{onConflict:'user_id'});
     if(e2)throw e2;
   }catch(e){
     usarConfig({...CONFIG,diaCorte:anterior});
@@ -64,6 +64,11 @@ async function guardarDiaCorte(){
   cerrarAjustes();
   currentMonth=null;
   await loadData();
+  // El mes actual cambió de fechas: los pagos fijos que aún vienen y no están, se agregan
+  if(!cargaConFallos&&await crearPendientesFijos(pendientesFijosQueFaltan(cicloActual()).filter(p=>p.date>=todayStr()))){
+    renderPendientes(); render();
+    if(typeof actualizarBadgePendientes==='function')actualizarBadgePendientes();
+  }
   avisarGuardado(`✓ Tu mes ahora empieza el día ${dia}`);
 }
 
@@ -78,12 +83,21 @@ function abrirPagoFijo(id){
   sel.value=r&&r.acc&&!cuentaArchivada(r.acc)?r.acc:cuentaPrincipal();
   document.getElementById('pf-nombre').value=r?r.name:'';
   document.getElementById('pf-tipo').value=r&&r.isIncome?'ingreso':'gasto';
+  const cat=document.getElementById('pf-cat');
+  if(!cat.options.length)cat.innerHTML=document.getElementById('pend-cat').innerHTML;
+  cat.value=r?r.cat:'Otro';
+  actualizarBtnCat('pf-cat');
   document.getElementById('pf-dia').value=String(r?r.day:CONFIG.diaCorte);
   pintarMonedaPagoFijo();
   document.getElementById('pf-monto').value=r?_fmtDeCuenta(sel.value,r.amount):'';
   const form=document.getElementById('pago-fijo-form');
   form.style.display='block';
   if(form.scrollIntoView)form.scrollIntoView({block:'nearest'});
+}
+/** Al pasar a «Por recibir» (o volver), la categoría se ajusta si era del otro tipo. */
+function cambiarTipoPagoFijo(){
+  const cat=document.getElementById('pf-cat'), ingreso=document.getElementById('pf-tipo').value==='ingreso';
+  if(cat.value.startsWith('Ingreso')!==ingreso){ cat.value=ingreso?'Ingreso · Salario':'Otro'; actualizarBtnCat('pf-cat'); }
 }
 function cerrarPagoFijo(){ _pagoFijoId=null; document.getElementById('pago-fijo-form').style.display='none'; }
 function pintarMonedaPagoFijo(){
@@ -102,7 +116,7 @@ async function guardarPagoFijo(){
   if(RECURRENTES.some(r=>r.id!==_pagoFijoId&&r.name.toLowerCase()===nombre.toLowerCase())){ toastError('Ya tienes un pago fijo con ese nombre'); return; }
   if(!(monto>0)){ toastError('Escribe el monto'); return; }
   const actual=RECURRENTES.find(r=>r.id===_pagoFijoId);
-  const cat=actual&&actual.isIncome===isIncome?actual.cat:(isIncome?'Ingreso · Salario':'Otro');
+  const cat=document.getElementById('pf-cat').value||(isIncome?'Ingreso · Salario':'Otro');
   const fila={nombre,monto,account_id:accountIdBySlug[acc],categoria:cat,dia_del_mes:dia,is_income:isIncome};
   try{
     const consulta=actual

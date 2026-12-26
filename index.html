@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=8b8f241a13"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=48441add67"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=8b8f241a13">
-<link rel="stylesheet" href="css/layout.css?v=8b8f241a13">
-<link rel="stylesheet" href="css/hero.css?v=8b8f241a13">
-<link rel="stylesheet" href="css/cards.css?v=8b8f241a13">
-<link rel="stylesheet" href="css/forms.css?v=8b8f241a13">
-<link rel="stylesheet" href="css/buttons.css?v=8b8f241a13">
-<link rel="stylesheet" href="css/entries-list.css?v=8b8f241a13">
-<link rel="stylesheet" href="css/presupuesto.css?v=8b8f241a13">
-<link rel="stylesheet" href="css/metricas.css?v=8b8f241a13">
+<link rel="stylesheet" href="css/tokens.css?v=48441add67">
+<link rel="stylesheet" href="css/layout.css?v=48441add67">
+<link rel="stylesheet" href="css/hero.css?v=48441add67">
+<link rel="stylesheet" href="css/cards.css?v=48441add67">
+<link rel="stylesheet" href="css/forms.css?v=48441add67">
+<link rel="stylesheet" href="css/buttons.css?v=48441add67">
+<link rel="stylesheet" href="css/entries-list.css?v=48441add67">
+<link rel="stylesheet" href="css/presupuesto.css?v=48441add67">
+<link rel="stylesheet" href="css/metricas.css?v=48441add67">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -632,9 +632,13 @@
     <form id="pago-fijo-form" class="ajuste-form" style="display:none" onsubmit="event.preventDefault();guardarPagoFijo()">
       <label class="campo" for="pf-nombre">Nombre</label><input class="inp" id="pf-nombre" type="text" maxlength="60" autocomplete="off">
       <div class="pend-par">
-        <div><label class="campo" for="pf-tipo">Tipo</label><select class="inp" id="pf-tipo"><option value="gasto">Por pagar</option><option value="ingreso">Por recibir</option></select></div>
+        <div><label class="campo" for="pf-tipo">Tipo</label><select class="inp" id="pf-tipo" onchange="cambiarTipoPagoFijo()"><option value="gasto">Por pagar</option><option value="ingreso">Por recibir</option></select></div>
         <div><label class="campo" for="pf-dia">Día del mes</label><select class="inp" id="pf-dia"></select></div>
       </div>
+      <span class="campo">Categoría</span>
+      <button type="button" id="cat-btn-pf-cat" class="inp pend-cat-btn" onclick="abrirCatPicker('pf-cat')"><span id="cat-dot-pf-cat" class="cp-punto"></span><span id="cat-label-pf-cat">Categoría</span><span aria-hidden="true">▾</span></button>
+      <select id="pf-cat" style="display:none" aria-hidden="true"></select>
+      <p class="ajuste-nota">Para pagar una tarjeta usa «Pago Deuda» y escribe su nombre en el pago fijo.</p>
       <label class="campo" for="pf-cuenta">Cuenta</label><select class="inp" id="pf-cuenta" onchange="pintarMonedaPagoFijo()"></select>
       <label class="campo" for="pf-monto">Monto</label><input class="inp inp-num" id="pf-monto" type="text" inputmode="decimal" autocomplete="off" data-currency="COP" oninput="formatearInputMonto(this)">
       <div class="ajuste-fila"><button type="submit" class="btn-add">Guardar pago fijo</button><button type="button" class="btn-add is-ghost" onclick="cerrarPagoFijo()">Cancelar</button></div>
@@ -1108,31 +1112,31 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=8b8f241a13"></script>
-<script src="js/filtros-busqueda.js?v=8b8f241a13"></script>
-<script src="js/modales.js?v=8b8f241a13"></script>
-<script src="js/guardado-core.js?v=8b8f241a13"></script>
-<script src="js/metas.js?v=8b8f241a13"></script>
-<script src="js/cuentas-carga.js?v=8b8f241a13"></script>
-<script src="js/balances-formato.js?v=8b8f241a13"></script>
-<script src="js/movimientos.js?v=8b8f241a13"></script>
-<script src="js/render-metricas.js?v=8b8f241a13"></script>
-<script src="js/pendientes-transferencias.js?v=8b8f241a13"></script>
-<script src="js/movimiento-list-renderer.js?v=8b8f241a13"></script>
-<script src="js/pendiente-list-renderer.js?v=8b8f241a13"></script>
-<script src="js/swipe-delete.js?v=8b8f241a13"></script>
-<script src="js/accesibilidad.js?v=8b8f241a13"></script>
-<script src="js/respaldo.js?v=8b8f241a13"></script>
-<script src="js/ajustes.js?v=8b8f241a13"></script>
-<script src="js/verificacion-sync.js?v=8b8f241a13"></script>
-<script src="js/offline-sync.js?v=8b8f241a13"></script>
-<script src="js/prestamos.js?v=8b8f241a13"></script>
-<script src="js/dolar-fisico.js?v=8b8f241a13"></script>
-<script src="js/express-notif.js?v=8b8f241a13"></script>
-<script src="js/demo-mode.js?v=8b8f241a13"></script>
-<script src="js/selectores.js?v=8b8f241a13"></script>
-<script src="js/experiencia.js?v=8b8f241a13"></script>
-<script src="js/auth-arranque.js?v=8b8f241a13"></script>
+<script src="js/constantes.js?v=48441add67"></script>
+<script src="js/filtros-busqueda.js?v=48441add67"></script>
+<script src="js/modales.js?v=48441add67"></script>
+<script src="js/guardado-core.js?v=48441add67"></script>
+<script src="js/metas.js?v=48441add67"></script>
+<script src="js/cuentas-carga.js?v=48441add67"></script>
+<script src="js/balances-formato.js?v=48441add67"></script>
+<script src="js/movimientos.js?v=48441add67"></script>
+<script src="js/render-metricas.js?v=48441add67"></script>
+<script src="js/pendientes-transferencias.js?v=48441add67"></script>
+<script src="js/movimiento-list-renderer.js?v=48441add67"></script>
+<script src="js/pendiente-list-renderer.js?v=48441add67"></script>
+<script src="js/swipe-delete.js?v=48441add67"></script>
+<script src="js/accesibilidad.js?v=48441add67"></script>
+<script src="js/respaldo.js?v=48441add67"></script>
+<script src="js/ajustes.js?v=48441add67"></script>
+<script src="js/verificacion-sync.js?v=48441add67"></script>
+<script src="js/offline-sync.js?v=48441add67"></script>
+<script src="js/prestamos.js?v=48441add67"></script>
+<script src="js/dolar-fisico.js?v=48441add67"></script>
+<script src="js/express-notif.js?v=48441add67"></script>
+<script src="js/demo-mode.js?v=48441add67"></script>
+<script src="js/selectores.js?v=48441add67"></script>
+<script src="js/experiencia.js?v=48441add67"></script>
+<script src="js/auth-arranque.js?v=48441add67"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })

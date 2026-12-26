@@ -62,7 +62,7 @@ async function renderDiagnostico(){
   if(conteosEl){
     conteosEl.innerHTML='Calculando…';
     const tablas=[
-      {tabla:'fin_accounts',etiqueta:'Cuentas',local:Object.keys(ACCOUNTS_META).length},
+      {tabla:'fin_accounts',etiqueta:'Cuentas',local:todasLasCuentas().length},
       {tabla:'fin_movimientos',etiqueta:'Movimientos',local:entries.length},
       {tabla:'fin_pendientes',etiqueta:'Pendientes',local:pendientes.length},
       {tabla:'fin_metas',etiqueta:'Metas',local:goals.length},
