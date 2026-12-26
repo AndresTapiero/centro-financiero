@@ -54,7 +54,9 @@ const colaLista=initOfflineDB();
 
 // ─── Conexión ───────────────────────────────────────────────────────────────
 
-function hayInternet(){ return typeof navigator==='undefined'||navigator.onLine!==false; }
+// El navegador a veces dice «sin conexión» teniendo internet: si la base acaba de contestar, se le cree a la base
+let redComprobada=false;
+function hayInternet(){ return redComprobada||typeof navigator==='undefined'||navigator.onLine!==false; }
 
 /** ¿Falló por la conexión (y no porque la base rechazó el dato)? */
 function esErrorDeRed(e){
@@ -206,6 +208,11 @@ async function borrarCopias(){
   try{ await _escribir(COPIA,s=>s.clear()); }catch(e){}
 }
 /** Pone en pantalla la copia de este dispositivo. false si no hay ninguna. */
+async function tieneCopia(){
+  if(!db||!currentUserId)return false;
+  try{ const c=await _pedir(db.transaction([COPIA],'readonly').objectStore(COPIA).get(currentUserId)); return !!(c&&c.config); }catch(e){ return false; }
+}
+
 async function usarCopia(){
   if(!db||!currentUserId)return false;
   let c;
@@ -260,7 +267,7 @@ async function reconectar(){
 }
 if(typeof window!=='undefined'&&window.addEventListener){
   window.addEventListener('online',()=>setTimeout(reconectar,800)); // la red tarda un instante en servir de verdad
-  window.addEventListener('offline',pintarRed);
+  window.addEventListener('offline',()=>{ redComprobada=false; pintarRed(); });
   setInterval(()=>{
     // Solo se insiste cuando el problema es la conexión; un rechazo de la base se reintenta a mano
     const vale=datosDeCopia?!cargaRechazada:colaPropia().some(m=>!m.rechazado);

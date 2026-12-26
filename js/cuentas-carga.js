@@ -44,6 +44,7 @@ async function cargarRecurrentes(){
 
 /** Sin base a mano: la copia de este dispositivo o, si no hay, una pantalla que lo dice claro (nunca datos de ejemplo). */
 async function cargarSinBase(error){
+  redComprobada=false;
   cargaRechazada=!!error&&!esErrorDeRed(error);
   cargaConFallos=true; // mientras tanto no se escribe en la nube; lo nuevo va a la cola
   document.getElementById('sync-status').style.display='none';
@@ -55,7 +56,8 @@ async function cargarSinBase(error){
 async function loadData(sinRed){
   const statusEl=document.getElementById('sync-status');
   await colaLista;
-  if(sinRed===true||!hayInternet())return cargarSinBase();
+  // El navegador a veces dice «sin conexión» teniendo internet: si no hay copia que mostrar, se intenta igual
+  if((sinRed===true||!hayInternet())&&await tieneCopia())return cargarSinBase();
   cargaConFallos=false;
   statusEl.style.display='';
   try{
@@ -64,6 +66,7 @@ async function loadData(sinRed){
       const {data,error}=await conLimite(sb.from('fin_accounts').select('*'),12000);
       if(error)throw error;
       resA=data;
+      redComprobada=true;
     }catch(e){ resAFallo=e; cargaConFallos=true; registrarErrorDiagnostico('fin_accounts (Supabase)',e); }
     if(resAFallo)return cargarSinBase(resAFallo);
     if(resA){
