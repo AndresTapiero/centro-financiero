@@ -233,3 +233,5 @@ body:not(.con-tarjetas) .solo-tarjetas,body:not(.con-emergencia) .solo-emergenci
 .inv-corte{border-top:1px solid var(--border);margin-top:6px;padding-top:8px}
 .inv-gana{color:var(--safe)}
 .inv-pierde{color:var(--danger)}
+
+.networth-grupo{font-size:12px;font-weight:700;color:var(--text3);margin:10px 0 2px}

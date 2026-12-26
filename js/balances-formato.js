@@ -339,6 +339,31 @@ function sumarPendientesDeGastoDiario(){
     },0);
 }
 
+/**
+ * Patrimonio neto = activos − pasivos. Activos: tus cuentas (con ahorro), las inversiones y lo que te
+ * deben. Pasivos: la deuda de las tarjetas. Nada de esto cambia el Libre real.
+ */
+function pintarPatrimonio(){
+  const poner=(id,texto)=>{ const el=document.getElementById(id); if(el)el.textContent=texto; };
+  const ver=(id,si)=>{ const el=document.getElementById(id); if(el)el.style.display=si?'flex':'none'; };
+  const cuentas=calcularLiquidezTotal(), deuda=calcularDeudaTotal();
+  const inv=typeof inversiones!=='undefined'?inversiones:null;
+  const invCOP=inv?inv.total*accounts.trm:0;
+  const porCobrar=typeof prestamos!=='undefined'?totalPorCobrarCOP(prestamos,accounts.trm):0;
+  const activos=cuentas+invCOP+porCobrar, neto=activos-deuda;
+  poner('nw-liquid',fmtCOP(cuentas));
+  ver('nw-inversiones-row',!!inv);
+  if(inv){ poner('nw-inversiones-etq',`Inversiones (reporte del ${fmtFechaCorta(inv.fecha)})`); poner('nw-inversiones',fmtCOP(invCOP)); }
+  ver('nw-porcobrar-row',porCobrar>0);
+  poner('nw-porcobrar',fmtCOP(porCobrar));
+  poner('nw-activos',fmtCOP(activos));
+  poner('nw-debt',fmtCOP(deuda));
+  poner('nw-net',fmtCOP(neto));
+  poner('total-patrimonio',fmtCOP(neto));
+  const el=document.getElementById('nw-net');
+  if(el)el.style.color=neto>=0?'var(--safe)':'var(--danger)';
+}
+
 /** Deuda total de tarjetas, en COP. */
 function calcularDeudaTotal(){
   const slugs=todasLasCuentas().filter(k=>ACCOUNTS_META[k].type==='credito');
@@ -348,14 +373,7 @@ function calcularDeudaTotal(){
 function updateNetWorth(){
   // Antes esto sumaba a mano una lista fija de slugs, así que una cuenta creada por ti no
   // aparecía ni en el patrimonio ni en ningún total: el dinero simplemente no existía.
-  const liquidCOP=calcularLiquidezTotal();
-  const debtCOP=calcularDeudaTotal();
-  document.getElementById('nw-liquid').textContent=fmtCOP(liquidCOP);
-  document.getElementById('nw-debt').textContent=fmtCOP(debtCOP);
-  const net=liquidCOP-debtCOP;
-  const nwEl=document.getElementById('nw-net');
-  nwEl.textContent=fmtCOP(net);
-  nwEl.style.color=net>=0?'var(--safe)':'var(--danger)';
+  pintarPatrimonio();
 
   // Desglose del mes: ingresos - gastos, sobre las cuentas de gasto diario
   const monthEntries=entries.filter(e=>cicloDe(e.date)===currentMonth);
@@ -460,8 +478,6 @@ function pintarResumenCuentas(){
   poner('total-gastar',fmtCOP(sumarEnCOP(deTipo(false))));
   poner('total-ahorro',fmtCOP(sumarEnCOP(deTipo(true))));
   poner('total-tarjetas',deuda>0?`${vence?'⚠ vence pronto · ':''}debes ${fmtCOP(deuda)}`:'al día');
-  const neto=document.getElementById('nw-net');
-  poner('total-patrimonio',neto?neto.textContent:'');
   ubicarEmergencia(emergenciaCompleta());
 }
 
