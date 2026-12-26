@@ -72,7 +72,7 @@ function _render(){
   // El orden por cuenta sale de ACCOUNTS_META, no de una lista fija de 7 slugs: con una lista
   // fija, cualquier cuenta creada por el usuario daba undefined, la resta daba NaN y el
   // comparador dejaba de ser consistente (el orden resultante quedaba al azar).
-  const ordenCuentas=Object.keys(ACCOUNTS_META);
+  const ordenCuentas=todasLasCuentas();
   const posicionCuenta=acc=>{
     const i=ordenCuentas.indexOf(acc);
     return i===-1?Number.MAX_SAFE_INTEGER:i; // cuentas eliminadas, al final
@@ -630,27 +630,129 @@ function claveHormiga(nombre){
     .join(' ');
 }
 
+/**
+ * Nombres que cada usuario marcó como el mismo gasto: {clave del otro nombre → nombre con el que
+ * se muestran}. Solo afecta esta agrupación; los movimientos conservan su nombre.
+ */
+let aliasGastos={};
+function cargarAliasGastos(mapa){ aliasGastos={...(mapa||{})}; }
+function nombreUnido(nombre){
+  const k=claveHormiga(nombre);
+  return Object.prototype.hasOwnProperty.call(aliasGastos,k)?aliasGastos[k]:null;
+}
+const claveGasto=nombre=>claveHormiga(nombreUnido(nombre)??nombre);
+
+/** El mapa que queda al unir el grupo `otro` con el grupo `destino` (lo que ya estaba unido a `otro` se mueve con él). */
+function aliasTrasUnir(mapa,otro,destino){
+  const nuevo={...mapa}, kOtro=claveHormiga(otro), kDestino=claveHormiga(destino);
+  Object.keys(nuevo).forEach(k=>{ if(claveHormiga(nuevo[k])===kOtro)nuevo[k]=destino; });
+  delete nuevo[kDestino];
+  if(kOtro!==kDestino)nuevo[kOtro]=destino;
+  return nuevo;
+}
+
+let _hormigas=[], _hormigaElegida=null;
+
+/** Gastos que el usuario sacó de la lista porque para él no son una fuga (claves de grupo). */
+let noHormiga=[];
+function cargarNoHormiga(lista){ noHormiga=[...(lista||[])]; }
+
+const HORMIGA_MESES_SIN_PAGAR=2; // más de esto sin pagarlo: ya no es un gasto que se te esté yendo
+const HORMIGA_VENTANA=6;         // el ritmo se calcula con lo de estos últimos meses
+const _numeroDeCiclo=c=>{ const [a,m]=c.split('-').map(Number); return a*12+m; };
+
+async function guardarNoHormiga(nueva){
+  if(modoDemo){ toastError('En el modo demo no se guardan cambios'); return false; }
+  if(typeof exigirInternet==='function'&&!exigirInternet('cambiar la lista'))return false;
+  try{
+    const {error}=await sb.auth.updateUser({data:{no_hormiga:nueva}});
+    if(error)throw error;
+  }catch(e){ registrarErrorDiagnostico('cuenta (no es hormiga)',e); toastError('No se guardó. Sigue como estaba.'); return false; }
+  cargarNoHormiga(nueva);
+  renderGastoHormiga();
+  return true;
+}
+async function quitarHormiga(i){
+  const g=_hormigas[i];
+  if(!g)return;
+  if(await guardarNoHormiga([...noHormiga,g.clave]))avisarGuardado(`✓ «${g.nombre}» ya no cuenta como gasto hormiga`);
+}
+async function volverHormiga(i){
+  await guardarNoHormiga(noHormiga.filter((_,n)=>n!==i));
+}
+
+function abrirUnirGasto(i){
+  _hormigaElegida=_hormigas[i];
+  if(!_hormigaElegida)return;
+  pintarUnirGasto();
+  document.getElementById('unir-modal').style.display='flex';
+}
+function cerrarUnirGasto(){ document.getElementById('unir-modal').style.display='none'; }
+
+function pintarUnirGasto(){
+  const g=_hormigaElegida, miClave=claveGasto(g.nombre);
+  const otros=new Map();
+  entries.filter(esCandidatoHormiga).forEach(e=>{
+    const clave=claveGasto(e.name);
+    if(clave&&clave!==miClave&&!otros.has(clave))otros.set(clave,nombreUnido(e.name)??e.name);
+  });
+  g.otros=[...otros.values()].sort((a,b)=>a.localeCompare(b,'es'));
+  g.unidos=Object.keys(aliasGastos).filter(k=>claveHormiga(aliasGastos[k])===miClave);
+  document.getElementById('unir-titulo').textContent=`¿Qué es lo mismo que «${g.nombre}»?`;
+  document.getElementById('unir-unidos').innerHTML=g.unidos.map((k,i)=>
+    `<div class="ajuste-item"><span>${esc((entries.find(e=>claveHormiga(e.name)===k)||{}).name||k)}<small>Unido a este gasto</small></span><span class="ajuste-acciones"><button type="button" onclick="separarGasto(${i})">Separar</button></span></div>`).join('');
+  document.getElementById('unir-lista').innerHTML=g.otros.map((n,i)=>
+    `<div class="ajuste-item"><span>${esc(n)}</span><span class="ajuste-acciones"><button type="button" onclick="unirGasto(${i})">Unir</button></span></div>`).join('')
+    ||'<p class="ajuste-nota">No hay más gastos para unir.</p>';
+}
+
+async function guardarAliasGastos(nuevo){
+  if(modoDemo){ toastError('En el modo demo no se guardan cambios'); return false; }
+  if(typeof exigirInternet==='function'&&!exigirInternet('unir gastos'))return false;
+  try{
+    const {error}=await sb.auth.updateUser({data:{alias_gastos:nuevo}});
+    if(error)throw error;
+  }catch(e){ registrarErrorDiagnostico('cuenta (unir gastos)',e); toastError('No se guardó. Sigue como estaba.'); return false; }
+  cargarAliasGastos(nuevo);
+  renderGastoHormiga();
+  return true;
+}
+
+async function unirGasto(i){
+  const g=_hormigaElegida, otro=g&&g.otros[i];
+  if(!otro)return;
+  if(await guardarAliasGastos(aliasTrasUnir(aliasGastos,otro,g.nombre))){ cerrarUnirGasto(); avisarGuardado(`✓ «${otro}» ahora cuenta como «${g.nombre}»`); }
+}
+async function separarGasto(i){
+  const clave=_hormigaElegida&&_hormigaElegida.unidos[i];
+  if(!clave)return;
+  const nuevo={...aliasGastos}; delete nuevo[clave];
+  if(await guardarAliasGastos(nuevo)){ cerrarUnirGasto(); avisarGuardado('✓ Separado'); }
+}
+
+function esCandidatoHormiga(e){
+  return esGastoReal(e)
+    &&!CATS_EXCLUIDAS_HORMIGA.has(e.cat)
+    &&!NOMBRES_EXCLUIDOS_HORMIGA.test(e.name)
+    &&entryCOP(e)<=TOPE_HORMIGA_UNITARIO; // una compra grande nunca es hormiga, se repita o no
+}
+
 function renderGastoHormiga(){
   const el=document.getElementById('gasto-hormiga-list');
   if(!el)return;
-  const gastos=entries.filter(e=>
-    esGastoReal(e)
-    &&!CATS_EXCLUIDAS_HORMIGA.has(e.cat)
-    &&!NOMBRES_EXCLUIDOS_HORMIGA.test(e.name)
-    &&entryCOP(e)<=TOPE_HORMIGA_UNITARIO // una compra grande nunca es hormiga, se repita o no
-  );
+  const gastos=entries.filter(esCandidatoHormiga);
   const grupos={};
   gastos.forEach(e=>{
-    const clave=claveHormiga(e.name);
+    const clave=claveGasto(e.name);
     if(!clave)return;
-    if(!grupos[clave])grupos[clave]={meses:new Set(),total:0,compras:0,vecesPorNombre:{},vecesPorCat:{},ultimaFecha:e.date};
+    if(!grupos[clave])grupos[clave]={clave,meses:new Set(),total:0,compras:0,vecesPorNombre:{},vecesPorCat:{},ultimaFecha:e.date};
     const g=grupos[clave];
     g.meses.add(cicloDe(e.date)); // ciclo de pago, no mes de calendario
-    g.total+=entryCOP(e);
-    g.compras++;
+    (g.lista=g.lista||[]).push(e);
     // Cuando varios nombres se agrupan (ej. "Gasolina" y "Fuel"), la fila se rotula con el
     // que más veces usaste, no con el último: un nombre suelto no debería renombrar el grupo.
     // En empate gana el más reciente.
+    g.unido=g.unido||nombreUnido(e.name);
     g.vecesPorNombre[e.name]=(g.vecesPorNombre[e.name]||0)+1;
     g.vecesPorCat[e.cat]=(g.vecesPorCat[e.cat]||0)+1;
     if(e.date>=g.ultimaFecha){ g.ultimaFecha=e.date; g.nombreReciente=e.name; g.catReciente=e.cat; }
@@ -664,37 +766,55 @@ function renderGastoHormiga(){
     return mejor;
   };
 
+  const hoy=_numeroDeCiclo(cicloActual());
   const recurrentes=Object.values(grupos)
-    .filter(g=>g.meses.size>=2)
+    .filter(g=>!noHormiga.includes(g.clave))
     .map(g=>{
-      g.nombre=masFrecuente(g.vecesPorNombre,g.nombreReciente);
+      // Solo lo reciente: un gimnasio que dejaste de pagar no se proyecta a un año
+      const recientes=g.lista.filter(e=>hoy-_numeroDeCiclo(cicloDe(e.date))<HORMIGA_VENTANA);
+      const meses=new Set(recientes.map(e=>_numeroDeCiclo(cicloDe(e.date))));
+      const ultimo=meses.size?Math.max(...meses):0;
+      if(meses.size<2||hoy-ultimo>HORMIGA_MESES_SIN_PAGAR)return null;
+      g.nombre=g.unido||masFrecuente(g.vecesPorNombre,g.nombreReciente);
       g.cat=masFrecuente(g.vecesPorCat,g.catReciente);
-      const mesesCount=g.meses.size;
-      const promedioMensual=g.total/mesesCount;
-      return {...g,mesesCount,promedioMensual,anual:promedioMensual*12,
-              promedioPorCompra:g.total/g.compras};
+      const total=recientes.reduce((s,e)=>s+entryCOP(e),0);
+      // Desde la primera compra hasta hoy, contando los meses sin compra. El mes en curso solo
+      // cuenta si ya pagaste: el día 1 todavía no dice nada
+      const hasta=ultimo===hoy?hoy:hoy-1;
+      const promedioMensual=total/(hasta-Math.min(...meses)+1);
+      return {...g,mesesCount:meses.size,compras:recientes.length,promedioMensual,anual:promedioMensual*12,
+              promedioPorCompra:total/recientes.length};
     })
+    .filter(Boolean)
     .sort((a,b)=>b.anual-a.anual)
     .slice(0,10);
 
+  const ocultos=noHormiga.length
+    ?`<div class="ajuste-nota">Marcados como «no es hormiga»:</div>`+noHormiga.map((k,i)=>
+      `<div class="ajuste-item"><span>${esc((entries.find(e=>claveGasto(e.name)===k)||{}).name||k)}</span><span class="ajuste-acciones"><button type="button" onclick="volverHormiga(${i})">Volver a contar</button></span></div>`).join('')
+    :'';
+
   if(recurrentes.length===0){
-    el.innerHTML=`<div style="color:var(--text3);font-size:13px;padding:8px 0">Sin fugas detectadas. Se cuentan compras de menos de ${fmtCOP(TOPE_HORMIGA_UNITARIO)} que repites en 2 o más meses — el arriendo, la EPS o los aportes no cuentan, porque no son gastos que se te escapen.</div>`;
+    el.innerHTML=`<div style="color:var(--text3);font-size:13px;padding:8px 0">Sin fugas detectadas. Se cuentan compras de menos de ${fmtCOP(TOPE_HORMIGA_UNITARIO)} que repites en 2 o más meses y que sigues pagando — el arriendo, la EPS o los aportes no cuentan, porque no son gastos que se te escapen.</div>`+ocultos;
     return;
   }
 
-  el.innerHTML=recurrentes.map(g=>{
+  _hormigas=recurrentes;
+  el.innerHTML=recurrentes.map((g,i)=>{
     const c=col(g.cat);
     return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
       <div style="min-width:0">
         <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.nombre)}</div>
         <div style="font-size:12px;color:var(--text3)"><span style="color:${c}">${scat(g.cat)}</span> · ${g.compras} compras de ~${fmtCOP(g.promedioPorCompra)} · ${g.mesesCount} meses · ~${fmtCOP(g.promedioMensual)}/mes</div>
+        <button type="button" class="hormiga-unir" onclick="abrirUnirGasto(${i})">Unir con otro</button>
+        <button type="button" class="hormiga-unir" onclick="quitarHormiga(${i})">No es hormiga</button>
       </div>
       <div style="text-align:right;flex-shrink:0;padding-left:10px">
         <div style="font-family:var(--mono);font-weight:700;font-size:13px">${fmtCOP(g.anual)}</div>
         <div style="font-size:12px;color:var(--text3);text-transform:uppercase">al año</div>
       </div>
     </div>`;
-  }).join('');
+  }).join('')+ocultos;
 }
 
 function renderDebtProjection(){

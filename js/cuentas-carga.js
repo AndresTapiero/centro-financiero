@@ -17,7 +17,7 @@ function cargarCuentasDesdeFilas(filas){
   filas.forEach(r=>{
     accounts[r.slug]=Number(r.balance);
     accountIdBySlug[r.slug]=r.id;
-    dynamicAccounts[r.slug]={label:r.label,currency:r.currency};
+    if(!r.archived)dynamicAccounts[r.slug]={label:r.label,currency:r.currency};
   });
   accounts.trm=trm&&!isNaN(trm)?trm:4000;
 }
@@ -61,7 +61,7 @@ async function loadData(sinRed){
   try{
     let resA=null,resAFallo=null;
     try{
-      const {data,error}=await conLimite(sb.from('fin_accounts').select('*').eq('archived',false),12000);
+      const {data,error}=await conLimite(sb.from('fin_accounts').select('*'),12000);
       if(error)throw error;
       resA=data;
     }catch(e){ resAFallo=e; cargaConFallos=true; registrarErrorDiagnostico('fin_accounts (Supabase)',e); }
@@ -180,6 +180,35 @@ async function terminarCarga(){
   }
 }
 
+/** Pagos fijos del ciclo que todavía no están ni en Pendientes ni en los movimientos. */
+function pendientesFijosQueFaltan(ciclo){
+  const yaExisten=new Set(pendientes.filter(p=>p.date&&cicloDe(p.date)===ciclo).map(p=>p.name));
+  const yaGastados=new Set(entries.filter(e=>cicloDe(e.date)===ciclo).map(e=>e.name));
+  // fechaEnCiclo, no `${ciclo}-${dd}`: un recurrente del día 26 puede pertenecer al mes
+  // ANTERIOR al que da nombre al ciclo.
+  return RECURRENTES.filter(r=>r.acc&&!cuentaArchivada(r.acc)&&!yaExisten.has(r.name)&&!yaGastados.has(r.name))
+    .map(r=>({name:r.name,amount:r.amount,date:fechaEnCiclo(ciclo,r.day),acc:r.acc,cat:r.cat,isIncome:r.isIncome}));
+}
+
+/** Guarda estos pendientes y los deja en memoria. Devuelve cuántos quedaron. */
+async function crearPendientesFijos(nuevos){
+  if(!nuevos.length)return 0;
+  try{
+    const {data:filas,error}=await sb.from('fin_pendientes').insert(nuevos.map(n=>({
+      user_id:currentUserId,
+      nombre:n.name,
+      monto:n.amount,
+      fecha:n.date,
+      account_id:accountIdBySlug[n.acc],
+      categoria:n.cat,
+      is_income:n.isIncome,
+    }))).select();
+    if(error)throw error;
+    filas.forEach((fila,i)=>{ pendientes.push(Object.assign({},nuevos[i],{id:fila.id})); });
+    return filas.length;
+  }catch(e){ registrarErrorDiagnostico('fin_pendientes (siembra automática)',e); return 0; }
+}
+
 async function autoSeedRecurrentes(){
   if(esquemaPendiente||!RECURRENTES.length)return; // sin pagos fijos no se marca el mes como sembrado
   if(cargaConFallos)return; // sin la base completa no se sabe qué pendientes ya existen: sembrar podría duplicarlos
@@ -192,33 +221,9 @@ async function autoSeedRecurrentes(){
   }catch(e){ registrarErrorDiagnostico('fin_configuracion (lectura seeded_months)',e); }
   if(seeded.includes(mesActual))return;
 
-  const yaExisten=new Set(pendientes.filter(p=>p.date&&cicloDe(p.date)===mesActual).map(p=>p.name));
-  const yaGastados=new Set(entries.filter(e=>cicloDe(e.date)===mesActual).map(e=>e.name));
-  const nuevos=[];
-  RECURRENTES.forEach(r=>{
-    if(!r.acc||yaExisten.has(r.name)||yaGastados.has(r.name))return;
-    // fechaEnCiclo, no `${mesActual}-${dd}`: un recurrente del día 26 pertenece al mes
-    // ANTERIOR al que da nombre al ciclo.
-    nuevos.push({name:r.name,amount:r.amount,date:fechaEnCiclo(mesActual,r.day),acc:r.acc,cat:r.cat,isIncome:r.isIncome});
-  });
+  const nuevos=pendientesFijosQueFaltan(mesActual);
   seeded.push(mesActual);
-  let agregados=0;
-  if(nuevos.length>0){
-    try{
-      const {data:filas,error}=await sb.from('fin_pendientes').insert(nuevos.map(n=>({
-        user_id:currentUserId,
-        nombre:n.name,
-        monto:n.amount,
-        fecha:n.date,
-        account_id:accountIdBySlug[n.acc],
-        categoria:n.cat,
-        is_income:n.isIncome,
-      }))).select();
-      if(error)throw error;
-      filas.forEach((fila,i)=>{ pendientes.push(Object.assign({},nuevos[i],{id:fila.id})); });
-      agregados=filas.length;
-    }catch(e){ registrarErrorDiagnostico('fin_pendientes (siembra automática)',e); }
-  }
+  const agregados=await crearPendientesFijos(nuevos);
   try{
     const {error}=await sb.from('fin_configuracion').upsert(
       {user_id:currentUserId,trm:accounts.trm,vehiculos,seeded_months:seeded},
@@ -354,7 +359,7 @@ function pintarSelectores(){
     ];
     sel.innerHTML=grupos.filter(([,l])=>l.length).map(([titulo,l])=>
       `<optgroup label="${titulo}">${l.map(k=>`<option value="${k}">${esc(ACCOUNTS_META[k].label)}</option>`).join('')}</optgroup>`).join('');
-    sel.value=ACCOUNTS_META[elegida]?elegida:cuentaPrincipal();
+    sel.value=ACCOUNTS_META[elegida]&&!cuentaArchivada(elegida)?elegida:cuentaPrincipal();
   });
 }
 
@@ -382,7 +387,7 @@ function pintarCuentas(){
     cuerpo.classList.toggle('con-emergencia',lista.some(m=>m.rol==='emergencia'));
     cuerpo.classList.toggle('con-dolares',lista.some(m=>m.currency==='USD'));
   }
-  if(document.querySelectorAll)document.querySelectorAll('.acc-card[data-cuenta]').forEach(c=>{ if(!ACCOUNTS_META[c.dataset.cuenta])c.remove(); });
+  if(document.querySelectorAll)document.querySelectorAll('.acc-card[data-cuenta]').forEach(c=>{ if(!ACCOUNTS_META[c.dataset.cuenta]||cuentaArchivada(c.dataset.cuenta))c.remove(); });
   Object.keys(ACCOUNTS_META).forEach(renderDynamicAccountCard);
   pintarReembolsos();
 }

@@ -21,3 +21,4 @@ supabase db dump --schema public -f sql/esquema.sql
 
 - `seguridad.sql` — reglas de acceso por usuario.
 - `limpiar-titulos-suscripciones.sql` — script puntual, ya aplicado.
+- `configuracion-usuario.sql` — columnas de configuración por usuario (cuentas, día de inicio del mes, pagos fijos). Requerido por la app.

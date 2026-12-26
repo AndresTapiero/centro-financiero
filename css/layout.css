@@ -154,3 +154,5 @@ body:has([id$="-modal"][style*="display: flex"],[id$="-modal"][style*="display:f
   .btn-analyze,#regla-periodo{min-height:40px!important}
   .cap-edit-input{min-height:36px}
 }
+
+.saludo{margin-right:auto;min-width:0;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;min-height:36px;color:var(--text);font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-align:left}

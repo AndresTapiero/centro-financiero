@@ -1,6 +1,6 @@
 let entries=[];
 let pendingSaves=0; // contador de guardados en curso — evita que la sincronización pise cambios recién hechos
-const BUILD_VERSION='2026-12-25.por-usuario'; // súbelo cada vez que se publique una versión nueva — sirve para confirmar que celular y PC corren el mismo código
+const BUILD_VERSION='2026-12-25.hormiga'; // súbelo cada vez que se publique una versión nueva — sirve para confirmar que celular y PC corren el mismo código
 
 let ultimoErrorGuardado=null;
 
@@ -62,7 +62,7 @@ async function renderDiagnostico(){
   if(conteosEl){
     conteosEl.innerHTML='Calculando…';
     const tablas=[
-      {tabla:'fin_accounts',etiqueta:'Cuentas',local:Object.keys(ACCOUNTS_META).length},
+      {tabla:'fin_accounts',etiqueta:'Cuentas',local:todasLasCuentas().length},
       {tabla:'fin_movimientos',etiqueta:'Movimientos',local:entries.length},
       {tabla:'fin_pendientes',etiqueta:'Pendientes',local:pendientes.length},
       {tabla:'fin_metas',etiqueta:'Metas',local:goals.length},

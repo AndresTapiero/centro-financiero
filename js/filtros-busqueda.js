@@ -142,7 +142,7 @@ function renderFiltrosChips(visibles){
   if(cuentas){
     const base=visibles.filter(e=>(filterType==='todos'||e.txType===filterType)&&(filterCategory==='todas'||e.cat===filterCategory));
     _conteoCuentas={};
-    Object.keys(ACCOUNTS_META).forEach(s=>{ _conteoCuentas[s]=0; });
+    todasLasCuentas().forEach(s=>{ _conteoCuentas[s]=0; });
     base.forEach(e=>{ if(e.acc in _conteoCuentas)_conteoCuentas[e.acc]++; });
     const lista=Object.keys(_conteoCuentas).sort((a,b)=>_conteoCuentas[b]-_conteoCuentas[a]);
     const top=topConSeleccion(lista.filter(s=>_conteoCuentas[s]>0||s===filterAccount),filterAccount);
@@ -220,7 +220,7 @@ function poblarFiltroCuentaBusqueda(){
   if(!sel)return;
   const valorActual=sel.value;
   sel.innerHTML='<option value="todas">Toda cuenta</option>'+
-    Object.keys(ACCOUNTS_META).map(slug=>`<option value="${slug}">${ACCOUNTS_META[slug].label}</option>`).join('');
+    todasLasCuentas().map(slug=>`<option value="${slug}">${ACCOUNTS_META[slug].label}</option>`).join('');
   if([...sel.options].some(o=>o.value===valorActual))sel.value=valorActual;
 }
 

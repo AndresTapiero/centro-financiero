@@ -55,7 +55,7 @@ async function abrirDolares(){
 function comprarDolarFisico(){
   const key=cuentaDolarFisico();
   if(!key)return;
-  const origen=cuentasDeGastoDiario().find(k=>ACCOUNTS_META[k].currency==='COP')||cuentaPrincipal();
+  const origen=cuentasDeGastoDiario().find(k=>!cuentaArchivada(k)&&ACCOUNTS_META[k].currency==='COP')||cuentaPrincipal();
   abrirTransferModal(origen,key);
 }
 
@@ -63,6 +63,6 @@ function comprarDolarFisico(){
 function venderDolarFisico(){
   const key=cuentaDolarFisico();
   if(!key)return;
-  const destino=cuentasDeGastoDiario().find(k=>ACCOUNTS_META[k].currency==='COP')||cuentaPrincipal();
+  const destino=cuentasDeGastoDiario().find(k=>!cuentaArchivada(k)&&ACCOUNTS_META[k].currency==='COP')||cuentaPrincipal();
   abrirTransferModal(key,destino);
 }

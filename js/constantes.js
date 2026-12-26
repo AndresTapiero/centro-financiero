@@ -99,15 +99,26 @@ let RECURRENTES=[]; // pagos fijos (fin_recurrentes): [{id,name,amount,acc,cat,d
 function cuentaDesdeFila(r){
   const num=v=>v===null||v===undefined||v===''?null:Number(v);
   return {label:r.label,currency:r.currency,type:r.account_type,rol:r.rol||'gasto',cupo:num(r.cupo),diaPago:num(r.dia_pago),
-    deudaPico:num(r.deuda_pico),color:r.color||null,saldoMinimo:num(r.saldo_minimo),orden:num(r.orden),dinamica:!!r.is_dynamic};
+    deudaPico:num(r.deuda_pico),color:r.color||null,saldoMinimo:num(r.saldo_minimo),orden:num(r.orden),dinamica:!!r.is_dynamic,archivada:!!r.archived};
 }
 /** Reemplaza las cuentas en memoria por las de estas filas, en el orden que el usuario tenga. */
 function registrarCuentas(filas){
-  Object.keys(ACCOUNTS_META).forEach(k=>delete ACCOUNTS_META[k]);
+  vaciarCuentas();
   const pos=r=>r.orden===null||r.orden===undefined?999:Number(r.orden);
   [...filas].sort((a,b)=>pos(a)-pos(b)||String(a.created_at||'').localeCompare(String(b.created_at||'')))
-    .forEach(r=>{ ACCOUNTS_META[r.slug]=cuentaDesdeFila(r); });
+    .forEach(r=>ponerCuenta(r.slug,cuentaDesdeFila(r)));
 }
+/**
+ * Una cuenta archivada sigue en ACCOUNTS_META (el historial necesita su nombre y su moneda) pero no
+ * se enumera: queda sola fuera de tarjetas, listas y alertas. Donde se recorre el historial o se
+ * reconstruyen saldos pasados se usa todasLasCuentas().
+ */
+function ponerCuenta(slug,meta){
+  Object.defineProperty(ACCOUNTS_META,slug,{value:meta,enumerable:!meta.archivada,configurable:true,writable:true});
+}
+function vaciarCuentas(){ Object.getOwnPropertyNames(ACCOUNTS_META).forEach(k=>delete ACCOUNTS_META[k]); }
+function todasLasCuentas(){ return Object.getOwnPropertyNames(ACCOUNTS_META); }
+function cuentaArchivada(slug){ return !!(ACCOUNTS_META[slug]&&ACCOUNTS_META[slug].archivada); }
 /** Fila de fin_configuracion (o null si el usuario todavía no tiene) a ajustes en memoria. */
 function aplicarConfiguracion(fila){
   esquemaPendiente=!!fila&&!('dia_corte' in fila);

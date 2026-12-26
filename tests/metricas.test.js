@@ -127,6 +127,8 @@ ev(`document.getElementById = function(id){
   return globalThis.__nodos[id];
 }`);
 src.__nodos = nodos;
+// Las compras de ejemplo son de junio a agosto: "hoy" se fija ahí para que sigan siendo recientes
+ev(`todayStr = () => '2026-08-24'`);
 renderGastoHormiga();
 const hormiga = nodos['gasto-hormiga-list']._html;
 
@@ -158,6 +160,29 @@ test('un gasto pequeño de un solo mes tampoco entra (no es recurrente)', () => 
   set('entries', movs);
 });
 
+const gym = meses => meses.map((m,i)=>({id:'gy'+i, date:`${m}-10`, name:'Gimnasio', amount:90000,
+  cat:'Deportes · Ciclismo', acc:'debito', txType:'gasto'}));
+const pintar = lista => { set('entries', lista); renderGastoHormiga(); return nodos['gasto-hormiga-list']._html; };
+
+test('lo que llevas más de 2 meses sin pagar sale de la lista', () => {
+  ok(!pintar(gym(['2026-03','2026-04','2026-05'])).includes('Gimnasio'), 'sigue proyectando algo abandonado');
+  ok(pintar(gym(['2026-05','2026-06'])).includes('Gimnasio'), 'con 2 meses sin pagar todavía cuenta');
+  set('entries', movs);
+});
+test('la proyección usa el ritmo, contando los meses sin compra', () => {
+  // junio y agosto: 180.000 en 3 meses = 60.000 al mes = 720.000 al año
+  ok(pintar(gym(['2026-06','2026-08'])).includes('720.000'));
+  set('entries', movs);
+});
+test('lo marcado como «no es hormiga» no se cuenta y se puede recuperar', () => {
+  src.cargarNoHormiga(['gimnasio']);
+  const html = pintar(gym(['2026-07','2026-08']));
+  ok(!html.includes('No es hormiga'), 'no debería haber filas');
+  ok(html.includes('Volver a contar'));
+  src.cargarNoHormiga([]);
+  set('entries', movs);
+});
+
 // ─── Sinónimos: el mismo gasto con nombres distintos ─────────────────────────
 console.log('\nSinónimos (lo reportado: "Gasolina" y "Fuel" salían como dos fugas distintas):');
 
@@ -173,6 +198,21 @@ test('"Lunch" y "Almuerzo" también se agrupan', () =>
   assert(claveHormiga('Lunch'), claveHormiga('Almuerzo')));
 test('gastos sin relación NO se agrupan', () =>
   ok(claveHormiga('Spotify') !== claveHormiga('Google One')));
+
+test('unir dos nombres apunta el otro al que se conserva', () => {
+  const m = src.aliasTrasUnir({}, 'Peluquería X', 'Corte de cabello');
+  assert(m[claveHormiga('peluqueria x')], 'Corte de cabello');
+});
+test('al unir un grupo que ya tenía nombres unidos, todos se mueven con él', () => {
+  const m = src.aliasTrasUnir({ barberia: 'Peluquería X' }, 'Peluquería X', 'Corte de cabello');
+  assert(m.barberia, 'Corte de cabello');
+  assert(Object.keys(m).length, 2);
+});
+test('unir en el sentido contrario no deja un ciclo', () => {
+  const m = src.aliasTrasUnir({ 'peluqueria x': 'Corte' }, 'Corte', 'Peluquería X');
+  assert(m.corte, 'Peluquería X');
+  ok(!('peluqueria x' in m));
+});
 
 // Reproduce el caso reportado: 3 compras como "Gasolina" y 2 como "Fuel"
 const GASOLINA_Y_FUEL = [

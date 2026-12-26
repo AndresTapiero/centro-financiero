@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=012fbf6fb6"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=6052c88112"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/layout.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/hero.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/cards.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/forms.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/buttons.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/entries-list.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/presupuesto.css?v=012fbf6fb6">
-<link rel="stylesheet" href="css/metricas.css?v=012fbf6fb6">
+<link rel="stylesheet" href="css/tokens.css?v=6052c88112">
+<link rel="stylesheet" href="css/layout.css?v=6052c88112">
+<link rel="stylesheet" href="css/hero.css?v=6052c88112">
+<link rel="stylesheet" href="css/cards.css?v=6052c88112">
+<link rel="stylesheet" href="css/forms.css?v=6052c88112">
+<link rel="stylesheet" href="css/buttons.css?v=6052c88112">
+<link rel="stylesheet" href="css/entries-list.css?v=6052c88112">
+<link rel="stylesheet" href="css/presupuesto.css?v=6052c88112">
+<link rel="stylesheet" href="css/metricas.css?v=6052c88112">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -619,9 +619,51 @@
     <button class="btn-add is-text" style="margin:0" onclick="document.getElementById('opciones-modal').style.display='none'">Cerrar</button>
   </div>
 </div>
+<div id="ajustes-modal" class="hoja" role="dialog" aria-modal="true" aria-labelledby="ajustes-titulo" style="display:none;z-index:1100">
+  <div class="hoja-fondo" onclick="cerrarAjustes()"></div>
+  <div class="hoja-caja"><div class="hoja-asa"></div>
+    <div class="hoja-cabeza"><span class="hoja-titulo" id="ajustes-titulo">Mis ajustes</span><button type="button" class="hoja-cerrar" onclick="cerrarAjustes()" aria-label="Cerrar">×</button></div>
+    <label class="campo" for="ajuste-nombre">Tu nombre</label>
+    <div class="ajuste-fila"><input class="inp" id="ajuste-nombre" type="text" maxlength="40" autocomplete="given-name"><button type="button" class="btn-add" onclick="guardarNombre()">Guardar</button></div>
+    <label class="campo" for="ajuste-corte">Tu mes empieza el día</label>
+    <div class="ajuste-fila"><select class="inp" id="ajuste-corte"></select><button type="button" class="btn-add" onclick="guardarDiaCorte()">Guardar</button></div>
+    <p class="ajuste-nota">Normalmente es el día en que te pagan. Con el 1 es el mes calendario.</p>
+    <h3 class="ajuste-titulo">Pagos fijos</h3>
+    <div id="ajuste-pagos"></div>
+    <button type="button" class="btn-add is-ghost" onclick="abrirPagoFijo()">+ Nuevo pago fijo</button>
+    <form id="pago-fijo-form" class="ajuste-form" style="display:none" onsubmit="event.preventDefault();guardarPagoFijo()">
+      <label class="campo" for="pf-nombre">Nombre</label><input class="inp" id="pf-nombre" type="text" maxlength="60" autocomplete="off">
+      <div class="pend-par">
+        <div><label class="campo" for="pf-tipo">Tipo</label><select class="inp" id="pf-tipo" onchange="cambiarTipoPagoFijo()"><option value="gasto">Por pagar</option><option value="ingreso">Por recibir</option></select></div>
+        <div><label class="campo" for="pf-dia">Día del mes</label><select class="inp" id="pf-dia"></select></div>
+      </div>
+      <span class="campo">Categoría</span>
+      <button type="button" id="cat-btn-pf-cat" class="inp pend-cat-btn" onclick="abrirCatPicker('pf-cat')"><span id="cat-dot-pf-cat" class="cp-punto"></span><span id="cat-label-pf-cat">Categoría</span><span aria-hidden="true">▾</span></button>
+      <select id="pf-cat" style="display:none" aria-hidden="true"></select>
+      <p class="ajuste-nota">Para pagar una tarjeta usa «Pago Deuda» y escribe su nombre en el pago fijo.</p>
+      <label class="campo" for="pf-cuenta">Cuenta</label><select class="inp" id="pf-cuenta" onchange="pintarMonedaPagoFijo()"></select>
+      <label class="campo" for="pf-monto">Monto</label><input class="inp inp-num" id="pf-monto" type="text" inputmode="decimal" autocomplete="off" data-currency="COP" oninput="formatearInputMonto(this)">
+      <div class="ajuste-fila"><button type="submit" class="btn-add">Guardar pago fijo</button><button type="button" class="btn-add is-ghost" onclick="cerrarPagoFijo()">Cancelar</button></div>
+    </form>
+    <p class="ajuste-nota">Los cambios aplican a los pendientes que se creen desde ahora. Los que ya están en Pendientes no cambian.</p>
+    <h3 class="ajuste-titulo">Cuentas</h3>
+    <div id="ajuste-cuentas"></div>
+    <p class="ajuste-nota">Archivar esconde la cuenta sin borrar su historial, y puedes restaurarla.</p>
+  </div>
+</div>
+<div id="unir-modal" class="hoja" role="dialog" aria-modal="true" aria-labelledby="unir-titulo" style="display:none;z-index:1100">
+  <div class="hoja-fondo" onclick="cerrarUnirGasto()"></div>
+  <div class="hoja-caja"><div class="hoja-asa"></div>
+    <div class="hoja-cabeza"><span class="hoja-titulo" id="unir-titulo"></span><button type="button" class="hoja-cerrar" onclick="cerrarUnirGasto()" aria-label="Cerrar">×</button></div>
+    <p class="ajuste-nota">Se sumarán en el gasto hormiga. Tus movimientos no cambian de nombre.</p>
+    <div id="unir-unidos"></div>
+    <div id="unir-lista"></div>
+  </div>
+</div>
 <div id="save-toast" role="status" aria-live="polite" style="display:none"></div>
 <div class="app">
   <div class="nav">
+    <button type="button" id="saludo" class="saludo" onclick="abrirAjustes()"></button>
     <div style="display:flex;align-items:center;gap:10px">
       <span class="nav-month" id="nav-month"></span>
       <div style="position:relative">
@@ -629,6 +671,7 @@
         <div id="user-menu" role="menu" aria-label="Menú de cuenta" style="display:none;position:absolute;top:38px;right:0;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:6px;min-width:190px;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:500">
           <div id="user-menu-email" style="font-size:12px;color:var(--text2);padding:8px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
           <button class="user-menu-item" id="tema-menu-item" onclick="toggleDarkMode()"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg> Tema: Automático</button>
+          <button class="user-menu-item" onclick="toggleUserMenu();abrirAjustes()"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg> Mis ajustes</button>
           <button class="user-menu-item" onclick="toggleUserMenu();document.getElementById('opciones-modal').style.display='flex'"><svg class="ico" aria-hidden="true"><use href="#i-settings"/></svg> Opciones</button>
           <button class="user-menu-item" onclick="toggleUserMenu();switchTab('diagnostico')"><svg class="ico" aria-hidden="true"><use href="#i-wrench"/></svg> Diagnóstico</button>
           <button class="user-menu-item" id="demo-toggle-btn" onclick="toggleUserMenu();modoDemo?desactivarModoDemo():activarModoDemo()"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg> Modo demo</button>
@@ -992,7 +1035,7 @@
 
     <div class="card" data-seccion="resumen">
       <div class="card-title colapsable" data-colapsable="m-gastohormiga" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Gastos hormiga y suscripciones</span></div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Compras pequeñas que repites cada mes, y lo que suman en un año.</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Compras pequeñas que sigues repitiendo, y lo que sumarían en un año a tu ritmo de los últimos meses.</div>
       <div id="gasto-hormiga-list"></div>
     </div>
 
@@ -1081,30 +1124,31 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=012fbf6fb6"></script>
-<script src="js/filtros-busqueda.js?v=012fbf6fb6"></script>
-<script src="js/modales.js?v=012fbf6fb6"></script>
-<script src="js/guardado-core.js?v=012fbf6fb6"></script>
-<script src="js/metas.js?v=012fbf6fb6"></script>
-<script src="js/cuentas-carga.js?v=012fbf6fb6"></script>
-<script src="js/balances-formato.js?v=012fbf6fb6"></script>
-<script src="js/movimientos.js?v=012fbf6fb6"></script>
-<script src="js/render-metricas.js?v=012fbf6fb6"></script>
-<script src="js/pendientes-transferencias.js?v=012fbf6fb6"></script>
-<script src="js/movimiento-list-renderer.js?v=012fbf6fb6"></script>
-<script src="js/pendiente-list-renderer.js?v=012fbf6fb6"></script>
-<script src="js/swipe-delete.js?v=012fbf6fb6"></script>
-<script src="js/accesibilidad.js?v=012fbf6fb6"></script>
-<script src="js/respaldo.js?v=012fbf6fb6"></script>
-<script src="js/verificacion-sync.js?v=012fbf6fb6"></script>
-<script src="js/offline-sync.js?v=012fbf6fb6"></script>
-<script src="js/prestamos.js?v=012fbf6fb6"></script>
-<script src="js/dolar-fisico.js?v=012fbf6fb6"></script>
-<script src="js/express-notif.js?v=012fbf6fb6"></script>
-<script src="js/demo-mode.js?v=012fbf6fb6"></script>
-<script src="js/selectores.js?v=012fbf6fb6"></script>
-<script src="js/experiencia.js?v=012fbf6fb6"></script>
-<script src="js/auth-arranque.js?v=012fbf6fb6"></script>
+<script src="js/constantes.js?v=6052c88112"></script>
+<script src="js/filtros-busqueda.js?v=6052c88112"></script>
+<script src="js/modales.js?v=6052c88112"></script>
+<script src="js/guardado-core.js?v=6052c88112"></script>
+<script src="js/metas.js?v=6052c88112"></script>
+<script src="js/cuentas-carga.js?v=6052c88112"></script>
+<script src="js/balances-formato.js?v=6052c88112"></script>
+<script src="js/movimientos.js?v=6052c88112"></script>
+<script src="js/render-metricas.js?v=6052c88112"></script>
+<script src="js/pendientes-transferencias.js?v=6052c88112"></script>
+<script src="js/movimiento-list-renderer.js?v=6052c88112"></script>
+<script src="js/pendiente-list-renderer.js?v=6052c88112"></script>
+<script src="js/swipe-delete.js?v=6052c88112"></script>
+<script src="js/accesibilidad.js?v=6052c88112"></script>
+<script src="js/respaldo.js?v=6052c88112"></script>
+<script src="js/ajustes.js?v=6052c88112"></script>
+<script src="js/verificacion-sync.js?v=6052c88112"></script>
+<script src="js/offline-sync.js?v=6052c88112"></script>
+<script src="js/prestamos.js?v=6052c88112"></script>
+<script src="js/dolar-fisico.js?v=6052c88112"></script>
+<script src="js/express-notif.js?v=6052c88112"></script>
+<script src="js/demo-mode.js?v=6052c88112"></script>
+<script src="js/selectores.js?v=6052c88112"></script>
+<script src="js/experiencia.js?v=6052c88112"></script>
+<script src="js/auth-arranque.js?v=6052c88112"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })

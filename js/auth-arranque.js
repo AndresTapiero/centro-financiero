@@ -8,6 +8,15 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, 
   } },
 });
 
+let nombreUsuario='';
+/** «Hola, Ana» a la izquierda del botón de cuenta. Cada quien escribe su nombre; queda en su cuenta. */
+function pintarSaludo(nombre){
+  nombreUsuario=String(nombre||'').trim();
+  const primero=nombreUsuario.split(/\s+/)[0];
+  const el=document.getElementById('saludo');
+  if(el)el.textContent=primero?`Hola, ${primero}`:'Hola, ¿cómo te llamas?';
+}
+
 function poblarMenuUsuario(email){
   const btn=document.getElementById('user-menu-btn');
   const emailEl=document.getElementById('user-menu-email');
@@ -67,6 +76,9 @@ async function intentarLogin(){
 function entrar(user,sinRed){
   currentUserId=user.id;
   poblarMenuUsuario(user.email);
+  pintarSaludo(user.user_metadata&&user.user_metadata.nombre);
+  cargarAliasGastos(user.user_metadata&&user.user_metadata.alias_gastos);
+  cargarNoHormiga(user.user_metadata&&user.user_metadata.no_hormiga);
   document.getElementById('login-gate').style.display='none';
   mostrarCarga();
   loadData(sinRed);
