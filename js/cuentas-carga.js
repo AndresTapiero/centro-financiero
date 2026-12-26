@@ -55,7 +55,8 @@ async function cargarSinBase(error){
 async function loadData(sinRed){
   const statusEl=document.getElementById('sync-status');
   await colaLista;
-  if(sinRed===true||!hayInternet())return cargarSinBase();
+  // El navegador a veces dice «sin conexión» teniendo internet: si no hay copia que mostrar, se intenta igual
+  if((sinRed===true||!hayInternet())&&await tieneCopia())return cargarSinBase();
   cargaConFallos=false;
   statusEl.style.display='';
   try{

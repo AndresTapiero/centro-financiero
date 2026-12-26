@@ -206,6 +206,11 @@ async function borrarCopias(){
   try{ await _escribir(COPIA,s=>s.clear()); }catch(e){}
 }
 /** Pone en pantalla la copia de este dispositivo. false si no hay ninguna. */
+async function tieneCopia(){
+  if(!db||!currentUserId)return false;
+  try{ const c=await _pedir(db.transaction([COPIA],'readonly').objectStore(COPIA).get(currentUserId)); return !!(c&&c.config); }catch(e){ return false; }
+}
+
 async function usarCopia(){
   if(!db||!currentUserId)return false;
   let c;
