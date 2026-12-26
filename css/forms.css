@@ -112,4 +112,4 @@ option{color:var(--text);padding:6px}
 .ajuste-acciones{display:flex;flex:none;gap:4px}
 .ajuste-acciones button{min-height:44px;padding:0 8px;border:0;background:none;color:var(--brand);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ajuste-form{margin-top:10px;padding-top:4px}
-.hormiga-unir{min-height:36px;padding:0;border:0;background:none;color:var(--brand);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.hormiga-unir{min-height:36px;margin-right:14px;padding:0;border:0;background:none;color:var(--brand);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
