@@ -58,6 +58,17 @@ const colaLista=initOfflineDB();
 let redComprobada=false;
 function hayInternet(){ return redComprobada||typeof navigator==='undefined'||navigator.onLine!==false; }
 
+let _ultimaPrueba=0;
+/** El navegador dice «sin conexión»: en vez de creerle, se le pregunta a la base. Cualquier respuesta vale. */
+async function comprobarRed(){
+  if(hayInternet()||modoDemo||!currentUserId||Date.now()-_ultimaPrueba<20000)return;
+  _ultimaPrueba=Date.now();
+  try{ await conLimite(fetch(`${SUPABASE_URL}/auth/v1/health`,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:'no-store'}),8000); }
+  catch(e){ return; } // no contesta: sí estamos sin conexión
+  redComprobada=true;
+  if(datosDeCopia||colaPropia().length)await reconectar(); else pintarRed();
+}
+
 /** ¿Falló por la conexión (y no porque la base rechazó el dato)? */
 function esErrorDeRed(e){
   if(!hayInternet())return true;
@@ -269,6 +280,7 @@ if(typeof window!=='undefined'&&window.addEventListener){
   window.addEventListener('online',()=>setTimeout(reconectar,800)); // la red tarda un instante en servir de verdad
   window.addEventListener('offline',()=>{ redComprobada=false; pintarRed(); });
   setInterval(()=>{
+    if(document.visibilityState==='visible')comprobarRed();
     // Solo se insiste cuando el problema es la conexión; un rechazo de la base se reintenta a mano
     const vale=datosDeCopia?!cargaRechazada:colaPropia().some(m=>!m.rechazado);
     if(vale&&document.visibilityState==='visible'&&!subiendoCola&&pendingSaves===0)reconectar();
