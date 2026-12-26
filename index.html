@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=6f9f9944d7"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=104dd92714"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=6f9f9944d7">
-<link rel="stylesheet" href="css/layout.css?v=6f9f9944d7">
-<link rel="stylesheet" href="css/hero.css?v=6f9f9944d7">
-<link rel="stylesheet" href="css/cards.css?v=6f9f9944d7">
-<link rel="stylesheet" href="css/forms.css?v=6f9f9944d7">
-<link rel="stylesheet" href="css/buttons.css?v=6f9f9944d7">
-<link rel="stylesheet" href="css/entries-list.css?v=6f9f9944d7">
-<link rel="stylesheet" href="css/presupuesto.css?v=6f9f9944d7">
-<link rel="stylesheet" href="css/metricas.css?v=6f9f9944d7">
+<link rel="stylesheet" href="css/tokens.css?v=104dd92714">
+<link rel="stylesheet" href="css/layout.css?v=104dd92714">
+<link rel="stylesheet" href="css/hero.css?v=104dd92714">
+<link rel="stylesheet" href="css/cards.css?v=104dd92714">
+<link rel="stylesheet" href="css/forms.css?v=104dd92714">
+<link rel="stylesheet" href="css/buttons.css?v=104dd92714">
+<link rel="stylesheet" href="css/entries-list.css?v=104dd92714">
+<link rel="stylesheet" href="css/presupuesto.css?v=104dd92714">
+<link rel="stylesheet" href="css/metricas.css?v=104dd92714">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -767,8 +767,11 @@
   </div>
 
   <div id="tab-movimientos" class="tab-content">
-    <div class="input-section">
-      <input class="inp" id="quick-search" type="text" placeholder="Buscar por nombre" oninput="actualizarBuscador()" style="width:100%;margin-bottom:12px">
+    <div class="input-section mov-buscar">
+      <div class="mov-barra">
+        <input class="inp" id="quick-search" type="text" placeholder="Buscar por nombre" oninput="actualizarBuscador()">
+        <button type="button" class="filtros-toggle" id="filtros-toggle" aria-expanded="false" aria-controls="fbar-filtros" onclick="toggleFiltrosMovimientos()"><span>Filtros</span><span class="ft-estado" id="ft-estado"></span></button>
+      </div>
       <button id="search-historico-btn" style="display:none;background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;text-decoration:underline;margin-bottom:10px" onclick="toggleBuscadorHistorico()"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Buscar en todo tu historial</button>
       <div id="search-historico" style="display:none;padding-top:10px;border-top:1px solid var(--border)">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 8px">
@@ -807,10 +810,11 @@
       <div class="entries-header" style="flex-direction:column;align-items:stretch;gap:10px">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <span class="entries-title" id="entries-title">Movimientos del mes</span>
-          <button class="btn-analyze" onclick="sendSummary()"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg> Copiar resumen para Claude</button>
+          <button class="btn-analyze" onclick="sendSummary()" title="Copiar resumen para Claude"><svg class="ico" aria-hidden="true"><use href="#i-clipboard"/></svg> Copiar resumen</button>
         </div>
-        <button type="button" class="filtros-toggle" id="filtros-toggle" aria-expanded="false" aria-controls="fbar-filtros" onclick="toggleFiltrosMovimientos()"><span>Filtros</span><span><span class="ft-estado" id="ft-estado"></span> ▾</span></button>
+        <div class="filtros-fondo" onclick="toggleFiltrosMovimientos(false)"></div>
         <div class="fbar" id="fbar-filtros">
+          <div class="fbar-cabeza"><span class="hoja-titulo">Filtros</span><button type="button" class="hoja-cerrar" onclick="toggleFiltrosMovimientos(false)" aria-label="Cerrar">×</button></div>
           <button class="fchip fchip-alerta" id="fchip-sospechosos" style="display:none;align-self:flex-start" onclick="clickChipFiltro(event,'sospechosos')"></button>
           <div class="fgroup-label">Periodo</div>
           <div class="fchips" id="fchips-rango" onclick="clickChipFiltro(event,'rango')">
@@ -831,28 +835,19 @@
           <div class="fchips" id="fchips-cuenta" onclick="clickChipFiltro(event,'cuenta')"></div>
           <div class="fgroup-label">Categoría</div>
           <div class="fchips" id="fchips-cat" onclick="clickChipFiltro(event,'cat')"></div>
+          <div class="fgroup-label">Agrupar por</div>
+          <div class="fchips">
+            <button type="button" class="tab" id="sort-fecha" onclick="setSortMode('fecha')">Fecha</button>
+            <button type="button" class="tab" id="sort-cuenta" onclick="setSortMode('cuenta')">Cuenta</button>
+          </div>
+          <div class="fbar-pie"><button type="button" class="btn-add" id="fbar-ver" onclick="toggleFiltrosMovimientos(false)">Ver movimientos</button></div>
         </div>
-        <div style="display:flex;gap:6px;align-items:center">
-          <button class="tab" id="sort-fecha" style="padding:4px 10px;font-size:12px" onclick="setSortMode('fecha')"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg> Fecha</button>
-          <button class="tab" id="sort-cuenta" style="padding:4px 10px;font-size:12px" onclick="setSortMode('cuenta')"><svg class="ico" aria-hidden="true"><use href="#i-bank"/></svg> Cuenta</button>
-          <button id="clear-filters-btn" style="display:none;background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;text-decoration:underline;margin-left:auto" onclick="limpiarFiltros()">Limpiar filtros</button>
-        </div>
+        <div class="filtros-activos"><div id="filtros-activos" onclick="quitarFiltro(event)"></div><button id="clear-filters-btn" type="button" style="display:none" onclick="limpiarFiltros()">Limpiar filtros</button></div>
       </div>
-      <div id="entries-summary" style="background:var(--surface2);border-top:1px solid var(--border);padding:12px 16px;display:none">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;font-size:13px">
-          <div>
-            <div style="color:var(--text3);font-size:12px;margin-bottom:4px">Total movimientos</div>
-            <div style="font-family:var(--mono);font-weight:700;font-size:16px" id="summary-count">0</div>
-          </div>
-          <div>
-            <div style="color:var(--text3);font-size:12px;margin-bottom:4px">Ingresos</div>
-            <div style="font-family:var(--mono);font-weight:700;font-size:16px;color:var(--accent)" id="summary-ingresos">$0</div>
-          </div>
-          <div>
-            <div style="color:var(--text3);font-size:12px;margin-bottom:4px">Gastos</div>
-            <div style="font-family:var(--mono);font-weight:700;font-size:16px;color:var(--danger)" id="summary-gastos">$0</div>
-          </div>
-        </div>
+      <div id="entries-summary" class="mov-resumen" style="display:none">
+        <span><strong id="summary-count">0</strong> movimientos</span>
+        <span>Entró <strong id="summary-ingresos" style="color:var(--accent)">$0</strong></span>
+        <span>Gastaste <strong id="summary-gastos" style="color:var(--danger)">$0</strong></span>
       </div>
       <div class="entries-list" id="entries-list"></div>
     </div>
@@ -1092,31 +1087,31 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalNuevoMovimiento()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=6f9f9944d7"></script>
-<script src="js/filtros-busqueda.js?v=6f9f9944d7"></script>
-<script src="js/modales.js?v=6f9f9944d7"></script>
-<script src="js/guardado-core.js?v=6f9f9944d7"></script>
-<script src="js/metas.js?v=6f9f9944d7"></script>
-<script src="js/cuentas-carga.js?v=6f9f9944d7"></script>
-<script src="js/balances-formato.js?v=6f9f9944d7"></script>
-<script src="js/movimientos.js?v=6f9f9944d7"></script>
-<script src="js/render-metricas.js?v=6f9f9944d7"></script>
-<script src="js/pendientes-transferencias.js?v=6f9f9944d7"></script>
-<script src="js/movimiento-list-renderer.js?v=6f9f9944d7"></script>
-<script src="js/pendiente-list-renderer.js?v=6f9f9944d7"></script>
-<script src="js/swipe-delete.js?v=6f9f9944d7"></script>
-<script src="js/accesibilidad.js?v=6f9f9944d7"></script>
-<script src="js/respaldo.js?v=6f9f9944d7"></script>
-<script src="js/ajustes.js?v=6f9f9944d7"></script>
-<script src="js/verificacion-sync.js?v=6f9f9944d7"></script>
-<script src="js/offline-sync.js?v=6f9f9944d7"></script>
-<script src="js/prestamos.js?v=6f9f9944d7"></script>
-<script src="js/dolar-fisico.js?v=6f9f9944d7"></script>
-<script src="js/express-notif.js?v=6f9f9944d7"></script>
-<script src="js/demo-mode.js?v=6f9f9944d7"></script>
-<script src="js/selectores.js?v=6f9f9944d7"></script>
-<script src="js/experiencia.js?v=6f9f9944d7"></script>
-<script src="js/auth-arranque.js?v=6f9f9944d7"></script>
+<script src="js/constantes.js?v=104dd92714"></script>
+<script src="js/filtros-busqueda.js?v=104dd92714"></script>
+<script src="js/modales.js?v=104dd92714"></script>
+<script src="js/guardado-core.js?v=104dd92714"></script>
+<script src="js/metas.js?v=104dd92714"></script>
+<script src="js/cuentas-carga.js?v=104dd92714"></script>
+<script src="js/balances-formato.js?v=104dd92714"></script>
+<script src="js/movimientos.js?v=104dd92714"></script>
+<script src="js/render-metricas.js?v=104dd92714"></script>
+<script src="js/pendientes-transferencias.js?v=104dd92714"></script>
+<script src="js/movimiento-list-renderer.js?v=104dd92714"></script>
+<script src="js/pendiente-list-renderer.js?v=104dd92714"></script>
+<script src="js/swipe-delete.js?v=104dd92714"></script>
+<script src="js/accesibilidad.js?v=104dd92714"></script>
+<script src="js/respaldo.js?v=104dd92714"></script>
+<script src="js/ajustes.js?v=104dd92714"></script>
+<script src="js/verificacion-sync.js?v=104dd92714"></script>
+<script src="js/offline-sync.js?v=104dd92714"></script>
+<script src="js/prestamos.js?v=104dd92714"></script>
+<script src="js/dolar-fisico.js?v=104dd92714"></script>
+<script src="js/express-notif.js?v=104dd92714"></script>
+<script src="js/demo-mode.js?v=104dd92714"></script>
+<script src="js/selectores.js?v=104dd92714"></script>
+<script src="js/experiencia.js?v=104dd92714"></script>
+<script src="js/auth-arranque.js?v=104dd92714"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })

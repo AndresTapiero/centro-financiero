@@ -48,11 +48,28 @@ html,body{overflow-x:clip}
 }
 
 /* Filtros de Movimientos: en móvil van plegados detrás de un botón */
-.filtros-toggle{display:none}
+.filtros-toggle,.filtros-fondo,.fbar-cabeza,.fbar-pie{display:none}
+.mov-barra{display:flex;gap:8px}
+.mov-barra #quick-search{flex:1;min-width:0;margin:0}
+.filtros-activos{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.filtros-activos>div{display:contents}
+.filtros-activos [data-quitar]{font:600 12px var(--sans);min-height:32px;padding:4px 12px;border:0;border-radius:99px;background:rgba(43,89,255,.1);color:var(--brand);cursor:pointer}
+#clear-filters-btn{background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;text-decoration:underline;margin-left:auto}
+.mov-resumen{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 16px;font-size:12px;color:var(--text3);background:var(--surface2);border-top:1px solid var(--border)}
+.mov-resumen strong{color:var(--text);font-family:var(--mono)}
+/* En el celular los filtros suben como una hoja, sin chips cortados a los lados */
 @media(max-width:640px){
-  .filtros-toggle{font-family:inherit;display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
-  .filtros-toggle .ft-estado{color:var(--brand);font-weight:500}
+  .filtros-toggle{font-family:inherit;display:flex;align-items:center;gap:6px;padding:0 14px;min-height:44px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+  .filtros-toggle .ft-estado:not(:empty){background:var(--brand-fill);color:#fff;border-radius:99px;padding:0 7px}
+  .mov-buscar{padding:10px}
   .entries-header:not(.filtros-abiertos) .fbar{display:none}
+  .filtros-abiertos .filtros-fondo{display:block;position:fixed;inset:0;z-index:1240;background:rgba(0,0,0,.55)}
+  .entries-header.filtros-abiertos .fbar{position:fixed;left:0;right:0;bottom:0;z-index:1250;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:24px 24px 0 0;padding:12px 20px calc(16px + env(safe-area-inset-bottom))}
+  .filtros-abiertos .fbar>*{flex-shrink:0}
+  .filtros-abiertos .fbar .fchips{flex-wrap:wrap;overflow:visible}
+  .filtros-abiertos .fbar-cabeza{display:flex;justify-content:space-between;align-items:center}
+  .filtros-abiertos .fbar-pie{display:block;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--surface);padding:10px 0 4px}
+  .fbar-pie .btn-add{width:100%;margin:0}
 }
 
 /* Objetivos táctiles: mínimo ~44px en los controles que se tocan a menudo */

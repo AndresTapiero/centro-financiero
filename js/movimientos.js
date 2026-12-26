@@ -717,10 +717,13 @@ async function deleteEntry(id,sinPreguntar=false){
   return true;
 }
 
-function toggleFiltrosMovimientos(){
+function toggleFiltrosMovimientos(abrir){
   const h=document.querySelector('#tab-movimientos .entries-header');
-  const abierto=h.classList.toggle('filtros-abiertos');
+  const abierto=h.classList.toggle('filtros-abiertos',abrir);
   document.getElementById('filtros-toggle').setAttribute('aria-expanded',abierto);
+  // El display en línea es lo que modales.js mira para cerrar con Escape y retener el foco
+  document.getElementById('fbar-filtros').style.display=abierto?'flex':'';
+  document.body.style.overflow=abierto?'hidden':'';
 }
 
 function switchTab(tab,btn){
