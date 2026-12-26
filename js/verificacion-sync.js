@@ -4,7 +4,7 @@ const SYNC_COOLDOWN_MS=8000; // evita disparar de más y agotar el límite de so
 async function syncNow(){
   // En modo demo los datos son ficticios: sincronizar los reemplazaría por los reales sin salir del demo.
   if(typeof modoDemo!=='undefined'&&modoDemo)return;
-  if(!hayInternet())return pintarRed();
+  if(!hayInternet()){ pintarRed(); return comprobarRed(); }
   if(datosDeCopia)return reconectar();
   const statusEl=document.getElementById('sync-status');
   const ahoraMs=Date.now();

@@ -48,7 +48,7 @@ async function cargarSinBase(error){
   cargaRechazada=!!error&&!esErrorDeRed(error);
   cargaConFallos=true; // mientras tanto no se escribe en la nube; lo nuevo va a la cola
   document.getElementById('sync-status').style.display='none';
-  if(await usarCopia()){ await terminarCarga(); return; }
+  if(await usarCopia()){ await terminarCarga(); comprobarRed(); return; } // sin esperarla: la copia ya se ve
   mostrarCargaFallida();
 }
 
