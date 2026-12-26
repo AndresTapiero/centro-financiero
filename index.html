@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=719b2839e6"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=620282f645"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=719b2839e6">
-<link rel="stylesheet" href="css/layout.css?v=719b2839e6">
-<link rel="stylesheet" href="css/hero.css?v=719b2839e6">
-<link rel="stylesheet" href="css/cards.css?v=719b2839e6">
-<link rel="stylesheet" href="css/forms.css?v=719b2839e6">
-<link rel="stylesheet" href="css/buttons.css?v=719b2839e6">
-<link rel="stylesheet" href="css/entries-list.css?v=719b2839e6">
-<link rel="stylesheet" href="css/presupuesto.css?v=719b2839e6">
-<link rel="stylesheet" href="css/metricas.css?v=719b2839e6">
+<link rel="stylesheet" href="css/tokens.css?v=620282f645">
+<link rel="stylesheet" href="css/layout.css?v=620282f645">
+<link rel="stylesheet" href="css/hero.css?v=620282f645">
+<link rel="stylesheet" href="css/cards.css?v=620282f645">
+<link rel="stylesheet" href="css/forms.css?v=620282f645">
+<link rel="stylesheet" href="css/buttons.css?v=620282f645">
+<link rel="stylesheet" href="css/entries-list.css?v=620282f645">
+<link rel="stylesheet" href="css/presupuesto.css?v=620282f645">
+<link rel="stylesheet" href="css/metricas.css?v=620282f645">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -960,10 +960,7 @@
 
     <div class="card" data-seccion="resumen">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-pie"/></svg>En qué se te va la plata</span></div>
-      <div class="pie-wrap">
-        <div class="pie" id="pie-chart"><div class="pie-center"><div class="pie-center-total" id="pie-center-total">$0</div><div class="pie-center-label">este mes</div></div></div>
-        <div class="pie-legend" id="pie-legend"></div>
-      </div>
+      <div id="gasto-familias"></div>
     </div>
 
     <div class="card" data-seccion="resumen">
@@ -1132,35 +1129,36 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalNuevoMovimiento()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=719b2839e6"></script>
-<script src="js/filtros-busqueda.js?v=719b2839e6"></script>
-<script src="js/modales.js?v=719b2839e6"></script>
-<script src="js/guardado-core.js?v=719b2839e6"></script>
-<script src="js/metas.js?v=719b2839e6"></script>
-<script src="js/cuentas-carga.js?v=719b2839e6"></script>
-<script src="js/balances-formato.js?v=719b2839e6"></script>
-<script src="js/movimientos.js?v=719b2839e6"></script>
-<script src="js/render-metricas.js?v=719b2839e6"></script>
-<script src="js/pendientes-transferencias.js?v=719b2839e6"></script>
-<script src="js/movimiento-list-renderer.js?v=719b2839e6"></script>
-<script src="js/pendiente-list-renderer.js?v=719b2839e6"></script>
-<script src="js/swipe-delete.js?v=719b2839e6"></script>
-<script src="js/accesibilidad.js?v=719b2839e6"></script>
-<script src="js/respaldo.js?v=719b2839e6"></script>
-<script src="js/ajustes.js?v=719b2839e6"></script>
-<script src="js/verificacion-sync.js?v=719b2839e6"></script>
-<script src="js/offline-sync.js?v=719b2839e6"></script>
-<script src="js/prestamos.js?v=719b2839e6"></script>
-<script src="js/dolar-fisico.js?v=719b2839e6"></script>
-<script src="js/inversiones.js?v=719b2839e6"></script>
-<script src="js/bienes.js?v=719b2839e6"></script>
-<script src="js/tarjetas.js?v=719b2839e6"></script>
-<script src="js/categorias.js?v=719b2839e6"></script>
-<script src="js/express-notif.js?v=719b2839e6"></script>
-<script src="js/demo-mode.js?v=719b2839e6"></script>
-<script src="js/selectores.js?v=719b2839e6"></script>
-<script src="js/experiencia.js?v=719b2839e6"></script>
-<script src="js/auth-arranque.js?v=719b2839e6"></script>
+<script src="js/constantes.js?v=620282f645"></script>
+<script src="js/filtros-busqueda.js?v=620282f645"></script>
+<script src="js/modales.js?v=620282f645"></script>
+<script src="js/guardado-core.js?v=620282f645"></script>
+<script src="js/metas.js?v=620282f645"></script>
+<script src="js/cuentas-carga.js?v=620282f645"></script>
+<script src="js/balances-formato.js?v=620282f645"></script>
+<script src="js/movimientos.js?v=620282f645"></script>
+<script src="js/render-metricas.js?v=620282f645"></script>
+<script src="js/pendientes-transferencias.js?v=620282f645"></script>
+<script src="js/movimiento-list-renderer.js?v=620282f645"></script>
+<script src="js/pendiente-list-renderer.js?v=620282f645"></script>
+<script src="js/swipe-delete.js?v=620282f645"></script>
+<script src="js/accesibilidad.js?v=620282f645"></script>
+<script src="js/respaldo.js?v=620282f645"></script>
+<script src="js/ajustes.js?v=620282f645"></script>
+<script src="js/verificacion-sync.js?v=620282f645"></script>
+<script src="js/offline-sync.js?v=620282f645"></script>
+<script src="js/prestamos.js?v=620282f645"></script>
+<script src="js/dolar-fisico.js?v=620282f645"></script>
+<script src="js/inversiones.js?v=620282f645"></script>
+<script src="js/bienes.js?v=620282f645"></script>
+<script src="js/tarjetas.js?v=620282f645"></script>
+<script src="js/categorias.js?v=620282f645"></script>
+<script src="js/en-que-se-va.js?v=620282f645"></script>
+<script src="js/express-notif.js?v=620282f645"></script>
+<script src="js/demo-mode.js?v=620282f645"></script>
+<script src="js/selectores.js?v=620282f645"></script>
+<script src="js/experiencia.js?v=620282f645"></script>
+<script src="js/auth-arranque.js?v=620282f645"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })
