@@ -17,7 +17,7 @@ function test(name, fn) {
 function ok(c, m) { if(!c) throw new Error(m||'falló'); }
 
 // Las listas de cuentas no traen opciones escritas: se llenan con las cuentas del usuario.
-const IDS = ['inp-account','express-account','pend-account','tr-origen','tr-destino'];
+const IDS = ['inp-account','pend-account','tr-origen','tr-destino'];
 console.log('\nSelectores de cuenta:');
 for (const id of IDS) {
   test(`"${id}" está vacío en el HTML y se llena desde las cuentas`, () => {

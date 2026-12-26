@@ -52,7 +52,6 @@ const MODALES = {
   'cat-picker-modal':       ()=>cerrarCatPicker(),
   'sel-sheet':              ()=>cerrarHojaSelect(),
   'pend-modal':             ()=>cerrarNuevoPendiente(),
-  'express-modal':          ()=>cerrarModalExpress(),
   'nuevo-movimiento-modal': ()=>cerrarModalNuevoMovimiento(),
   'edit-entry-modal':       ()=>resolverEditEntryModal(false),
   'edit-pendiente-modal':   ()=>resolverEditPendienteModal(false),

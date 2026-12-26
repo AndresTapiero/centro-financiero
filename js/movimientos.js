@@ -1,6 +1,6 @@
 // Variable global que registra la moneda activa de cada input de monto.
 // Es la fuente de verdad para formatearInputMonto — más fiable que atributos DOM.
-const _monedaInput={'inp-amount':'COP','express-amount':'COP','pend-amount':'COP'};
+const _monedaInput={'inp-amount':'COP','pend-amount':'COP'};
 
 // Formatea como miles (COP) o deja pasar decimales (USD).
 function formatearInputMonto(el){
@@ -77,14 +77,45 @@ function parseMontoFormateado(str){
   return parseFloat(s.replace(/\./g,''))||0;
 }
 
+/** Abre el registro en blanco, con la cuenta y la categoría de tu último gasto. */
 function abrirModalNuevoMovimiento(){
+  const ultimo=entries.find(e=>e.txType==='gasto');
+  const poner=(id,valor)=>{ const sel=document.getElementById(id); if(valor&&[...sel.options].some(o=>o.value===valor))sel.value=valor; };
+  document.getElementById('inp-amount').value='';
+  document.getElementById('inp-name').value='';
+  document.getElementById('suggest-badge').style.display='none';
+  document.getElementById('inp-type').value='gasto';
+  if(ultimo){ poner('inp-account',ultimo.acc); poner('inp-cat',ultimo.cat); }
+  ajustarCategoriaAlTipo('inp-cat','gasto');
+  document.getElementById('inp-date').value=todayStr();
+  document.getElementById('inp-date').hidden=true;
+  onCategoryChange(); // botón de categoría, fila de vehículo, pestañas y aviso de la cuenta
+  pintarFechasMov();
   document.getElementById('nuevo-movimiento-modal').style.display='flex';
   document.body.style.overflow='hidden'; // evita que el fondo se desplace/asome detrás del modal en móvil
-  document.getElementById('inp-date').value=todayStr();
-  document.getElementById('inp-name').focus();
-  if(typeof actualizarBtnCat==='function') actualizarBtnCat('inp-cat');
-  if(typeof onAccountChange==='function') onAccountChange();
+  setTimeout(()=>document.getElementById('inp-amount').focus(),80);
 }
+
+/** Hoy, Ayer u otra fecha, sin abrir el calendario para lo de siempre. */
+function opcionesFechaMov(hoy){
+  const [y,m,d]=hoy.split('-').map(Number);
+  return [['Hoy',hoy],['Ayer',new Date(Date.UTC(y,m-1,d-1)).toISOString().slice(0,10)]];
+}
+function pintarFechasMov(){
+  const cont=document.getElementById('mov-fechas'), campo=document.getElementById('inp-date');
+  const opciones=opcionesFechaMov(todayStr());
+  const otra=!campo.hidden||!opciones.some(([,f])=>f===campo.value);
+  campo.hidden=!otra;
+  cont.innerHTML=opciones.map(([t,f])=>`<button type="button" data-fecha="${f}" aria-pressed="${!otra&&campo.value===f}">${t}</button>`).join('')
+    +`<button type="button" data-fecha="" aria-pressed="${otra}">Otra fecha</button>`;
+}
+document.getElementById('mov-fechas')?.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-fecha]'); if(!b)return;
+  const campo=document.getElementById('inp-date');
+  campo.hidden=!!b.dataset.fecha;
+  if(b.dataset.fecha)campo.value=b.dataset.fecha;
+  pintarFechasMov();
+});
 
 function cerrarModalNuevoMovimiento(){
   document.getElementById('nuevo-movimiento-modal').style.display='none';

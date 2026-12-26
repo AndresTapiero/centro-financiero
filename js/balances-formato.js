@@ -678,6 +678,18 @@ function suggestCategory(){
     return;
   }
 
+  // Primero lo que tú ya elegiste para ese mismo nombre; la regla general es el respaldo
+  const plano=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  const tipo=document.getElementById('inp-type').value;
+  const previo=entries.find(e=>plano(e.name)===text&&e.txType===tipo&&[...catSelect.options].some(o=>o.value===e.cat));
+  if(previo){
+    catSelect.value=previo.cat;
+    badge.style.display='block';
+    badge.textContent=`Sugerido: ${scat(previo.cat)}. Puedes cambiarla.`;
+    onCategoryChange();
+    return;
+  }
+
   const rule=reglaSugerida(text);
   if(rule){
     let catFinal=rule.cat;
@@ -778,11 +790,11 @@ function onAccountChange(){
   curRow.style.display=meta.currency==='USD'?'grid':'none';
   if(meta.currency==='USD')document.getElementById('inp-currency').value='USD';
   const amtInp=document.getElementById('inp-amount');
-  setAmountInputMode(amtInp,meta.currency==='USD','Monto');
+  setAmountInputMode(amtInp,meta.currency==='USD','0');
 }
 
 function onEntryCurrencyChange(){
   const chosen=document.getElementById('inp-currency').value;
-  setAmountInputMode(document.getElementById('inp-amount'),chosen==='USD','Monto');
+  setAmountInputMode(document.getElementById('inp-amount'),chosen==='USD','0');
 }
 

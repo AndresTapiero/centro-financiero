@@ -349,7 +349,7 @@ const FIELD_TO_ID={trm:'acc-trm'}; // las cuentas usan «acc-<slug>»
 // ─── Pantalla según las cuentas del usuario ─────────────────────────────────
 
 const SELECTORES_CUENTA={
-  'inp-account':{credito:true},'express-account':{credito:true,corto:true},'pend-account':{credito:true},
+  'inp-account':{credito:true,corto:true},'pend-account':{credito:true},
   'tr-origen':{},'tr-destino':{},
 };
 /** Las listas de cuentas salen de las cuentas del usuario; se conserva lo que estaba elegido. */
@@ -374,7 +374,7 @@ function pintarSelectores(){
 /** La categoría de reembolsos solo aparece para quien la usa, con el nombre que le puso. */
 const _opcionReembolso={};
 function pintarReembolsos(){
-  ['inp-cat','express-category','pend-cat'].forEach(id=>{
+  ['inp-cat','pend-cat'].forEach(id=>{
     const sel=document.getElementById(id);
     if(!sel||!sel.querySelector)return;
     let op=sel.querySelector('option[value="TAM"]');

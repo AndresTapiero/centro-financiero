@@ -5,9 +5,6 @@
 
 const ETIQUETAS_CAMPOS = {
   'filtro-sheet-buscar': 'Buscar en la lista',
-  'express-amount': 'Monto',
-  'express-name': 'Descripción',
-  'express-account': 'Cuenta',
   'inp-name': 'Descripción',
   'inp-amount': 'Monto',
   'inp-date': 'Fecha',
@@ -32,7 +29,6 @@ const ETIQUETAS_CAMPOS = {
   'goal-account': 'Cuenta vinculada a la meta',
   'goal-newacc-currency': 'Moneda de la cuenta nueva',
   'inp-cat': 'Categoría',
-  'express-category': 'Categoría',
 };
 
 function tieneNombreAccesible(el){
