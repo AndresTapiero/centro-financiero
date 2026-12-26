@@ -284,6 +284,14 @@ function updateDeudaTotalTarjetas(){
   el.textContent=fmtCOP(totalCOP);
 }
 
+/** Días que faltan para pagar una tarjeta; Infinity si no tiene día o ya se pagó. */
+function venceEnDias(acc){
+  const dia=ACCOUNTS_META[acc].diaPago;
+  if(!dia||!(accounts[acc]>0)||estadoPagoMinimo(acc).hecho)return Infinity;
+  const hoy=new Date(), d=hoy.getDate();
+  return dia>=d?dia-d:new Date(hoy.getFullYear(),hoy.getMonth()+1,0).getDate()-d+dia;
+}
+
 function updateDueDates(){
   const hoy=new Date();
   const diaHoy=hoy.getDate();

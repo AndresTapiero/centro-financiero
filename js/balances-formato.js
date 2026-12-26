@@ -443,6 +443,34 @@ function updateNetWorth(){
 
   renderEstadoMes();
   updateFilterBalanceBanner();
+  pintarResumenCuentas();
+}
+
+/**
+ * Cuentas en corto: cada sección plegada deja su total a la vista, y el fondo de emergencia, una vez
+ * completo, pasa a Metas (si baja de la meta, vuelve).
+ */
+function pintarResumenCuentas(){
+  const poner=(id,texto)=>{ const el=document.getElementById(id); if(el)el.textContent=texto; };
+  const activas=Object.keys(ACCOUNTS_META);
+  const ahorro=cuentasDeAhorro();
+  const deTipo=esAhorro=>activas.filter(k=>{ const m=ACCOUNTS_META[k]; return m.type!=='credito'&&m.rol!=='emergencia'&&ahorro.has(k)===esAhorro; });
+  const deuda=sumarEnCOP(activas.filter(k=>ACCOUNTS_META[k].type==='credito'));
+  const vence=cuentasDeCredito().some(k=>venceEnDias(k)<=3);
+  poner('total-gastar',fmtCOP(sumarEnCOP(deTipo(false))));
+  poner('total-ahorro',fmtCOP(sumarEnCOP(deTipo(true))));
+  poner('total-tarjetas',deuda>0?`${vence?'⚠ vence pronto · ':''}debes ${fmtCOP(deuda)}`:'al día');
+  const neto=document.getElementById('nw-net');
+  poner('total-patrimonio',neto?neto.textContent:'');
+  ubicarEmergencia(!!CONFIG.metaEmergencia&&saldoEmergencia()>=CONFIG.metaEmergencia);
+}
+
+function ubicarEmergencia(completo){
+  const card=document.getElementById('emergencia-card');
+  const destino=completo?document.getElementById('metas-resumen'):document.querySelector('#tab-cuentas .solo-tarjetas');
+  if(!card||!destino||!destino.parentNode||!destino.parentNode.insertBefore)return;
+  if(completo)destino.parentNode.insertBefore(card,destino.nextSibling);
+  else destino.parentNode.insertBefore(card,destino);
 }
 
 /**

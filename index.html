@@ -13,17 +13,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=b0add6a3ae"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=a5fbfb92a8"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=b0add6a3ae">
-<link rel="stylesheet" href="css/layout.css?v=b0add6a3ae">
-<link rel="stylesheet" href="css/hero.css?v=b0add6a3ae">
-<link rel="stylesheet" href="css/cards.css?v=b0add6a3ae">
-<link rel="stylesheet" href="css/forms.css?v=b0add6a3ae">
-<link rel="stylesheet" href="css/buttons.css?v=b0add6a3ae">
-<link rel="stylesheet" href="css/entries-list.css?v=b0add6a3ae">
-<link rel="stylesheet" href="css/presupuesto.css?v=b0add6a3ae">
-<link rel="stylesheet" href="css/metricas.css?v=b0add6a3ae">
+<link rel="stylesheet" href="css/tokens.css?v=a5fbfb92a8">
+<link rel="stylesheet" href="css/layout.css?v=a5fbfb92a8">
+<link rel="stylesheet" href="css/hero.css?v=a5fbfb92a8">
+<link rel="stylesheet" href="css/cards.css?v=a5fbfb92a8">
+<link rel="stylesheet" href="css/forms.css?v=a5fbfb92a8">
+<link rel="stylesheet" href="css/buttons.css?v=a5fbfb92a8">
+<link rel="stylesheet" href="css/entries-list.css?v=a5fbfb92a8">
+<link rel="stylesheet" href="css/presupuesto.css?v=a5fbfb92a8">
+<link rel="stylesheet" href="css/metricas.css?v=a5fbfb92a8">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -749,17 +749,17 @@
       <button type="button" class="btn-add" style="margin:0" onclick="abrirNuevaCuentaModal()">Crear mi primera cuenta</button>
     </div>
     <div class="card" id="estado-mes-card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Estado del mes</span><span id="estado-mes-semaforo"></span></div>
+      <div class="card-title colapsable" data-colapsable="estado-mes" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Estado del mes</span><span id="estado-mes-semaforo"></span></div>
       <div id="estado-mes-body"></div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg>Para gastar</span><img class="render-mini" src="img/billetera.webp" alt=""></div>
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg>Para gastar</span><span class="prest-total" id="total-gastar"></span></div>
       <div class="accounts-grid" id="liquid-accounts-grid">
-        <div class="acc-card solo-dolares" id="card-trm"><div class="acc-label"><span class="avatar-square" style="background:#6B7280">T</span><span>TRM referencia</span></div><input class="acc-value" id="acc-trm" onblur="handleAccountFieldBlur('trm')"></div>
       </div>
+      <div class="trm-linea solo-dolares" id="card-trm"><label for="acc-trm">TRM de referencia</label><input class="acc-value" id="acc-trm" onblur="handleAccountFieldBlur('trm')"></div>
     </div>
     <div class="card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>Ahorro</span><img class="render-mini" src="img/alcancia.webp" alt="" id="render-ahorro"></div>
+      <div class="card-title colapsable" data-colapsable="ahorro" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg>Ahorro</span><img class="render-mini" src="img/alcancia.webp" alt="" id="render-ahorro"><span class="prest-total" id="total-ahorro"></span></div>
       <div class="accounts-grid" id="metas-accounts-grid">
       </div>
       <div class="bolsillo-idea" id="bolsillo-media" hidden>
@@ -769,7 +769,7 @@
       </div>
       <button type="button" class="btn-add is-ghost btn-wrap" style="margin:12px 0 0;width:100%" onclick="abrirNuevoBolsillo()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Nuevo bolsillo de ahorro</button>
     </div>
-    <div class="card solo-emergencia">
+    <div class="card solo-emergencia" id="emergencia-card">
       <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Fondo de emergencia</span><img class="render-mini" src="img/escudo.webp" alt=""></div>
       <div class="accounts-grid" style="grid-template-columns:1fr" id="emergencia-grid"></div>
       <div style="margin-top:12px">
@@ -778,7 +778,7 @@
       </div>
     </div>
     <div class="card solo-tarjetas">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Tarjetas</span><img class="render-mini" src="img/tarjeta.webp" alt=""></div>
+      <div class="card-title colapsable" data-colapsable="tarjetas" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg>Tarjetas</span><img class="render-mini" src="img/tarjeta.webp" alt=""><span class="prest-total total-deuda" id="total-tarjetas"></span></div>
       <div class="accounts-grid accounts-grid-2" id="tarjetas-grid"></div>
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px">Deuda total en tarjetas</span>
@@ -786,17 +786,12 @@
       </div>
     </div>
     <div class="card" id="prestamos-card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Por cobrar</span><span id="prestamos-total" class="prest-total"></span></div>
+      <div class="card-title colapsable" data-colapsable="por-cobrar" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-coins"/></svg>Por cobrar</span><span id="prestamos-total" class="prest-total"></span></div>
       <div id="prestamos-lista"></div>
       <button class="btn-add is-ghost btn-wrap" style="margin:10px 0 0;width:100%" onclick="abrirPrestarModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg> Prestar dinero</button>
     </div>
-    <div class="card solo-dolares" id="dolar-fisico-card">
-      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg>Dólar físico</span><span id="dolar-fisico-total" class="prest-total"></span></div>
-      <div class="con-render"><div class="acc-hint" id="dolar-fisico-hint"></div><img class="render-mini" src="img/billetes.webp" alt=""></div>
-      <div id="dolar-fisico-botones" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-    </div>
     <div class="card">
-      <div class="card-title colapsable" data-colapsable="patrimonial" role="button" tabindex="0" aria-expanded="true"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Tu patrimonio</span></div>
+      <div class="card-title colapsable" data-colapsable="patrimonial" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-bars"/></svg>Tu patrimonio</span><span class="prest-total" id="total-patrimonio"></span></div>
       <div class="networth-row"><span class="networth-label">Plata en tus cuentas, con ahorro</span><span class="networth-value" id="nw-liquid">$0</span></div>
       <div class="networth-row"><span class="networth-label">Deuda en tarjetas</span><span class="networth-value" style="color:var(--danger)" id="nw-debt">$0</span></div>
       <div class="networth-row" id="nw-porcobrar-row" style="display:none"><span class="networth-label">Por cobrar (aparte)</span><span class="networth-value" id="nw-porcobrar" style="color:var(--brand)">$0</span></div>
@@ -1055,6 +1050,11 @@
   <div id="tab-metas" class="tab-content">
     <div id="metas-resumen"></div>
     <div id="goals-list"></div>
+    <div class="card solo-dolares" id="dolar-fisico-card">
+      <div class="card-title"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-dolar"/></svg>Dólar físico</span><span id="dolar-fisico-total" class="prest-total"></span></div>
+      <div class="con-render"><div class="acc-hint" id="dolar-fisico-hint"></div><img class="render-mini" src="img/billetes.webp" alt=""></div>
+      <div id="dolar-fisico-botones" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
     <div class="card input-section" id="nueva-meta-card">
       <div class="card-title colapsable" data-colapsable="nueva-meta" data-plegada="1" role="button" tabindex="0" aria-expanded="false"><span class="ct-main"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Nueva meta</span></div>
       <div class="input-grid2" style="margin-bottom:8px">
@@ -1125,31 +1125,31 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalExpress()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=b0add6a3ae"></script>
-<script src="js/filtros-busqueda.js?v=b0add6a3ae"></script>
-<script src="js/modales.js?v=b0add6a3ae"></script>
-<script src="js/guardado-core.js?v=b0add6a3ae"></script>
-<script src="js/metas.js?v=b0add6a3ae"></script>
-<script src="js/cuentas-carga.js?v=b0add6a3ae"></script>
-<script src="js/balances-formato.js?v=b0add6a3ae"></script>
-<script src="js/movimientos.js?v=b0add6a3ae"></script>
-<script src="js/render-metricas.js?v=b0add6a3ae"></script>
-<script src="js/pendientes-transferencias.js?v=b0add6a3ae"></script>
-<script src="js/movimiento-list-renderer.js?v=b0add6a3ae"></script>
-<script src="js/pendiente-list-renderer.js?v=b0add6a3ae"></script>
-<script src="js/swipe-delete.js?v=b0add6a3ae"></script>
-<script src="js/accesibilidad.js?v=b0add6a3ae"></script>
-<script src="js/respaldo.js?v=b0add6a3ae"></script>
-<script src="js/ajustes.js?v=b0add6a3ae"></script>
-<script src="js/verificacion-sync.js?v=b0add6a3ae"></script>
-<script src="js/offline-sync.js?v=b0add6a3ae"></script>
-<script src="js/prestamos.js?v=b0add6a3ae"></script>
-<script src="js/dolar-fisico.js?v=b0add6a3ae"></script>
-<script src="js/express-notif.js?v=b0add6a3ae"></script>
-<script src="js/demo-mode.js?v=b0add6a3ae"></script>
-<script src="js/selectores.js?v=b0add6a3ae"></script>
-<script src="js/experiencia.js?v=b0add6a3ae"></script>
-<script src="js/auth-arranque.js?v=b0add6a3ae"></script>
+<script src="js/constantes.js?v=a5fbfb92a8"></script>
+<script src="js/filtros-busqueda.js?v=a5fbfb92a8"></script>
+<script src="js/modales.js?v=a5fbfb92a8"></script>
+<script src="js/guardado-core.js?v=a5fbfb92a8"></script>
+<script src="js/metas.js?v=a5fbfb92a8"></script>
+<script src="js/cuentas-carga.js?v=a5fbfb92a8"></script>
+<script src="js/balances-formato.js?v=a5fbfb92a8"></script>
+<script src="js/movimientos.js?v=a5fbfb92a8"></script>
+<script src="js/render-metricas.js?v=a5fbfb92a8"></script>
+<script src="js/pendientes-transferencias.js?v=a5fbfb92a8"></script>
+<script src="js/movimiento-list-renderer.js?v=a5fbfb92a8"></script>
+<script src="js/pendiente-list-renderer.js?v=a5fbfb92a8"></script>
+<script src="js/swipe-delete.js?v=a5fbfb92a8"></script>
+<script src="js/accesibilidad.js?v=a5fbfb92a8"></script>
+<script src="js/respaldo.js?v=a5fbfb92a8"></script>
+<script src="js/ajustes.js?v=a5fbfb92a8"></script>
+<script src="js/verificacion-sync.js?v=a5fbfb92a8"></script>
+<script src="js/offline-sync.js?v=a5fbfb92a8"></script>
+<script src="js/prestamos.js?v=a5fbfb92a8"></script>
+<script src="js/dolar-fisico.js?v=a5fbfb92a8"></script>
+<script src="js/express-notif.js?v=a5fbfb92a8"></script>
+<script src="js/demo-mode.js?v=a5fbfb92a8"></script>
+<script src="js/selectores.js?v=a5fbfb92a8"></script>
+<script src="js/experiencia.js?v=a5fbfb92a8"></script>
+<script src="js/auth-arranque.js?v=a5fbfb92a8"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })
