@@ -225,3 +225,11 @@ body:not(.con-tarjetas) .solo-tarjetas,body:not(.con-emergencia) .solo-emergenci
   #liquid-accounts-grid .acc-card>.acc-label{font-size:13px;margin:0;flex-wrap:nowrap}
   #liquid-accounts-grid .acc-card>.move-acc-btn{margin:0;align-self:flex-start}
 }
+
+/* Inversiones: solo lectura */
+.inv-fila{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px}
+.inv-fila>span:last-child{font-family:var(--mono);text-align:right}
+.inv-nota{font-size:12px;color:var(--text3);font-family:var(--sans)}
+.inv-corte{border-top:1px solid var(--border);margin-top:6px;padding-top:8px}
+.inv-gana{color:var(--safe)}
+.inv-pierde{color:var(--danger)}

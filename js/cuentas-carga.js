@@ -171,6 +171,7 @@ async function terminarCarga(){
   if(typeof actualizarBtnNotif==='function') actualizarBtnNotif();
   ocultarCarga();
   pintarRed();
+  if(typeof cargarInversiones==='function')cargarInversiones(); // sin esperarla: nada depende de ella
   revisarMetasCumplidas(true);
   revisarUmbrales(true); // deja registrado el estado de hoy sin avisar de lo que ya estaba
   if(esquemaPendiente){
