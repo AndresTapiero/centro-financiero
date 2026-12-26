@@ -2,6 +2,7 @@
    Todo lo que cambia entre modo claro/oscuro vive acá, en un solo lugar. */
 :root {
   color-scheme: light;
+  --serie-1:#257de0; --serie-2:#f47230; --serie-3:#00b894; --serie-4:#f2a600; --serie-5:#ee7fac; --serie-6:#008a17; --serie-7:#6a4ce2; --serie-8:#ec4647; --serie-resto:#B9C0D0; /* «En qué se te va», por puesto */
   --bg:#F6F7FB; --surface:#FFFFFF; --surface2:#F6F7FB; --surface3:#ECEFF7;
   --border:#E8EBF3; --border2:#D5DAE8;
   --text:#0F172A; --text2:#566079; --text3:#5A6480;
@@ -22,6 +23,7 @@
 
 :root.dark {
   color-scheme: dark;
+  --serie-1:#338ced; --serie-2:#e76624; --serie-3:#00a888; --serie-4:#d28e05; --serie-5:#e24d8b; --serie-6:#0aac23; --serie-7:#9887ef; --serie-8:#eb6263; --serie-resto:#47516F; /* «En qué se te va», por puesto */
   --bg:#0B1020; --surface:#131A2E; --surface2:#0F1527; --surface3:#1E2742;
   --border:#1E2742; --border2:#2E3A5E;
   --text:#E8EDFB; --text2:#98A3C4; --text3:#A0AACB;
