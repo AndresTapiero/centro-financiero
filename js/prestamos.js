@@ -106,12 +106,7 @@ function renderPrestamos(){
   lista.innerHTML=
     (activos.length?activos.map(fila).join(''):'<div class="con-render"><div class="prest-vacio">Nadie te debe nada ahora.</div><img class="render-mini" src="img/mano.webp" alt=""></div>')+
     (saldados.length?`<details class="prest-saldados"><summary>Saldados (${saldados.length})</summary>${saldados.map(fila).join('')}</details>`:'');
-  // Resumen patrimonial: aparte de la liquidez, porque aún no es plata disponible
-  const nwRow=document.getElementById('nw-porcobrar-row');
-  if(nwRow){
-    nwRow.style.display=activos.length?'flex':'none';
-    document.getElementById('nw-porcobrar').textContent=fmtCOP(total);
-  }
+  if(typeof pintarPatrimonio==='function')pintarPatrimonio(); // lo que te deben es un activo
   if(typeof renderPendientes==='function')renderPendientes(); // las cuotas también se ven allá
 }
 

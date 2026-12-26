@@ -2,7 +2,7 @@
 // exactamente los archivos con los que se publicó. Sin eso, GitHub Pages deja reutilizar archivos
 // 10 minutos y tras publicar se veía la página nueva con estilos y código viejos.
 // VERSION la pone ./version.sh; no se edita a mano.
-const VERSION = 'a6d31e6566';
+const VERSION = '61f86d74d2';
 const CACHE_NAME = `centro-financiero-${VERSION}`;
 const CRITICAL_FILES = [
   '/centro-financiero/index.html',
@@ -41,6 +41,7 @@ const JS_FILES = [
   '/centro-financiero/js/prestamos.js',
   '/centro-financiero/js/dolar-fisico.js',
   '/centro-financiero/js/inversiones.js',
+  '/centro-financiero/js/bienes.js',
   '/centro-financiero/js/express-notif.js',
   '/centro-financiero/js/demo-mode.js',
   '/centro-financiero/js/selectores.js',

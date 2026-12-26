@@ -1,6 +1,9 @@
 // ─── Inversiones (solo lectura) ─────────────────────────────────────────────
 // Muestra lo que dicen tus reportes de inversiones (tabla portfolio_history, de la otra app que
-// comparte la base). Solo cifras: no escribe nada, no suma al patrimonio y no recomienda nada.
+// comparte la base). Solo cifras: no escribe nada, no recomienda nada. Suman al patrimonio, no al Libre real.
+
+let inversiones=null; // último reporte {total en USD, fecha}; null si no hay
+function fmtFechaCorta(f){ return new Intl.DateTimeFormat('es-CO',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(f+'T00:00:00Z')); }
 
 /** Número de un campo del reporte, o null si no viene (los reportes viejos pueden no traerlo). */
 function numeroDeReporte(v){
@@ -41,11 +44,10 @@ function resumenInversiones(filas,cuantos=6){
 }
 
 function htmlInversiones(r){
-  const dia=f=>new Intl.DateTimeFormat('es-CO',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(new Date(f+'T00:00:00Z'));
   const mes=c=>{ const t=new Intl.DateTimeFormat('es-CO',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(c+'-01T00:00:00Z')); return t.charAt(0).toUpperCase()+t.slice(1); };
   const conSigno=n=>`<span class="${n<0?'inv-pierde':'inv-gana'}">${n<0?'−':'+'}${fmtUSD(Math.abs(n))}</span>`;
   const fila=(a,b,clase='')=>`<div class="inv-fila ${clase}"><span>${a}</span><span>${b}</span></div>`;
-  return `<div class="inv-nota">Reporte del ${dia(r.fecha)} · ≈ ${fmtCOP(r.total*accounts.trm)}</div>`
+  return `<div class="inv-nota">Reporte del ${fmtFechaCorta(r.fecha)} · ≈ ${fmtCOP(r.total*accounts.trm)}</div>`
     +(r.costo!==null?fila('Costo de lo invertido',fmtUSD(r.costo)):'')
     +(r.ganancia!==null?fila(r.ganancia<0?'Pérdida':'Ganancia',conSigno(r.ganancia)):'')
     +r.partes.map((p,i)=>fila(p.nombre,`${fmtUSD(p.valor)} · ${p.pct} %`,i?'':'inv-corte')).join('')
@@ -58,6 +60,7 @@ async function cargarInversiones(){
   const card=document.getElementById('inversiones-card');
   if(!card)return;
   card.hidden=true; // al cambiar de usuario no puede quedar lo del anterior
+  if(inversiones){ inversiones=null; pintarPatrimonio(); }
   if(modoDemo||!currentUserId)return;
   const usuario=currentUserId;
   try{
@@ -69,5 +72,7 @@ async function cargarInversiones(){
     document.getElementById('total-inversiones').textContent=fmtUSD(r.total);
     document.getElementById('inversiones-detalle').innerHTML=htmlInversiones(r);
     card.hidden=false;
+    inversiones={total:r.total,fecha:r.fecha};
+    pintarPatrimonio();
   }catch(e){ console.warn('Inversiones no disponibles:',e&&e.message); }
 }

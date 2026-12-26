@@ -78,6 +78,7 @@ function entrar(user,sinRed){
   poblarMenuUsuario(user.email);
   pintarSaludo(user.user_metadata&&user.user_metadata.nombre);
   cargarAliasGastos(user.user_metadata&&user.user_metadata.alias_gastos);
+  cargarBienes(user.user_metadata&&user.user_metadata.bienes);
   cargarNoHormiga(user.user_metadata&&user.user_metadata.no_hormiga);
   document.getElementById('login-gate').style.display='none';
   mostrarCarga();
