@@ -248,22 +248,7 @@ function renderMetrics(){
   const debtSub=document.getElementById('m-debt-sub');
   if(debtSub)debtSub.textContent=cuentasDeCredito().map(k=>ACCOUNTS_META[k].label).join(' + ')||'Sin tarjetas';
 
-  const sorted=Object.entries(bycat).sort((a,b)=>b[1]-a[1]).filter(([c,v])=>v>0);
-  const sum=sorted.reduce((s,[c,v])=>s+v,0)||1;
-  let acc=0;
-  const stops=sorted.map(([cat,val])=>{
-    const start=acc/sum*360;
-    acc+=val;
-    const end=acc/sum*360;
-    return `${col(cat)} ${start}deg ${end}deg`;
-  }).join(',');
-  document.getElementById('pie-chart').style.background=sorted.length?`conic-gradient(${stops})`:'var(--surface2)';
-  const centerTotalEl=document.getElementById('pie-center-total');
-  if(centerTotalEl)centerTotalEl.textContent=fmtCOP(sum===1&&sorted.length===0?0:sum);
-  document.getElementById('pie-legend').innerHTML=sorted.slice(0,8).map(([cat,val])=>{
-    const pct=Math.round(val/sum*100);
-    return `<div class="legend-row"><div class="legend-dot" style="background:${col(cat)}"></div><span class="legend-name">${esc(scat(cat))}${cat.includes(' · ')?` <span class="legend-grupo">${esc(cat.split(' · ')[0])}</span>`:''}</span><span class="legend-val">${pct}% · ${fmtCOP(val)}</span></div>`;
-  }).join('')||'<div style="color:var(--text3);font-size:13px">Sin datos aún</div>';
+  pintarEnQueSeVa(bycat);
 
   renderDeudaPagada();
 

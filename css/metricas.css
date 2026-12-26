@@ -10,20 +10,8 @@
 .metric-value.green{color:var(--accent)}.metric-value.red{color:var(--danger)}.metric-value.blue{color:var(--blue)}
 .metric-sub{font-size:12px;color:var(--text3);margin-top:4px}
 
-.pie-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
-.pie{width:150px;height:150px;border-radius:50%;flex-shrink:0;position:relative;display:flex;align-items:center;justify-content:center}
-.pie::before{content:'';position:absolute;width:58%;height:58%;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(23,23,31,.06)}
-.pie-center{position:relative;text-align:center;pointer-events:none;z-index:1}
-.pie-center-total{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text)}
-.pie-center-label{font-size:12px;color:var(--text3);text-transform:none;letter-spacing:0;margin-top:2px}
-.pie-legend{flex:1;min-width:180px}
-.legend-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0}
 .legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
-.legend-name{flex:1;color:var(--text2)}
-.legend-val{font-family:var(--mono);color:var(--text)}
 @media(max-width:640px){
-  .pie-wrap{justify-content:center}
-  .legend-row{flex-wrap:wrap}
 }
 
 .debt-progress{margin-bottom:16px}
@@ -35,7 +23,6 @@
 .debt-nums{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-top:4px;font-family:var(--mono)}
 
 /* Grupo de la categoría en la leyenda ("Intereses · Costos financieros") */
-.legend-grupo{font-size:12px;color:var(--text3);margin-left:4px}
 /* Tarjeta de costos financieros */
 .cf-total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .cf-total-valor{font:700 26px var(--mono);color:#BE123C}
@@ -111,3 +98,17 @@ button.cmp-fila{cursor:pointer}
 #metricas-secciones{margin-bottom:1rem}
 #metricas-secciones button{min-height:44px;font-size:14px;font-weight:600}
 #tab-metricas [hidden]{display:none}
+
+.gf-frase{font-size:13px;color:var(--text2);margin:0 0 6px}
+.gf-fila{display:block;width:100%;background:none;border:0;padding:7px 0;cursor:pointer;color:var(--text);text-align:left;font:500 13px var(--sans)}
+.gf-linea{display:flex;align-items:center;gap:8px}
+.gf-nombre{flex:1;min-width:0;display:flex;align-items:center;gap:6px;color:var(--text2)}
+.gf-nombre .ico-cat{width:15px;height:15px;margin:0;color:var(--text3) !important}
+.gf-linea strong{font-family:var(--mono);font-weight:600}
+.gf-pct{font:500 11px var(--mono);color:var(--text3);min-width:34px;text-align:right}
+.gf-suma{font:700 22px var(--mono);color:var(--text)}
+.gf-total{display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden;margin:4px 0 8px}
+.gf-total span{min-width:2px;cursor:pointer}
+.gf-punto{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.gf-demas,.gf-aviso{display:block;width:100%;min-height:38px;background:none;border:0;cursor:pointer;font:600 12px var(--sans);color:var(--text3);text-align:left;padding:4px 0}
+.gf-aviso{color:var(--warn);border-top:1px solid var(--border);margin-top:4px}
