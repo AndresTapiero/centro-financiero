@@ -128,3 +128,17 @@ option{color:var(--text);padding:6px}
 .mov-aviso{margin:0 0 10px}
 .mov-guardar{width:100%;margin:0}
 .mov-otro{width:100%;margin:6px 0 0}
+
+.ffila{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text);font:600 13px var(--sans);cursor:pointer;text-align:left}
+.ffila-valor{margin-left:auto;color:var(--text3);font-weight:500}
+.ffila-valor.activo{color:var(--brand);font-weight:700}
+.fopc{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text);font:500 14px var(--sans);cursor:pointer;text-align:left;padding:0 0 0 14px}
+.fopc-grupo{padding-left:0;font-weight:700;margin-top:10px}
+.fopc-texto{flex:1}
+.fcaja{width:20px;height:20px;border-radius:6px;border:2px solid var(--border2);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex:none}
+.fopc[aria-pressed="true"] .fcaja{background:var(--brand-fill);border-color:var(--brand-fill)}
+#filtro-sheet-lista{display:block;overflow-y:auto;min-height:0}
+#cat-picker-buscar{width:100%;margin:8px 0 0}
+.cp-familia{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text3);cursor:pointer;margin-bottom:6px;padding:0}
+.cp-familia .cp-grupo{margin:0}
+#filtro-sheet-buscar,#filtro-sheet .ajuste-fila{flex:none}

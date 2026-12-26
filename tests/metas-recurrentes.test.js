@@ -140,10 +140,12 @@ await test('si la base no guarda (0 filas), vuelve al nombre anterior', async ()
   assert(ev('ACCOUNTS_META.lulo.label'), 'Lulo (Ahorro Vivienda)');
   assert(ev('globalThis.__ultimoError')!==null, true);
 });
-await test('no permite renombrar una tarjeta de crédito', () => {
-  entornoRenombrar('x', {});
-  src.abrirRenombrarCuenta('davtc');
-  assert(ev('_renombrarSlug'), null);
+await test('una tarjeta se puede editar pero no cambia de nombre', async () => {
+  const antes=ev('ACCOUNTS_META.davtc.label');
+  set('_renombrarSlug', 'davtc'); entornoRenombrar('Otro nombre', { data:[{id:1}], error:null });
+  set('leerDatosTarjeta', () => ({cupo:null,dia:null})); set('guardarCupoYDia', async () => {});
+  await src.resolverRenombrarCuenta(true);
+  assert(ev('ACCOUNTS_META.davtc.label'), antes);
 });
 
 console.log(`\n${passed} pasaron, ${failed} fallaron`);

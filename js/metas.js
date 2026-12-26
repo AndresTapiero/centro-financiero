@@ -39,6 +39,8 @@ function abrirNuevaCuentaModal(){
   document.getElementById('nueva-cuenta-nombre').value='';
   document.getElementById('nueva-cuenta-moneda').value='COP';
   document.getElementById('nueva-cuenta-tipo').value='liquida';
+  ['nueva-tarjeta-deuda','nueva-tarjeta-cupo','nueva-tarjeta-dia'].forEach(id=>{ document.getElementById(id).value=''; });
+  pintarCamposTarjeta();
   document.getElementById('nueva-cuenta-modal').style.display='flex';
 }
 
@@ -47,6 +49,7 @@ function abrirNuevoBolsillo(nombre=''){
   abrirNuevaCuentaModal();
   document.getElementById('nueva-cuenta-texto').textContent='Nuevo bolsillo de ahorro';
   document.getElementById('nueva-cuenta-tipo').value='cajita';
+  pintarCamposTarjeta();
   document.getElementById('nueva-cuenta-nombre').value=nombre;
 }
 
@@ -67,11 +70,16 @@ function descartarBolsilloMedia(){
 }
 
 async function resolverNuevaCuentaModal(confirmado){
-  document.getElementById('nueva-cuenta-modal').style.display='none';
-  if(!confirmado)return;
+  const modal=document.getElementById('nueva-cuenta-modal');
+  if(!confirmado){ modal.style.display='none'; return; }
   const nombre=document.getElementById('nueva-cuenta-nombre').value.trim();
-  if(!nombre)return;
   const moneda=document.getElementById('nueva-cuenta-moneda').value;
+  if(document.getElementById('nueva-cuenta-tipo').value==='credito'){
+    if(await crearTarjeta(nombre,moneda))modal.style.display='none'; // si algo falta, la ventana sigue abierta
+    return;
+  }
+  modal.style.display='none';
+  if(!nombre)return;
   const esCajita=document.getElementById('nueva-cuenta-tipo').value==='cajita';
   const key=await createDynamicAccount(nombre,moneda);
   // Una cajita de rendimiento es una cuenta de ahorro: se reconoce como tal porque está
@@ -195,8 +203,8 @@ function renderDynamicAccountCard(key){
     if(esTarjeta)card.dataset.abono=key;
     // meta.label lo escribes tú al crear la cuenta, así que va escapado antes de entrar a innerHTML.
     card.innerHTML=`<div class="acc-label"><span class="avatar-square" style="background:${esc(color)}">${esc(meta.label.charAt(0).toUpperCase())}</span><span>${esc(meta.label)}</span><span class="currency-badge">${insignia}</span></div>`
-      +`<input class="acc-value${esTarjeta?' debt':''}" id="acc-${key}" onblur="handleAccountFieldBlur('${key}')">`
-      +(esTarjeta?`<div id="due-${key}" style="font-size:12px;color:var(--text3);margin-top:4px"></div>`:'')
+      +`<input class="acc-value${esTarjeta?' debt':''}" id="acc-${key}" inputmode="decimal" autocomplete="off" oninput="formatearSaldo(this,'${key}')" onblur="handleAccountFieldBlur('${key}')">`
+      +(esTarjeta?`<div id="due-${key}" style="font-size:12px;color:var(--text3);margin-top:4px"></div><button type="button" class="move-acc-btn editar-tarjeta" onclick="abrirRenombrarCuenta('${key}')">Editar tarjeta</button>`:'')
       +(movible?`<button type="button" class="move-acc-btn" id="move-${key}" onclick="moverCuentaDeSeccion('${key}')"></button>`:'');
   }
   if(card.parentElement!==grid){
@@ -815,11 +823,20 @@ let _renombrarSlug=null;
 let _saldoInicialTexto='';
 function abrirRenombrarCuenta(slug){
   const meta=ACCOUNTS_META[slug];
-  if(!meta||meta.type==='credito')return;
+  if(!meta)return;
   _renombrarSlug=slug;
-  document.getElementById('renombrar-cuenta-title').textContent='Editar cuenta';
+  const esTarjeta=meta.type==='credito';
+  document.getElementById('renombrar-cuenta-title').textContent=esTarjeta?'Editar tarjeta':'Editar cuenta';
+  document.getElementById('renombrar-saldo-etq').textContent=esTarjeta?'Cuánto debes hoy':'Saldo';
+  document.getElementById('editar-tarjeta-campos').hidden=!esTarjeta;
+  const cupo=document.getElementById('editar-tarjeta-cupo');
+  cupo.dataset.currency=meta.currency;
+  cupo.value=esTarjeta&&meta.cupo?(meta.currency==='USD'?String(meta.cupo):meta.cupo.toLocaleString('es-CO')):'';
+  document.getElementById('editar-tarjeta-dia').value=esTarjeta&&meta.diaPago?meta.diaPago:'';
   const inp=document.getElementById('renombrar-cuenta-nombre');
   inp.value=meta.label;
+  inp.readOnly=esTarjeta; // los pagos pendientes encuentran su tarjeta por el nombre
+  inp.style.opacity=esTarjeta?'.6':'';
   const saldoInp=document.getElementById('renombrar-cuenta-saldo');
   saldoInp.dataset.currency=meta.currency;
   saldoInp.value=(document.getElementById('acc-'+slug)||{}).value||'';
@@ -842,11 +859,13 @@ async function resolverRenombrarCuenta(confirmado){
   const cerrar=()=>{ document.getElementById('renombrar-cuenta-modal').style.display='none'; _renombrarSlug=null; };
   if(!confirmado||!slug){ cerrar(); return; }
   const inp=document.getElementById('renombrar-cuenta-nombre');
-  const nombre=String(inp.value).trim();
   const meta=ACCOUNTS_META[slug];
   if(!meta){ cerrar(); return; }
-  const err=errorNombreCuenta(slug,nombre);
+  const nombre=meta.type==='credito'?meta.label:String(inp.value).trim();
+  const err=meta.type==='credito'?null:errorNombreCuenta(slug,nombre);
   if(err){ toastError('⚠ '+err); marcarInvalido(inp); return; }
+  const datos=meta.type==='credito'?leerDatosTarjeta('editar-tarjeta'):null;
+  if(meta.type==='credito'&&!datos)return;
   const saldoInp=document.getElementById('renombrar-cuenta-saldo');
   const saldoTexto=saldoInp.value;
   const nuevoSaldo=redondear3(parseNum(saldoTexto));
@@ -857,6 +876,7 @@ async function resolverRenombrarCuenta(confirmado){
     const campo=document.getElementById('acc-'+slug);
     if(campo){ campo.value=saldoTexto; handleAccountFieldBlur(slug); }
   }
+  if(datos)await guardarCupoYDia(slug,datos);
   const anterior=meta.label;
   if(nombre===anterior)return;
 

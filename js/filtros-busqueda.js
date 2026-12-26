@@ -8,9 +8,11 @@ async function archiveOldMonths(){
 }
 
 let sortMode='fecha'; // 'fecha' o 'cuenta'
-let filterAccount='todas';
+let filterAccounts=[]; // vacío = todas
 let filterType='todos'; // 'todos' | 'gasto' | 'ingreso'
-let filterCategory='todas';
+let filterCategories=[]; // vacío = todas
+const pasaCuenta=a=>!filterAccounts.length||filterAccounts.includes(a);
+const pasaCategoria=c=>!filterCategories.length||filterCategories.includes(c);
 let filterAllMonths=false; // true: la lista y el resumen de Movimientos ignoran el ciclo seleccionado
 let filterRange='ciclo'; // 'ciclo' | 'anterior' | '3m' | 'anio' | 'todo' (relativo al ciclo seleccionado)
 
@@ -62,7 +64,7 @@ function etiquetaPeriodo(){
 /** Muestra solo los movimientos de monto absurdo (para corregirlos sin hacer scroll por todo el historial). */
 function verMontosSospechosos(){
   filterSospechosos=true;
-  filterAccount='todas'; filterType='todos'; filterCategory='todas';
+  filterAccounts=[]; filterType='todos'; filterCategories=[];
   const btn=[...document.querySelectorAll('.nav-item')].find(b=>b.textContent.includes('Movimientos'));
   switchTab('movimientos',btn);
   actualizarBotonLimpiarFiltros();
@@ -95,118 +97,106 @@ function marcarChips(id,valor){
   cont.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('active',b.dataset.v===valor));
 }
 
-/** Un solo manejador para todos los chips de la barra de filtros. Tocar el activo lo desactiva. */
+/** Un solo manejador para todos los chips de la barra de filtros. */
 function clickChipFiltro(ev,grupo){
-  const mas=ev.target.closest('[data-mas]');
-  if(mas)return abrirHojaFiltro(mas.dataset.mas);
   const b=ev.target.closest('[data-v]');
   if(!b)return;
   const v=b.dataset.v;
   if(grupo==='rango')return setRango(v);
   if(grupo==='sospechosos'){ filterSospechosos=!filterSospechosos; if(!filterSospechosos){ actualizarBotonLimpiarFiltros(); return render(); } return verMontosSospechosos(); }
   if(grupo==='tipo')filterType=v;
-  else if(grupo==='cuenta')filterAccount=filterAccount===v?'todas':v;
-  else if(grupo==='cat')filterCategory=filterCategory===v?'todas':v;
-  if(grupo==='cuenta')updateFilterBalanceBanner();
   actualizarBotonLimpiarFiltros();
   render();
 }
 
-const CHIPS_VISIBLES=5; // el resto se elige desde la hoja "Ver todas", con buscador
-
-function chipCuenta(slug,conteo){
-  const m=ACCOUNTS_META[slug];
-  const act=filterAccount===slug?' active':'';
-  return `<button class="fchip${act}" data-v="${esc(slug)}"><span class="fdot" style="background:${esc(m.color||'#6B7280')}">${esc(m.label.charAt(0).toUpperCase())}</span>${esc(m.label)}${conteo?` <span class="fcount">${conteo}</span>`:''}</button>`;
-}
-function chipCategoria(cat,conteo){
-  const act=filterCategory===cat?' active':'';
-  return `<button class="fchip${act}" data-v="${esc(cat)}">${esc(scat(cat))} <span class="fcount">${conteo}</span></button>`;
-}
-
-/**
- * Las opciones ordenadas por uso en el periodo, recortadas a las CHIPS_VISIBLES más usadas.
- * La elegida siempre se ve aunque no esté en el top, y el resto queda detrás de "Ver todas".
- */
-function topConSeleccion(lista,elegida){
-  const top=lista.slice(0,CHIPS_VISIBLES);
-  if(elegida!=='todas'&&!top.includes(elegida)&&lista.includes(elegida))top.push(elegida);
-  return top;
-}
-
 let _conteoCuentas={}, _conteoCats={};
 
-/** Dibuja los chips de cuenta y categoría (los más usados del periodo) con su conteo. */
+/** Cuántos movimientos hay de cada cuenta y categoría, y qué dice cada fila de filtro. */
 function renderFiltrosChips(visibles){
-  const cuentas=document.getElementById('fchips-cuenta');
-  if(cuentas){
-    const base=visibles.filter(e=>(filterType==='todos'||e.txType===filterType)&&(filterCategory==='todas'||e.cat===filterCategory));
-    _conteoCuentas={};
-    todasLasCuentas().forEach(s=>{ _conteoCuentas[s]=0; });
-    base.forEach(e=>{ if(e.acc in _conteoCuentas)_conteoCuentas[e.acc]++; });
-    const lista=Object.keys(_conteoCuentas).sort((a,b)=>_conteoCuentas[b]-_conteoCuentas[a]);
-    const top=topConSeleccion(lista.filter(s=>_conteoCuentas[s]>0||s===filterAccount),filterAccount);
-    const resto=lista.length-top.length;
-    cuentas.innerHTML=(top.length?top.map(s=>chipCuenta(s,_conteoCuentas[s])).join(''):'<span class="fvacio">Sin movimientos en este periodo</span>')+
-      (resto>0?`<button class="fchip fchip-mas" data-mas="cuenta">Todas las cuentas (${lista.length}) ▾</button>`:'');
-  }
-  const cats=document.getElementById('fchips-cat');
-  if(cats){
-    const base=visibles.filter(e=>(filterAccount==='todas'||e.acc===filterAccount)&&(filterType==='todos'||e.txType===filterType));
-    _conteoCats={};
-    base.forEach(e=>{ _conteoCats[e.cat]=(_conteoCats[e.cat]||0)+1; });
-    const lista=Object.keys(_conteoCats).sort((a,b)=>_conteoCats[b]-_conteoCats[a]||a.localeCompare(b));
-    if(filterCategory!=='todas'&&!_conteoCats[filterCategory])filterCategory='todas'; // ya no hay de esa categoría con estos filtros
-    const top=topConSeleccion(lista,filterCategory);
-    cats.innerHTML=lista.length
-      ?top.map(c=>chipCategoria(c,_conteoCats[c])).join('')+(lista.length>top.length?`<button class="fchip fchip-mas" data-mas="cat">Todas (${lista.length}) ▾</button>`:'')
-      :'<span class="fvacio">Sin categorías en este periodo</span>';
-  }
+  _conteoCuentas={};
+  todasLasCuentas().forEach(s=>{ _conteoCuentas[s]=0; });
+  visibles.filter(e=>(filterType==='todos'||e.txType===filterType)&&pasaCategoria(e.cat)).forEach(e=>{ if(e.acc in _conteoCuentas)_conteoCuentas[e.acc]++; });
+  _conteoCats={};
+  visibles.filter(e=>(filterType==='todos'||e.txType===filterType)&&pasaCuenta(e.acc)).forEach(e=>{ _conteoCats[e.cat]=(_conteoCats[e.cat]||0)+1; });
+  const vigentes=filterCategories.filter(c=>_conteoCats[c]); // ya no hay de esa categoría con estos filtros
+  if(vigentes.length!==filterCategories.length){ filterCategories=vigentes; actualizarBotonLimpiarFiltros(); }
+  pintarFilasFiltro();
   marcarChips('fchips-tipo',filterType);
   actualizarBotonTodosLosMeses();
 }
 
-// ─── Hoja "Ver todas" (cuentas o categorías), con buscador ──────────────────
+const nombreCuentaFiltro=s=>(ACCOUNTS_META[s]||{}).label||'Cuenta';
+function resumenElegidas(lista,nombre){ return !lista.length?'Todas':lista.length===1?nombre(lista[0]):`${lista.length} elegidas`; }
+function pintarFilasFiltro(){
+  const poner=(id,lista,nombre)=>{ const el=document.getElementById(id); if(el){ el.textContent=resumenElegidas(lista,nombre); el.classList.toggle('activo',lista.length>0); } };
+  poner('ffila-cuenta',filterAccounts,nombreCuentaFiltro);
+  poner('ffila-cat',filterCategories,scat);
+}
+
+// ─── Hoja para elegir varias cuentas o categorías, con buscador ─────────────
 let _hojaFiltro=null;
+const sinTildes=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
 function abrirHojaFiltro(grupo){
   _hojaFiltro=grupo;
   document.getElementById('filtro-sheet-titulo').textContent=(grupo==='cuenta'?'Cuentas':'Categorías')+' · '+etiquetaPeriodo();
-  const buscar=document.getElementById('filtro-sheet-buscar');
-  buscar.value='';
+  document.getElementById('filtro-sheet-buscar').value='';
   renderHojaFiltro();
   document.getElementById('filtro-sheet').style.display='flex';
-  setTimeout(()=>buscar.focus(),80);
 }
 function cerrarHojaFiltro(){
   document.getElementById('filtro-sheet').style.display='none';
   _hojaFiltro=null;
 }
-function renderHojaFiltro(){
-  const q=document.getElementById('filtro-sheet-buscar').value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const cont=document.getElementById('filtro-sheet-lista');
-  if(_hojaFiltro==='cuenta'){
-    const lista=Object.keys(_conteoCuentas).filter(s=>!q||norm(ACCOUNTS_META[s].label).includes(q)).sort((a,b)=>_conteoCuentas[b]-_conteoCuentas[a]);
-    cont.innerHTML=lista.map(s=>chipCuenta(s,_conteoCuentas[s])).join('')||'<span class="fvacio">Nada coincide</span>';
-    return;
+
+/** Cuentas agrupadas por tipo, o categorías por familia: [{nombre, items:[{v,texto,n}]}]. */
+function gruposDeFiltro(grupo,q){
+  const grupos=new Map();
+  const meter=(g,item)=>{ if(q&&!sinTildes(item.texto+' '+g).includes(q))return; if(!grupos.has(g))grupos.set(g,[]); grupos.get(g).push(item); };
+  if(grupo==='cuenta'){
+    const ahorro=cuentasDeAhorro();
+    Object.keys(_conteoCuentas).filter(s=>_conteoCuentas[s]>0||!cuentaArchivada(s)).forEach(s=>{
+      const m=ACCOUNTS_META[s];
+      meter(cuentaArchivada(s)?'Archivadas':m.type==='credito'?'Tarjetas':ahorro.has(s)?'Ahorro':'Para gastar',{v:s,texto:m.label,n:_conteoCuentas[s]});
+    });
+  }else{
+    Object.keys(_conteoCats).forEach(c=>meter(c.includes('·')?c.split('·')[0].trim():'Otras',{v:c,texto:scat(c),n:_conteoCats[c]}));
   }
-  // Categorías agrupadas por su categoría principal ("Alimentación · Mercado" → Alimentación)
-  const grupos={};
-  Object.keys(_conteoCats).filter(c=>!q||norm(c).includes(q)).forEach(c=>{
-    const g=c.includes('·')?c.split('·')[0].trim():'Otras';
-    (grupos[g]=grupos[g]||[]).push(c);
-  });
-  const nombres=Object.keys(grupos).sort((a,b)=>a==='Otras'?1:b==='Otras'?-1:a.localeCompare(b));
-  cont.innerHTML=nombres.map(g=>`<div class="fgroup-label" style="width:100%">${esc(g)}</div>`+
-    grupos[g].sort((a,b)=>_conteoCats[b]-_conteoCats[a]).map(c=>chipCategoria(c,_conteoCats[c])).join('')).join('')||'<span class="fvacio">Nada coincide</span>';
+  const orden=grupo==='cuenta'?['Para gastar','Tarjetas','Ahorro','Archivadas']:[...grupos.keys()].sort((a,b)=>a==='Otras'?1:b==='Otras'?-1:a.localeCompare(b));
+  return orden.filter(g=>grupos.has(g)).map(g=>({nombre:g,items:grupos.get(g).sort((a,b)=>b.n-a.n||a.texto.localeCompare(b.texto))}));
 }
+
+function renderHojaFiltro(){
+  const elegidas=_hojaFiltro==='cuenta'?filterAccounts:filterCategories;
+  const fila=(attr,marcada,texto,n,clase='')=>`<button type="button" class="fopc${clase}" ${attr} aria-pressed="${marcada}"><span class="fcaja">${marcada?'✓':''}</span><span class="fopc-texto">${esc(texto)}</span><span class="fcount">${n}</span></button>`;
+  const grupos=gruposDeFiltro(_hojaFiltro,sinTildes(document.getElementById('filtro-sheet-buscar').value.trim()));
+  document.getElementById('filtro-sheet-lista').innerHTML=grupos.map((g,i)=>
+    (g.items.length>1?fila(`data-grupo="${i}"`,g.items.every(x=>elegidas.includes(x.v)),g.nombre,g.items.reduce((s,x)=>s+x.n,0),' fopc-grupo'):`<div class="fgroup-label">${esc(g.nombre)}</div>`)
+    +g.items.map(x=>fila(`data-v="${esc(x.v)}"`,elegidas.includes(x.v),x.texto,x.n)).join('')).join('')||'<span class="fvacio">Nada coincide</span>';
+}
+
 function clickHojaFiltro(ev){
-  const b=ev.target.closest('[data-v]');
+  const b=ev.target.closest('[data-v],[data-grupo]');
   if(!b)return;
-  const grupo=_hojaFiltro==='cuenta'?'cuenta':'cat';
-  cerrarHojaFiltro();
-  clickChipFiltro({target:b},grupo);
+  const esCuenta=_hojaFiltro==='cuenta';
+  const elegidas=new Set(esCuenta?filterAccounts:filterCategories);
+  if(b.dataset.v!==undefined){
+    elegidas.has(b.dataset.v)?elegidas.delete(b.dataset.v):elegidas.add(b.dataset.v);
+  }else{
+    const g=gruposDeFiltro(_hojaFiltro,sinTildes(document.getElementById('filtro-sheet-buscar').value.trim()))[Number(b.dataset.grupo)];
+    const todas=g.items.every(x=>elegidas.has(x.v));
+    g.items.forEach(x=>todas?elegidas.delete(x.v):elegidas.add(x.v));
+  }
+  if(esCuenta){ filterAccounts=[...elegidas]; updateFilterBalanceBanner(); } else filterCategories=[...elegidas];
+  actualizarBotonLimpiarFiltros();
+  render();
+  renderHojaFiltro();
+}
+function quitarSeleccionFiltro(){
+  if(_hojaFiltro==='cuenta'){ filterAccounts=[]; updateFilterBalanceBanner(); } else filterCategories=[];
+  actualizarBotonLimpiarFiltros();
+  render();
+  renderHojaFiltro();
 }
 
 function setSortMode(mode){
@@ -253,9 +243,9 @@ function buscarEnMes(q){
   if(q.length>=2)matches=matches.filter(e=>e.name.toLowerCase().includes(q));
 
   // Aplicar filtros existentes
-  if(filterAccount!=='todas')matches=matches.filter(e=>e.acc===filterAccount);
+  matches=matches.filter(e=>pasaCuenta(e.acc));
   if(filterType!=='todos')matches=matches.filter(e=>e.txType===filterType);
-  if(filterCategory!=='todas')matches=matches.filter(e=>e.cat===filterCategory);
+  matches=matches.filter(e=>pasaCategoria(e.cat));
 
   renderQuickSearchResults(matches,q);
 }
@@ -391,7 +381,7 @@ async function updateCap(el){
 }
 
 function limpiarFiltros(){
-  filterAccount='todas'; filterType='todos'; filterCategory='todas'; filterAllMonths=false; filterRange='ciclo'; filterSospechosos=false;
+  filterAccounts=[]; filterType='todos'; filterCategories=[]; filterAllMonths=false; filterRange='ciclo'; filterSospechosos=false;
   actualizarBotonTodosLosMeses();
   updateFilterBalanceBanner();
   actualizarBotonLimpiarFiltros();
@@ -401,7 +391,7 @@ function limpiarFiltros(){
 function actualizarBotonLimpiarFiltros(){
   const btn=document.getElementById('clear-filters-btn');
   if(!btn)return;
-  const hayFiltros=filterAccount!=='todas'||filterType!=='todos'||filterCategory!=='todas'||filterAllMonths||filterRange!=='ciclo'||filterSospechosos;
+  const hayFiltros=filterAccounts.length>0||filterType!=='todos'||filterCategories.length>0||filterAllMonths||filterRange!=='ciclo'||filterSospechosos;
   btn.style.display=hayFiltros?'block':'none';
   pintarFiltrosActivos();
 }
@@ -412,8 +402,8 @@ function filtrosActivos(){
   if(filterSospechosos)lista.push(['sospechosos','Montos que no cuadran']);
   if(filterAllMonths||filterRange!=='ciclo')lista.push(['rango',{anterior:'Ciclo anterior','3m':'Últimos 3 ciclos',anio:'Este año'}[filterRange]||'Todo el historial']);
   if(filterType!=='todos')lista.push(['tipo',filterType==='gasto'?'Gastos':'Ingresos']);
-  if(filterAccount!=='todas')lista.push(['cuenta',(ACCOUNTS_META[filterAccount]||{}).label||'Cuenta']);
-  if(filterCategory!=='todas')lista.push(['cat',scat(filterCategory)]);
+  if(filterAccounts.length)lista.push(['cuenta',filterAccounts.length===1?nombreCuentaFiltro(filterAccounts[0]):`${filterAccounts.length} cuentas`]);
+  if(filterCategories.length)lista.push(['cat',filterCategories.length===1?scat(filterCategories[0]):`${filterCategories.length} categorías`]);
   return lista;
 }
 function pintarFiltrosActivos(){
@@ -430,8 +420,8 @@ function quitarFiltro(ev){
   if(clave==='rango')return setRango('ciclo');
   if(clave==='sospechosos')filterSospechosos=false;
   else if(clave==='tipo'){ filterType='todos'; marcarChips('fchips-tipo','todos'); }
-  else if(clave==='cuenta'){ filterAccount='todas'; updateFilterBalanceBanner(); }
-  else filterCategory='todas';
+  else if(clave==='cuenta'){ filterAccounts=[]; updateFilterBalanceBanner(); }
+  else filterCategories=[];
   actualizarBotonTodosLosMeses();
   actualizarBotonLimpiarFiltros();
   render();
@@ -440,12 +430,12 @@ function quitarFiltro(ev){
 function updateFilterBalanceBanner(){
   const banner=document.getElementById('filter-balance-banner');
   if(!banner)return;
-  if(filterAccount==='todas'){
+  if(filterAccounts.length!==1){
     banner.style.display='none';
     return;
   }
-  const meta=ACCOUNTS_META[filterAccount];
-  const saldo=accounts[filterAccount]||0;
+  const meta=ACCOUNTS_META[filterAccounts[0]];
+  const saldo=accounts[filterAccounts[0]]||0;
   const saldoStr=meta.currency==='USD'?fmtUSD(saldo):fmtCOP(saldo);
   const esDeuda=meta.type==='credito';
   banner.style.display='flex';
@@ -460,9 +450,9 @@ function updateEntriesSummary(){
   if(!summaryEl)return;
 
   const monthEntries=movimientosVisibles().filter(e=>e.cat!=='[Ajuste de saldo]');
-  let filtroCuentas=filterAccount==='todas'?monthEntries:monthEntries.filter(e=>e.acc===filterAccount);
+  let filtroCuentas=monthEntries.filter(e=>pasaCuenta(e.acc));
   let filtrado=filterType==='todos'?filtroCuentas:filtroCuentas.filter(e=>e.txType===filterType);
-  if(filterCategory!=='todas')filtrado=filtrado.filter(e=>e.cat===filterCategory);
+  filtrado=filtrado.filter(e=>pasaCategoria(e.cat));
 
   const totalMovimientos=filtrado.length;
   const ingresos=filtrado.filter(esIngresoReal).reduce((s,e)=>s+entryCOP(e),0);

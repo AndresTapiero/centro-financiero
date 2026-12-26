@@ -21,6 +21,7 @@ function abrirAjustes(){
   document.getElementById('ajuste-nombre').value=nombreUsuario;
   cerrarPagoFijo();
   pintarAjustes();
+  abrirAjusteCategorias();
   document.getElementById('ajustes-modal').style.display='flex';
 }
 function cerrarAjustes(){ document.getElementById('ajustes-modal').style.display='none'; }
