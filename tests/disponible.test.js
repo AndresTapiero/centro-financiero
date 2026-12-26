@@ -164,5 +164,14 @@ test('la plata en ahorro sigue contando en el patrimonio', () => {
 });
 
 console.log(`\n${'─'.repeat(46)}`);
+console.log('\nPor pagar:');
+test('cuenta lo atrasado, lo de este ciclo y lo sin fecha; no los meses que vienen', () => {
+  ev(`usarConfig({diaCorte:1}); todayStr=()=>'2026-12-25';
+      registrarCuentas([{slug:'a',label:'A',currency:'COP',account_type:'debito'}]); goals=[];
+      pendientes=[['2026-11-10',1],['2026-12-31',2],['',4],['2027-01-01',8],['2027-03-24',16]]
+        .map(([date,amount],i)=>({id:i,date,amount,acc:'a',name:'x'+i,isIncome:false}));`);
+  assert(ev('sumarPendientesDeGastoDiario()'), 7);
+});
+
 console.log(`  ${passed} passed  |  ${failed} failed`);
 if(failed > 0) process.exit(1);
