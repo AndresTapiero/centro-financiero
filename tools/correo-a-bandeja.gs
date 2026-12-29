@@ -18,12 +18,13 @@ const CLAVE_PUBLICA = 'sb_publishable_l9nDbU6-a3lB6RKWEXA8UQ_ndrUICBx';
 
 // `dias`: cuánto hacia atrás se busca. Los extractos llegan una vez al mes, así que se recogen aunque sean
 // de antes de instalar (`siempre`).
+// `asunto` se revisa antes de leer el cuerpo, para no gastar la cuota de Gmail en correos que no sirven.
 const FUENTES = [
-  { origen: 'davivienda', remitente: 'banco_davivienda@davivienda.com', es: (asunto, cuerpo) => /Clase de Movimiento/i.test(cuerpo) },
-  { origen: 'rappicard', remitente: 'noreply@rappicard.co', es: (asunto) => /resumen de transacci/i.test(asunto) },
-  { origen: 'payoneer', remitente: 'noreply@payoneer.com', es: (asunto) => /recibiste un pago|solicitud de retiro/i.test(asunto) },
-  { origen: 'davivienda', remitente: 'bancodavivienda@davivienda.com', es: (asunto) => /extracto tarjeta/i.test(asunto), dias: 20, siempre: true },
-  { origen: 'rappicard', remitente: 'noreply@rappicard.co', es: (asunto) => /extracto de tu rappicard/i.test(asunto), dias: 20, siempre: true },
+  { origen: 'davivienda', remitente: 'banco_davivienda@davivienda.com', asunto: /./, cuerpo: /Clase de Movimiento/i },
+  { origen: 'rappicard', remitente: 'noreply@rappicard.co', asunto: /resumen de transacci/i },
+  { origen: 'payoneer', remitente: 'noreply@payoneer.com', asunto: /recibiste un pago|solicitud de retiro/i },
+  { origen: 'davivienda', remitente: 'bancodavivienda@davivienda.com', asunto: /extracto tarjeta/i, dias: 20, siempre: true },
+  { origen: 'rappicard', remitente: 'noreply@rappicard.co', asunto: /extracto de tu rappicard/i, dias: 20, siempre: true },
 ];
 
 /** Quita enlaces y espacios de más: a la bandeja solo llega el texto que describe el movimiento. */
@@ -40,8 +41,10 @@ function correosDeMovimientos(dias, saltar) {
       hilo.getMessages().forEach(m => {
         if (saltar && saltar(m, f)) return;
         if (m.getFrom().toLowerCase().indexOf(f.remitente) < 0) return;
-        const asunto = m.getSubject(), cuerpo = limpiar(m.getPlainBody());
-        if (!f.es(asunto, cuerpo)) return;
+        const asunto = m.getSubject();
+        if (!f.asunto.test(asunto)) return;
+        const cuerpo = limpiar(m.getPlainBody());
+        if (f.cuerpo && !f.cuerpo.test(cuerpo)) return;
         salida.push({ origen: f.origen, id: m.getId(), fecha: m.getDate(), asunto, cuerpo });
       });
     });

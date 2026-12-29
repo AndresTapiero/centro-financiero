@@ -82,6 +82,17 @@ function leerExtracto(fila,t,base){
   return{...base,tipo:'extracto',monto,limite:`${f[3]}-${String(mes).padStart(2,'0')}-${f[1].padStart(2,'0')}`,ultimos4,esTarjeta:true,comercio:'Extracto de tarjeta'};
 }
 
+/** La tarjeta del extracto solo si no hay duda: la que ya elegiste, la única con el nombre del banco o la única que tienes. */
+function tarjetaSegura(origen,ultimos4){
+  const tarjetas=Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type==='credito');
+  const guardada=cuentasDeBandeja()[claveProducto(origen,ultimos4,true)];
+  if(tarjetas.includes(guardada))return guardada;
+  const marca=origen==='rappicard'?'rappi':origen;
+  const porNombre=tarjetas.filter(k=>String(ACCOUNTS_META[k].label).toLowerCase().includes(marca));
+  if(porNombre.length===1)return porNombre[0];
+  return tarjetas.length===1?tarjetas[0]:null;
+}
+
 /** El pendiente de pago de esa tarjeta que corresponde a esa fecha límite, si ya existe. */
 function pendienteDeExtracto(tarjeta,limite,lista){
   return lista.filter(p=>!p.isIncome&&p.cat==='Pago Deuda'&&tarjetaDePago(p.name)===tarjeta&&(!p.date||diasEntre(p.date,limite)<=20))
@@ -89,7 +100,8 @@ function pendienteDeExtracto(tarjeta,limite,lista){
 }
 /** ¿Ya pagaste ese valor después del extracto? */
 function extractoPagado(d,movimientos){
-  return movimientos.some(e=>e.cat==='Pago Deuda'&&e.date>=d.fecha&&Math.abs(e.amount-d.monto)<1);
+  // Desde unos días antes: a veces pagas el mismo día y el correo llega después
+  return movimientos.some(e=>e.cat==='Pago Deuda'&&Math.abs(e.amount-d.monto)<1&&(e.date>=d.fecha||diasEntre(e.date,d.fecha)<=5));
 }
 
 /** Deja en Pendientes el pago mínimo del extracto: actualiza el que haya o crea uno. */
@@ -97,8 +109,14 @@ async function pagoMinimoDeBandeja(id){
   const fila=bandeja.find(f=>f.id===id);
   const d=fila&&leerCorreo(fila);
   if(!d||d.tipo!=='extracto')return;
-  const tarjeta=cuentaSugerida(fila.origen,d.ultimos4,true);
-  if(!tarjeta||ACCOUNTS_META[tarjeta].type!=='credito'){ toastError('⚠ Primero crea en Cuentas la tarjeta de este extracto'); return; }
+  let tarjeta=tarjetaSegura(fila.origen,d.ultimos4);
+  if(!tarjeta){
+    const primera=Object.keys(ACCOUNTS_META).find(k=>ACCOUNTS_META[k].type==='credito');
+    if(!primera){ toastError('⚠ Primero crea en Cuentas la tarjeta de este extracto'); return; }
+    tarjeta=await customAccountPrompt(`¿De qué tarjeta es este extracto de ${NOMBRE_ORIGEN[fila.origen]}?`,primera);
+    if(!tarjeta)return;
+    if(ACCOUNTS_META[tarjeta].type!=='credito'){ toastError('⚠ Elige una tarjeta de crédito'); return; }
+  }
   const nombre=ACCOUNTS_META[tarjeta].label, actual=pendienteDeExtracto(tarjeta,d.limite,pendientes);
   const texto=`${nombre}: pago mínimo ${fmtCOP(d.monto)}, hasta el ${fmtDate(d.limite)}.\n\n`
     +(actual?`Se actualiza «${actual.name}», que hoy está en ${fmtCOP(actual.amount)}.`:'Se crea el pendiente en Pendientes.');
@@ -204,8 +222,10 @@ function pintarBandeja(){
     let aviso='',acciones=boton('revisar',f.id,'Revisar');
     if(d.tipo==='extracto'){
       const pagado=extractoPagado(d,entries);
-      aviso=pagado?'Ya registraste un pago por ese valor.':`Pago mínimo. Fecha límite: ${fmtDate(d.limite)}.`;
-      acciones=pagado?boton('hecho',f.id,'Listo'):boton('minimo',f.id,'Poner en Pendientes')+boton('descartar',f.id,'Descartar','is-text');
+      const vencido=!pagado&&d.limite<todayStr();
+      aviso=pagado?'Ya registraste un pago por ese valor.':vencido?`Este extracto venció el ${fmtDate(d.limite)}.`:`Pago mínimo. Fecha límite: ${fmtDate(d.limite)}.`;
+      acciones=pagado?boton('hecho',f.id,'Listo'):vencido?boton('descartar',f.id,'Descartar','is-ghost')
+        :boton('minimo',f.id,'Poner en Pendientes')+boton('descartar',f.id,'Descartar','is-text');
     }else if(d.tipo==='pago-tarjeta'){
       aviso='Es el pago de una tarjeta, no un gasto nuevo. Regístralo en Pendientes o como abono a capital.';
       acciones=boton('pendientes',f.id,'Ir a Pendientes')+boton('hecho',f.id,'Ya lo registré','is-ghost');
