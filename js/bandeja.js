@@ -26,6 +26,9 @@ function leerCorreo(fila){
   const ilegible={...base,tipo:'ilegible'};
   if(/rechazad|declinad/i.test(t))return null;
 
+  // Extracto de tarjeta: no es un movimiento, avisa cuánto hay que pagar y hasta cuándo
+  if(/extracto/i.test(fila.asunto||''))return leerExtracto(fila,t.replace(/\*/g,' '),base);
+
   if(fila.origen==='davivienda'){
     const clase=(t.match(/Clase de Movimiento:\s*(.+?)[\s.,]*(?:Respuesta:|Lugar de Transacci)/i)||[])[1];
     const monto=numeroConComas((t.match(/Valor Transacci\S+:\s*\$?\s*([\d.,]+)/i)||[])[1]);
@@ -66,6 +69,55 @@ function leerCorreo(fila){
     return{...base,tipo:'ingreso',moneda:'USD',monto,comercio:de?`Pago de ${de}`:'Pago recibido',ultimos4:''};
   }
   return ilegible;
+}
+
+const MESES_EXTRACTO=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+/** Los dos bancos escriben las cifras del extracto con coma de miles (distinto a los avisos de RappiCard). */
+function leerExtracto(fila,t,base){
+  const monto=numeroConComas((t.match(/Pago m.nimo:?\s*\$\s*([\d.,]+)/i)||[])[1]);
+  const f=t.match(/Fecha l.mite de pago:?\s*(\d{1,2})[\s\/-]+([a-z]{3})[a-z]*[\s\/-]+(\d{4})/i);
+  const mes=f?MESES_EXTRACTO.indexOf(f[2].toLowerCase())+1:0;
+  if(!monto||!mes)return{...base,tipo:'ilegible'};
+  const ultimos4=(t.match(/terminada en\s*(\d{4})/i)||[])[1]||'';
+  return{...base,tipo:'extracto',monto,limite:`${f[3]}-${String(mes).padStart(2,'0')}-${f[1].padStart(2,'0')}`,ultimos4,esTarjeta:true,comercio:'Extracto de tarjeta'};
+}
+
+/** El pendiente de pago de esa tarjeta que corresponde a esa fecha límite, si ya existe. */
+function pendienteDeExtracto(tarjeta,limite,lista){
+  return lista.filter(p=>!p.isIncome&&p.cat==='Pago Deuda'&&tarjetaDePago(p.name)===tarjeta&&(!p.date||diasEntre(p.date,limite)<=20))
+    .sort((a,b)=>diasEntre(a.date||limite,limite)-diasEntre(b.date||limite,limite))[0]||null;
+}
+/** ¿Ya pagaste ese valor después del extracto? */
+function extractoPagado(d,movimientos){
+  return movimientos.some(e=>e.cat==='Pago Deuda'&&e.date>=d.fecha&&Math.abs(e.amount-d.monto)<1);
+}
+
+/** Deja en Pendientes el pago mínimo del extracto: actualiza el que haya o crea uno. */
+async function pagoMinimoDeBandeja(id){
+  const fila=bandeja.find(f=>f.id===id);
+  const d=fila&&leerCorreo(fila);
+  if(!d||d.tipo!=='extracto')return;
+  const tarjeta=cuentaSugerida(fila.origen,d.ultimos4,true);
+  if(!tarjeta||ACCOUNTS_META[tarjeta].type!=='credito'){ toastError('⚠ Primero crea en Cuentas la tarjeta de este extracto'); return; }
+  const nombre=ACCOUNTS_META[tarjeta].label, actual=pendienteDeExtracto(tarjeta,d.limite,pendientes);
+  const texto=`${nombre}: pago mínimo ${fmtCOP(d.monto)}, hasta el ${fmtDate(d.limite)}.\n\n`
+    +(actual?`Se actualiza «${actual.name}», que hoy está en ${fmtCOP(actual.amount)}.`:'Se crea el pendiente en Pendientes.');
+  if(!await customConfirm(texto,{textoSi:actual?'Sí, actualizar':'Sí, crear'}))return;
+  if(actual){
+    const {data,error}=await sb.from('fin_pendientes').update({monto:d.monto,fecha:d.limite}).eq('id',actual.id).select('id');
+    if(error||!data||!data.length){ registrarErrorDiagnostico('fin_pendientes (extracto)',error||new Error('no se actualizó')); toastError('No se actualizó el pendiente. Inténtalo otra vez.'); return; }
+    actual.amount=d.monto; actual.date=d.limite;
+  }else{
+    // Con el nombre del pago fijo, si lo hay, para que no se vuelva a sembrar ese mes
+    const fijo=RECURRENTES.find(r=>r.cat==='Pago Deuda'&&tarjetaDePago(r.name)===tarjeta);
+    const creados=await crearPendientesFijos([{name:fijo?fijo.name:`Pago mínimo ${nombre}`,amount:d.monto,date:d.limite,
+      acc:fijo&&fijo.acc||cuentaPrincipal(),cat:'Pago Deuda',isIncome:false}]);
+    if(!creados){ toastError('No se creó el pendiente. Inténtalo otra vez.'); return; }
+  }
+  renderPendientes(); updateNetWorth();
+  avisarGuardado(`✓ Pago mínimo de ${nombre}: ${fmtCOP(d.monto)}`);
+  recordarCuenta(claveProducto(fila.origen,d.ultimos4,true),tarjeta);
+  resolverDeBandeja(id,'aprobado');
 }
 
 /** Clave para recordar a qué cuenta tuya corresponde un producto del banco. */
@@ -148,9 +200,13 @@ function pintarBandeja(){
     const origen=`${NOMBRE_ORIGEN[f.origen]||f.origen}${d.ultimos4?` *${d.ultimos4}`:''}`;
     if(d.tipo==='ilegible')return `<div class="bandeja-fila"><div class="bandeja-dato"><strong>No pude leer este correo</strong><span>${esc(origen)} · ${fmtDate(d.fecha)} · ${esc(f.asunto||'')}</span></div>
       <div class="bandeja-botones">${boton('descartar',f.id,'Descartar','is-ghost')}</div></div>`;
-    const rep=llegadaYaAnotada(d,entries)||posibleRepetido(d,entries);
+    const rep=d.tipo==='extracto'?null:llegadaYaAnotada(d,entries)||posibleRepetido(d,entries);
     let aviso='',acciones=boton('revisar',f.id,'Revisar');
-    if(d.tipo==='pago-tarjeta'){
+    if(d.tipo==='extracto'){
+      const pagado=extractoPagado(d,entries);
+      aviso=pagado?'Ya registraste un pago por ese valor.':`Pago mínimo. Fecha límite: ${fmtDate(d.limite)}.`;
+      acciones=pagado?boton('hecho',f.id,'Listo'):boton('minimo',f.id,'Poner en Pendientes')+boton('descartar',f.id,'Descartar','is-text');
+    }else if(d.tipo==='pago-tarjeta'){
       aviso='Es el pago de una tarjeta, no un gasto nuevo. Regístralo en Pendientes o como abono a capital.';
       acciones=boton('pendientes',f.id,'Ir a Pendientes')+boton('hecho',f.id,'Ya lo registré','is-ghost');
     }else if(retiroQueLlega(d,bandeja)){
@@ -165,7 +221,7 @@ function pintarBandeja(){
     }else if(d.aCuenta){
       acciones=boton('revisar',f.id,'Es un gasto')+boton('propia',f.id,'Es a una cuenta mía','is-ghost');
     }
-    const signo=d.tipo==='ingreso'?'+':d.tipo==='retiro'?'⇄ ':d.tipo==='duda'?'':'−';
+    const signo=d.tipo==='ingreso'?'+':d.tipo==='retiro'?'⇄ ':d.tipo==='duda'||d.tipo==='extracto'?'':'−';
     return `<div class="bandeja-fila"><div class="bandeja-dato"><strong>${esc(d.comercio||d.clase||'Movimiento')}</strong><span>${esc(origen)} · ${fmtDate(d.fecha)}</span></div>
       <span class="bandeja-monto${d.tipo==='ingreso'?' es-ingreso':''}">${signo}${textoMontoBandeja(d)}</span>
       ${aviso?`<p class="bandeja-aviso">${esc(aviso)}</p>`:''}
@@ -261,6 +317,7 @@ document.addEventListener('click',ev=>{
   if(!b)return;
   const {bandeja:accion,id}=b.dataset;
   if(accion==='revisar')revisarDeBandeja(id);
+  else if(accion==='minimo')pagoMinimoDeBandeja(id);
   else if(accion==='propia')transferirDeBandeja(id);
   else if(accion==='descartar')resolverDeBandeja(id,'descartado');
   else if(accion==='hecho')resolverDeBandeja(id,'aprobado');

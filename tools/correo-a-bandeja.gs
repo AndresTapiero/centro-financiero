@@ -16,10 +16,14 @@
 const URL_BASE = 'https://mfixkkqtjyjcigeqhlvz.supabase.co';
 const CLAVE_PUBLICA = 'sb_publishable_l9nDbU6-a3lB6RKWEXA8UQ_ndrUICBx';
 
+// `dias`: cuánto hacia atrás se busca. Los extractos llegan una vez al mes, así que se recogen aunque sean
+// de antes de instalar (`siempre`).
 const FUENTES = [
   { origen: 'davivienda', remitente: 'banco_davivienda@davivienda.com', es: (asunto, cuerpo) => /Clase de Movimiento/i.test(cuerpo) },
   { origen: 'rappicard', remitente: 'noreply@rappicard.co', es: (asunto) => /resumen de transacci/i.test(asunto) },
   { origen: 'payoneer', remitente: 'noreply@payoneer.com', es: (asunto) => /recibiste un pago|solicitud de retiro/i.test(asunto) },
+  { origen: 'davivienda', remitente: 'bancodavivienda@davivienda.com', es: (asunto) => /extracto tarjeta/i.test(asunto), dias: 20, siempre: true },
+  { origen: 'rappicard', remitente: 'noreply@rappicard.co', es: (asunto) => /extracto de tu rappicard/i.test(asunto), dias: 20, siempre: true },
 ];
 
 /** Quita enlaces y espacios de más: a la bandeja solo llega el texto que describe el movimiento. */
@@ -31,10 +35,10 @@ function limpiar(texto) {
 function correosDeMovimientos(dias, saltar) {
   const salida = [];
   FUENTES.forEach(f => {
-    GmailApp.search(`from:${f.remitente} newer_than:${dias}d`, 0, 100).forEach(hilo => {
+    GmailApp.search(`from:${f.remitente} newer_than:${f.dias || dias}d`, 0, 100).forEach(hilo => {
       // Gmail agrupa muchos avisos en un mismo hilo: se revisa correo por correo
       hilo.getMessages().forEach(m => {
-        if (saltar && saltar(m)) return;
+        if (saltar && saltar(m, f)) return;
         if (m.getFrom().toLowerCase().indexOf(f.remitente) < 0) return;
         const asunto = m.getSubject(), cuerpo = limpiar(m.getPlainBody());
         if (!f.es(asunto, cuerpo)) return;
@@ -59,7 +63,7 @@ function revisarCorreo() {
   const enviados = JSON.parse(props.getProperty('ENVIADOS') || '[]');
   const yaEnviados = new Set(enviados);
 
-  const saltar = m => yaEnviados.has(m.getId()) || m.getDate().getTime() < desde;
+  const saltar = (m, f) => yaEnviados.has(m.getId()) || (!f.siempre && m.getDate().getTime() < desde);
   correosDeMovimientos(4, saltar).forEach(c => {
     const r = UrlFetchApp.fetch(`${URL_BASE}/rest/v1/rpc/fin_bandeja_recibir`, {
       method: 'post',

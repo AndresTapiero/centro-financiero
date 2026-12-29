@@ -1,4 +1,6 @@
 import assert from 'node:assert';
+import fs from 'node:fs';
+import vm from 'node:vm';
 import { cargarFuente } from './helpers/cargar-fuente.js';
 
 const ctx = cargarFuente(['js/bandeja.js']);
@@ -54,5 +56,20 @@ prueba('una transferencia puede ser a una cuenta propia', () => assert.strictEqu
 prueba('el abono avisa aunque el retiro ya esté aprobado', () => {
   const abono = leer(davi('Cta de Ahorros terminada (o)', '$3,400,500', 'Abono Transferencia ACH,', '000000'));
   assert.ok(ctx.llegadaYaAnotada(abono, [{ cat: 'Transferencia', txType: 'ingreso', amount: 3400500, date: '2026-03-04' }]));
+});
+const extracto = (origen, asunto, cuerpo) => ({ ...fila(origen, cuerpo, '2026-03-26T18:00:00Z'), asunto });
+prueba('extracto de Davivienda: pago mínimo, fecha límite y tarjeta', () => {
+  const d = leer(extracto('davivienda', 'Extracto tarjeta de Crédito Banco Davivienda 20260324', 'su Tarjeta de Crédito *Visa,* terminada en *1111,* Pago mínimo $1,234,567 Fecha límite de pago 10/Abr/2026'));
+  assert.deepStrictEqual([d.tipo, d.monto, d.limite, d.ultimos4], ['extracto', 1234567, '2026-04-10', '1111']);
+});
+prueba('extracto de RappiCard: toma el mínimo, no el alternativo ni el total', () => {
+  const d = leer(extracto('rappicard', '¡Llegó el extracto de tu RappiCard!', 'Pago mínimo: *$ 765,432.10* Pago alternativo*: *$ 111,111.11* Pago total: *$ 999,999.99* Fecha límite de pago: *10 abr 2026*'));
+  assert.deepStrictEqual([d.tipo, d.monto, d.limite], ['extracto', 765432.1, '2026-04-10']);
+});
+prueba('un extracto sin fecha queda como ilegible, nunca como gasto', () => assert.strictEqual(leer(extracto('davivienda', 'Extracto tarjeta', 'Pago mínimo $1,000')).tipo, 'ilegible'));
+prueba('los archivos de la página no repiten nombres entre sí (uno repetido impide cargar el archivo entero)', () => {
+  const raiz = new URL('../', import.meta.url);
+  const archivos = [...fs.readFileSync(new URL('index.html', raiz), 'utf8').matchAll(/<script src="(js\/[^"?]+)/g)].map(m => m[1]).filter(a => !a.includes('vendor'));
+  new vm.Script(archivos.map(a => fs.readFileSync(new URL(a, raiz), 'utf8')).join('\n;\n'));
 });
 process.exit(fallos);
