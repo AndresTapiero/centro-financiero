@@ -77,7 +77,8 @@ test('al registrar otras cuentas no queda la archivada anterior', ()=>{
 });
 
 console.log('\nNada personal en la app:');
-const archivos = ['index.html', ...fs.readdirSync(path.join(RAIZ,'js')).filter(f=>f.endsWith('.js')).map(f=>'js/'+f)];
+// bandeja.js queda por fuera: ahí los nombres de bancos identifican el formato de sus correos, no las cuentas de alguien.
+const archivos = ['index.html', ...fs.readdirSync(path.join(RAIZ,'js')).filter(f=>f.endsWith('.js')&&f!=='bandeja.js').map(f=>'js/'+f)];
 // Cuentas, tarjetas y pagos que antes venían escritos. («rappi food» es el servicio de domicilios.)
 const PROHIBIDO = /davivienda|davtc|rappitc|rappi card|nequi|ontop|lulo|nu cajitas/i;
 test('index.html y js/ no nombran las cuentas de nadie', ()=>{

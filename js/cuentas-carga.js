@@ -175,6 +175,7 @@ async function terminarCarga(){
   ocultarCarga();
   pintarRed();
   if(typeof cargarInversiones==='function')cargarInversiones(); // sin esperarla: nada depende de ella
+  if(typeof cargarBandeja==='function')cargarBandeja(); // igual: solo pinta su tarjeta
   revisarMetasCumplidas(true);
   revisarUmbrales(true); // deja registrado el estado de hoy sin avisar de lo que ya estaba
   if(esquemaPendiente){

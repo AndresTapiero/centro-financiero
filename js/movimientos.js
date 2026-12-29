@@ -129,6 +129,7 @@ document.getElementById('mov-fechas')?.addEventListener('click',ev=>{
 });
 
 function cerrarModalNuevoMovimiento(){
+  if(typeof bandejaSoltar==='function')bandejaSoltar();
   document.getElementById('nuevo-movimiento-modal').style.display='none';
   document.body.style.overflow='';
 }
@@ -227,6 +228,7 @@ async function addEntry(seguirAgregando,alGuardar){
 
   entries.unshift({id:nuevoId,date,name,amount,cat,acc,txType:type,...(entryCurrency?{currency:entryCurrency}:{}),...(vehiculoTag?{vehiculo:vehiculoTag}:{}),...(porSubir?{porSubir:true}:{})});
   if(typeof alGuardar==='function')alGuardar(entries[0]);
+  if(typeof bandejaGuardada==='function')bandejaGuardada();
 
   if(metaGoal){
     metaGoal.accumulated=(metaGoal.accumulated||0)+efectoMeta;

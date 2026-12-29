@@ -499,7 +499,10 @@ function abrirTransferModal(origen,destino){
   onTransferAccChange();
   document.getElementById('transfer-modal').style.display='flex';
 }
-function cerrarTransferModal(){ document.getElementById('transfer-modal').style.display='none'; }
+function cerrarTransferModal(){
+  document.getElementById('transfer-modal').style.display='none';
+  if(typeof bandejaSoltar==='function')bandejaSoltar();
+}
 
 async function doTransfer(){
   const origen=document.getElementById('tr-origen').value;
@@ -534,20 +537,21 @@ async function doTransfer(){
   // realmente se movió en SU cuenta — origen pierde `monto`, destino recibe `recibido`, que
   // puede ser distinto por la TRM o una comisión.
   const nombreTransferencia=`Transferencia ${metaO.label} → ${metaD.label}`;
+  const fechaTr=(typeof fechaDeBandeja==='function'&&fechaDeBandeja())||todayStr();
   const filasNuevas=[
-    {fecha:todayStr(),nombre:nombreTransferencia,monto,categoria:'Transferencia',acc:origen,txType:'gasto'},
-    {fecha:todayStr(),nombre:nombreTransferencia,monto:recibido,categoria:'Transferencia',acc:destino,txType:'ingreso'},
+    {fecha:fechaTr,nombre:nombreTransferencia,monto,categoria:'Transferencia',acc:origen,txType:'gasto'},
+    {fecha:fechaTr,nombre:nombreTransferencia,monto:recibido,categoria:'Transferencia',acc:destino,txType:'ingreso'},
   ];
 
   // Comisión detectada: si lo recibido es menor a lo teórico, se registra como movimiento visible (sin volver a tocar saldos, solo para trazabilidad)
   if(huboComision){
     filasNuevas.push({
-      fecha:todayStr(),nombre:`Comisión transferencia ${metaO.label} → ${metaD.label}`,
+      fecha:fechaTr,nombre:`Comisión transferencia ${metaO.label} → ${metaD.label}`,
       monto:comision,categoria:'Costos financieros · Comisiones',acc:destino,txType:'gasto',currency:metaD.currency,
     });
   }
 
-  cerrarTransferModal();
+  document.getElementById('transfer-modal').style.display='none'; // sin soltar la bandeja: falta guardar
   document.getElementById('tr-monto').value='';
   document.getElementById('tr-recibido').value='';
   fillAccountInputs();
@@ -583,8 +587,10 @@ async function doTransfer(){
       entries.unshift({id:filasGuardadas[i].id,date:f.fecha,name:f.nombre,amount:f.monto,cat:f.categoria,acc:f.acc,txType:f.txType,...(f.currency?{currency:f.currency}:{})});
     });
     okEntries=true;
+    if(typeof bandejaGuardada==='function')bandejaGuardada();
     render();
   }catch(e){ registrarErrorDiagnostico('fin_movimientos (transferencia)',e); }
+  if(!okEntries&&typeof bandejaSoltar==='function')bandejaSoltar(); // si falló, lo siguiente ya no es de la bandeja
 
   const okAccounts=await guardarCuentasSupabase();
   // La TRM vive en fin_configuracion, no en fin_accounts: guardarCuentasSupabase() solo recorre
