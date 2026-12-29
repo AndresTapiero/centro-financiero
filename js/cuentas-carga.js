@@ -322,15 +322,17 @@ function checkLowBalances(){
     if(!card)return;
     const umbral=ACCOUNTS_META[key].saldoMinimo||0;
     const bajo=umbral>0&&accounts[key]<umbral&&accounts[key]>=0;
-    const existente=card.querySelector('.low-balance-badge');
+    const negativo=ACCOUNTS_META[key].type!=='credito'&&accounts[key]<0;
+    const texto=negativo?'En negativo':bajo?'Saldo bajo':'';
+    let badge=card.querySelector('.low-balance-badge');
     card.classList.toggle('low-balance',bajo);
-    if(bajo&&!existente){
-      const badge=document.createElement('span');
-      badge.className='low-balance-badge';
-      badge.textContent='Saldo bajo';
-      card.appendChild(badge);
-    }else if(!bajo&&existente){
-      existente.remove();
+    card.classList.toggle('negativo',negativo);
+    if(texto){
+      if(!badge){ badge=document.createElement('span'); card.appendChild(badge); }
+      badge.className=negativo?'low-balance-badge es-negativo':'low-balance-badge';
+      badge.textContent=texto;
+    }else if(badge){
+      badge.remove();
     }
   });
 }

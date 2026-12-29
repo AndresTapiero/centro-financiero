@@ -255,3 +255,6 @@ body:not(.con-tarjetas) .solo-tarjetas,body:not(.con-emergencia) .solo-emergenci
 .cat-ajuste-cabeza button{background:none;border:0;color:var(--text3);font:600 11px var(--sans);text-decoration:underline;cursor:pointer;min-height:28px}
 .cp-chip.oculta{opacity:.45;text-decoration:line-through}
 .cat-detalle .btn-add{width:100%}
+/* En negativo: borde rojo que gana a los bordes de tarjeta y de renglón */
+.acc-card.negativo,:root.dark .acc-card.negativo,#liquid-accounts-grid .acc-card.negativo{border:2px solid var(--danger)!important;border-radius:10px!important;padding-left:8px;padding-right:8px}
+.low-balance-badge.es-negativo{color:var(--danger)}

@@ -99,7 +99,7 @@ async function crearMetaVinculada(nombre,accSlug){
     goal.id=fila.id;
   }catch(e){
     registrarErrorDiagnostico('fin_metas (cajita)',e);
-    toastError('⚠ La cuenta se creó, pero quedó en «Para gastar» y no en «Ahorro».');
+    toastError('⚠ La cuenta se creó, pero quedó en «Cuentas» y no en «Ahorro».');
     return null;
   }
   goals.push(goal);
@@ -153,7 +153,7 @@ function reubicarTarjetasDinamicas(){
 
 function actualizarBotonMover(key){
   const btn=document.getElementById('move-'+key);
-  if(btn)btn.textContent=cuentasDeAhorro().has(key)?'Mover a «Para gastar»':'Mover a «Ahorro»';
+  if(btn)btn.textContent=cuentasDeAhorro().has(key)?'Mover a «Cuentas»':'Mover a «Ahorro»';
 }
 
 /**
@@ -170,7 +170,7 @@ async function moverCuentaDeSeccion(key){
   }
   const vinculadas=goals.filter(g=>g.type==='cuenta'&&g.acc===key);
   if(vinculadas.some(g=>g.target>0)){
-    toastError('Esta cuenta tiene una meta con monto objetivo: elimínala en Metas para pasar la cuenta a «Para gastar».');
+    toastError('Esta cuenta tiene una meta con monto objetivo: elimínala en Metas para pasar la cuenta a «Cuentas».');
     return;
   }
   for(const g of vinculadas){
