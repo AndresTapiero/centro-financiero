@@ -142,3 +142,5 @@ option{color:var(--text);padding:6px}
 .cp-familia{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text3);cursor:pointer;margin-bottom:6px;padding:0}
 .cp-familia .cp-grupo{margin:0}
 #filtro-sheet-buscar,#filtro-sheet .ajuste-fila{flex:none}
+.aviso-negativo{font-size:13px;line-height:1.45;font-weight:600;color:var(--warn);margin:4px 0 10px;border:2px solid var(--warn);border-radius:10px;padding:8px 10px}
+.aviso-negativo:empty{display:none}

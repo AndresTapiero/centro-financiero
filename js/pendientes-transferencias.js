@@ -357,7 +357,7 @@ async function payPendiente(id){
   const montoVigente=p.amount; // el monto que tú definiste al crear/editar el pendiente — ya no se fuerza al saldo total de la tarjeta
   const accion=p.isIncome?'Recibir':'Pagar';
   const montoStr=metaOrigen.currency==='USD'?fmtUSD(montoVigente):fmtCOP(montoVigente);
-  const accFinal=await customAccountPrompt(`${accion} "${p.name}" — ${montoStr}`,p.acc);
+  const accFinal=await customAccountPrompt(`${accion} "${p.name}" — ${montoStr}`,p.acc,p.isIncome?0:montoVigente);
   if(accFinal===null)return; // cancelado
   const meta=ACCOUNTS_META[accFinal];
   const txType=p.isIncome?'ingreso':'gasto';

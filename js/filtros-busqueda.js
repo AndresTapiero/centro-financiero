@@ -157,12 +157,12 @@ function gruposDeFiltro(grupo,q){
     const ahorro=cuentasDeAhorro();
     Object.keys(_conteoCuentas).filter(s=>_conteoCuentas[s]>0||!cuentaArchivada(s)).forEach(s=>{
       const m=ACCOUNTS_META[s];
-      meter(cuentaArchivada(s)?'Archivadas':m.type==='credito'?'Tarjetas':ahorro.has(s)?'Ahorro':'Para gastar',{v:s,texto:m.label,n:_conteoCuentas[s]});
+      meter(cuentaArchivada(s)?'Archivadas':m.type==='credito'?'Tarjetas':ahorro.has(s)?'Ahorro':'Cuentas',{v:s,texto:m.label,n:_conteoCuentas[s]});
     });
   }else{
     Object.keys(_conteoCats).forEach(c=>meter(c.includes('·')?c.split('·')[0].trim():'Otras',{v:c,texto:scat(c),n:_conteoCats[c]}));
   }
-  const orden=grupo==='cuenta'?['Para gastar','Tarjetas','Ahorro','Archivadas']:[...grupos.keys()].sort((a,b)=>a==='Otras'?1:b==='Otras'?-1:a.localeCompare(b));
+  const orden=grupo==='cuenta'?['Cuentas','Tarjetas','Ahorro','Archivadas']:[...grupos.keys()].sort((a,b)=>a==='Otras'?1:b==='Otras'?-1:a.localeCompare(b));
   return orden.filter(g=>grupos.has(g)).map(g=>({nombre:g,items:grupos.get(g).sort((a,b)=>b.n-a.n||a.texto.localeCompare(b.texto))}));
 }
 
