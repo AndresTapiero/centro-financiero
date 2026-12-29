@@ -129,6 +129,7 @@ document.getElementById('mov-fechas')?.addEventListener('click',ev=>{
 });
 
 function cerrarModalNuevoMovimiento(){
+  if(typeof bandejaSoltar==='function')bandejaSoltar();
   document.getElementById('nuevo-movimiento-modal').style.display='none';
   document.body.style.overflow='';
 }
@@ -150,8 +151,7 @@ async function addEntry(seguirAgregando,alGuardar){
 
   const meta=ACCOUNTS_META[acc];
   const sign=type==='gasto'?1:-1;
-  const curOverride=meta.currency==='USD'?document.getElementById('inp-currency').value:null;
-  let entryCurrency=curOverride&&curOverride!==meta.currency?curOverride:undefined;
+  let entryCurrency; // el monto va en la moneda de la cuenta; solo cambia si confirmas abajo que eran pesos
 
   // Cuenta en dólares + monto que solo tiene sentido en pesos (ej. 270.000): casi siempre se
   // escribió en pesos. Guardado como USD se multiplica por la TRM y aparece un gasto de cientos
@@ -227,6 +227,7 @@ async function addEntry(seguirAgregando,alGuardar){
 
   entries.unshift({id:nuevoId,date,name,amount,cat,acc,txType:type,...(entryCurrency?{currency:entryCurrency}:{}),...(vehiculoTag?{vehiculo:vehiculoTag}:{}),...(porSubir?{porSubir:true}:{})});
   if(typeof alGuardar==='function')alGuardar(entries[0]);
+  if(typeof bandejaGuardada==='function')bandejaGuardada();
 
   if(metaGoal){
     metaGoal.accumulated=(metaGoal.accumulated||0)+efectoMeta;
@@ -469,14 +470,17 @@ function fixCurrencyDesdeModal(){
   fixCurrency(id);
 }
 
+/** La moneda es la de la cuenta. Excepción: un movimiento viejo anotado en pesos en una cuenta en dólares sigue en pesos. */
+function monedaAlEditar(acc){
+  const e=entries.find(x=>x.id===_editEntryId);
+  return e&&e.acc===acc&&e.currency?e.currency:ACCOUNTS_META[acc].currency;
+}
+
 function onEditEntryAccountChange(){
   const acc=document.getElementById('edit-entry-account').value;
   const meta=ACCOUNTS_META[acc];
-  const row=document.getElementById('edit-entry-currency-row');
-  row.style.display=meta.currency==='USD'?'block':'none';
-  if(meta.currency==='USD')document.getElementById('edit-entry-currency').value='USD';
   const label=document.getElementById('edit-entry-amount-label');
-  const currencyChoice=meta.currency==='USD'?document.getElementById('edit-entry-currency').value:meta.currency;
+  const currencyChoice=monedaAlEditar(acc);
   label.textContent=`Monto (${currencyChoice})`;
   const amtInpChg=document.getElementById('edit-entry-amount');
   const currentVal=amtInpChg.value;
@@ -489,7 +493,6 @@ function onEditEntryAccountChange(){
   amtInpChg.setAttribute('data-currency',currencyChoice==='USD'?'USD':'COP');
   amtInpChg.value=valorNumerico?textoMonto(valorNumerico,currencyChoice==='USD'):'';
 }
-document.getElementById('edit-entry-currency')?.addEventListener('change',onEditEntryAccountChange);
 
 async function resolverEditEntryModal(confirmado){
   const id=_editEntryId;
@@ -511,7 +514,7 @@ async function resolverEditEntryModal(confirmado){
 
   const newAcc=document.getElementById('edit-entry-account').value;
   const newMeta=ACCOUNTS_META[newAcc];
-  const newCurrencyChoice=newMeta.currency==='USD'?document.getElementById('edit-entry-currency').value:newMeta.currency;
+  const newCurrencyChoice=monedaAlEditar(newAcc);
   const newCat=document.getElementById('edit-entry-category').value;
   const _amtInp=document.getElementById('edit-entry-amount');
   const montoEscrito=redondear3(parseMontoFormateado(_amtInp.value));

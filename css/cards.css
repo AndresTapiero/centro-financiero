@@ -258,3 +258,15 @@ body:not(.con-tarjetas) .solo-tarjetas,body:not(.con-emergencia) .solo-emergenci
 /* En negativo: borde rojo que gana a los bordes de tarjeta y de renglón */
 .acc-card.negativo,:root.dark .acc-card.negativo,#liquid-accounts-grid .acc-card.negativo{border:2px solid var(--danger)!important;border-radius:10px!important;padding-left:8px;padding-right:8px}
 .low-balance-badge.es-negativo{color:var(--danger)}
+
+/* «Por aprobar»: movimientos leídos del correo */
+.bandeja-fila{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px 0;border-top:1px solid var(--border)}
+.bandeja-fila:first-child{border-top:0;padding-top:0}
+.bandeja-dato{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bandeja-dato strong{font-size:14px;color:var(--text);overflow-wrap:anywhere}
+.bandeja-dato span{font-size:12px;color:var(--text3)}
+.bandeja-monto{font-family:var(--mono);font-weight:700;font-size:14px;color:var(--text);white-space:nowrap}
+.bandeja-monto.es-ingreso{color:var(--accent)}
+.bandeja-aviso{grid-column:1/-1;margin:0;font-size:12px;line-height:1.4;color:var(--warn)}
+.bandeja-botones{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.bandeja-botones .btn-add{width:auto;margin:0;height:36px}

@@ -81,6 +81,7 @@ function entrar(user,sinRed){
   cargarCategoriasOcultas(user.user_metadata&&user.user_metadata.cats_ocultas);
   cargarBienes(user.user_metadata&&user.user_metadata.bienes);
   cargarNoHormiga(user.user_metadata&&user.user_metadata.no_hormiga);
+  cargarCuentasBandeja(user.user_metadata&&user.user_metadata.bandeja_cuentas);
   document.getElementById('login-gate').style.display='none';
   mostrarCarga();
   loadData(sinRed);

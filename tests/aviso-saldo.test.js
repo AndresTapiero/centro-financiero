@@ -18,5 +18,10 @@ test('avisa cuando el monto supera el saldo', ()=>eq(src.textoSaldoNegativo('ban
 test('no avisa si alcanza, ni al dejarla en cero', ()=>eq(src.textoSaldoNegativo('banco',30000)+src.textoSaldoNegativo('banco',10),''));
 test('no avisa en tarjetas ni sin monto', ()=>eq(src.textoSaldoNegativo('tc',5)+src.textoSaldoNegativo('banco',NaN),''));
 
+Object.assign(src,{UMBRAL_USD_SOSPECHOSO:10000,fmtUSD:n=>'$'+n+' USD'});
+src.accounts.trm=4000;
+test('precaución con montos muy altos en dólares', ()=>eq(src.textoDolaresAltos('USD',20000),'⚠ Son $20000 USD (≈ $80000000). Revisa que el monto esté en dólares.'));
+test('sin precaución en montos normales ni en pesos', ()=>eq(src.textoDolaresAltos('USD',9999)+src.textoDolaresAltos('COP',500000)+src.textoDolaresAltos('USD',NaN),''));
+
 console.log(`\n  ${passed} passed  |  ${failed} failed`);
 if(failed)process.exit(1);
