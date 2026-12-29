@@ -16,9 +16,8 @@ const _valor=id=>document.getElementById(id)?.value||'';
 const FORMULARIOS_QUE_GASTAN=[
   {tras:'acc-hint',datos:()=>{
     if(_valor('inp-type')!=='gasto')return null;
-    const slug=_valor('inp-account'), meta=ACCOUNTS_META[slug];
+    const slug=_valor('inp-account');
     let monto=parseMontoFormateado(_valor('inp-amount'));
-    if(meta?.currency==='USD'&&_valor('inp-currency')==='COP')monto=monto/accounts.trm;
     return [slug,monto];
   }},
   {tras:'tr-hint',datos:()=>[_valor('tr-origen'),leerCampoTransferencia(_valor('tr-monto'))]},

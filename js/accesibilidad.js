@@ -8,7 +8,7 @@ const ETIQUETAS_CAMPOS = {
   'inp-name': 'Descripción',
   'inp-amount': 'Monto',
   'inp-date': 'Fecha',
-  'inp-currency': 'Moneda',
+  
   'inp-account': 'Cuenta',
   'inp-type': 'Tipo de movimiento',
   'inp-vehiculo': 'Vehículo',

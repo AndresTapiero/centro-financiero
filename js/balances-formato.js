@@ -806,15 +806,7 @@ function onAccountChange(){
   }else{
     hint.textContent=`${type==='gasto'?'Se descontará de':'Se sumará a'} ${meta.label} (${meta.currency}).`;
   }
-  const curRow=document.getElementById('currency-override-row');
-  curRow.style.display=meta.currency==='USD'?'grid':'none';
-  if(meta.currency==='USD')document.getElementById('inp-currency').value='USD';
   const amtInp=document.getElementById('inp-amount');
   setAmountInputMode(amtInp,meta.currency==='USD','0');
-}
-
-function onEntryCurrencyChange(){
-  const chosen=document.getElementById('inp-currency').value;
-  setAmountInputMode(document.getElementById('inp-amount'),chosen==='USD','0');
 }
 

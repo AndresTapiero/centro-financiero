@@ -234,7 +234,6 @@ function revisarDeBandeja(id){
   if(sirve)sel.value=cat;
   else if(d.tipo==='gasto'&&[...sel.options].some(o=>o.value==='Otro'))sel.value='Otro';
   onCategoryChange();
-  if(ACCOUNTS_META[slug].currency==='USD'){ document.getElementById('inp-currency').value=d.moneda; onEntryCurrencyChange(); }
   document.getElementById('inp-amount').value=textoMonto(d.monto,d.moneda==='USD');
   document.getElementById('inp-name').value=d.comercio;
   document.getElementById('inp-date').value=d.fecha;
