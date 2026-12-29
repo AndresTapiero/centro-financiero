@@ -1,0 +1,48 @@
+// ─── Aviso: la cuenta va a quedar en negativo ───────────────────────────────
+// Mientras se escribe el monto. Solo avisa: se puede guardar igual (el saldo de la app puede ir atrasado).
+
+/** Texto del aviso, o '' si no aplica. `monto` va en la moneda de la cuenta. Las tarjetas no quedan «en negativo»: suben su deuda. */
+function textoSaldoNegativo(slug,monto){
+  const meta=ACCOUNTS_META[slug];
+  if(!meta||meta.type==='credito'||!(monto>0))return '';
+  const hoy=accounts[slug]||0, queda=redondear3(hoy-monto);
+  if(queda>=0)return '';
+  const fmt=n=>meta.currency==='USD'?(n<0?'−':'')+fmtUSD(Math.abs(n)):fmtCOP(n);
+  return `⚠ ${meta.label} va a quedar en negativo: ${fmt(queda)}. Hoy tiene ${fmt(hoy)}.`;
+}
+
+const _valor=id=>document.getElementById(id)?.value||'';
+// Cada formulario por el que sale plata: tras qué elemento va el aviso y de dónde salen cuenta y monto
+const FORMULARIOS_QUE_GASTAN=[
+  {tras:'acc-hint',datos:()=>{
+    if(_valor('inp-type')!=='gasto')return null;
+    const slug=_valor('inp-account'), meta=ACCOUNTS_META[slug];
+    let monto=parseMontoFormateado(_valor('inp-amount'));
+    if(meta?.currency==='USD'&&_valor('inp-currency')==='COP')monto=monto/accounts.trm;
+    return [slug,monto];
+  }},
+  {tras:'tr-hint',datos:()=>[_valor('tr-origen'),leerCampoTransferencia(_valor('tr-monto'))]},
+  {tras:'prestar-monto',datos:()=>[_valor('prestar-cuenta'),parseMontoFormateado(_valor('prestar-monto'))]},
+  {tras:'abono-monto',datos:()=>[_valor('abono-origen'),parseMontoFormateado(_valor('abono-monto'))]},
+  {tras:'pay-modal-account',datos:()=>[_valor('pay-modal-account'),Number(document.getElementById('pay-modal-account')?.dataset.sale)]},
+];
+
+function pintarAvisosDeSaldo(){
+  FORMULARIOS_QUE_GASTAN.forEach(f=>{
+    const ancla=document.getElementById(f.tras);
+    if(!ancla)return;
+    let aviso=document.getElementById(f.tras+'-negativo');
+    if(!aviso){
+      aviso=document.createElement('div');
+      aviso.id=f.tras+'-negativo'; aviso.className='aviso-negativo'; aviso.setAttribute('role','status');
+      ancla.after(aviso);
+    }
+    const d=f.datos();
+    const texto=d?textoSaldoNegativo(d[0],d[1]):'';
+    if(aviso.textContent!==texto)aviso.textContent=texto;
+  });
+}
+// Un solo punto de escucha: escribir, cambiar de cuenta, abrir un formulario o tocar un botón
+if(typeof document!=='undefined'&&document.addEventListener){
+  ['input','change','click'].forEach(t=>document.addEventListener(t,()=>setTimeout(pintarAvisosDeSaldo,0)));
+}
