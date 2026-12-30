@@ -49,7 +49,7 @@ for (const m of MESES) {
   add(m,'09','Mercado',99910,'Alimentación · Mercado','davtc');
   add(m,'04','Almuerzo',15000,'Alimentación · Comidas afuera · Entre semana','nequi');
   add(m,'12','Almuerzo',15000,'Alimentación · Comidas afuera · Entre semana','nequi');
-  add(m,'06','Spotify',30500,'Suscripciones','davtc');
+  add(m,'06','Spotify',12300,'Suscripciones','davtc');
   add(m,'05','Parqueadero moto',37700,'Vehículo · Parqueadero','debito');
 }
 add('2026-08','15','Ajuste Nequi: Faltante',2000000,'[Ajuste de saldo]','nequi');

@@ -684,7 +684,7 @@ function abrirAbono(tarjeta){
 
   const sel=document.getElementById('abono-origen');
   const origenes=Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type!=='credito'&&ACCOUNTS_META[k].currency==='COP');
-  sel.innerHTML=origenes.map(k=>`<option value="${k}">${ACCOUNTS_META[k].label} · ${fmtCOP(accounts[k]||0)}</option>`).join('');
+  sel.innerHTML=origenes.map(k=>`<option value="${k}">${esc(ACCOUNTS_META[k].label)} · ${fmtCOP(accounts[k]||0)}</option>`).join('');
   sel.value=origenes.includes(cuentaPrincipal())?cuentaPrincipal():origenes[0];
   document.getElementById('abono-monto').value='';
   document.getElementById('abono-modal').style.display='flex';

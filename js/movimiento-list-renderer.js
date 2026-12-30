@@ -83,7 +83,7 @@ class MovimientoListRenderer {
           <div style="flex:1;min-width:0">
             <div class="entry-name">${esAnomalia ? '⚠️ ' : ''}${esc(e.name)}</div>
             ${this.agruparPor === 'cuenta' ? `<span class="entry-date">${fmtDate(e.date)}</span> ` : ''}
-            <span class="entry-cat" style="background:${c}22;color:${c}">${scat(e.cat)}</span>
+            <span class="entry-cat" style="background:${c}22;color:${c}">${esc(scat(e.cat))}</span>
             ${e.porSubir ? '<span class="por-subir">Por subir</span>' : ''}
           </div>
           <div class="entry-amount-group">

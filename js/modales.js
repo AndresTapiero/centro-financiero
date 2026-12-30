@@ -27,7 +27,7 @@ function customAccountPrompt(mensaje,accSugerida,sale){
     _payResolver=resolve;
     document.getElementById('pay-modal-text').textContent=mensaje;
     const sel=document.getElementById('pay-modal-account');
-    sel.innerHTML=Object.keys(ACCOUNTS_META).map(k=>`<option value="${k}">${ACCOUNTS_META[k].label}</option>`).join('');
+    sel.innerHTML=Object.keys(ACCOUNTS_META).map(k=>`<option value="${k}">${esc(ACCOUNTS_META[k].label)}</option>`).join('');
     sel.value=accSugerida;
     sel.dataset.sale=sale||0; // lo que sale de la cuenta elegida, para avisar si queda en negativo
     setTimeout(pintarAvisosDeSaldo,0);
