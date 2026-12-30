@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
-<!-- Segunda barrera: aunque se colara código en la página, no puede enviar datos fuera ni cargar código ajeno -->
+<!-- Freno adicional: no deja cargar código de otros sitios ni enviarles peticiones. No sustituye el escapar los textos. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://mfixkkqtjyjcigeqhlvz.supabase.co wss://mfixkkqtjyjcigeqhlvz.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <script>if(window.top!==window.self){document.documentElement.textContent='';window.stop();}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -16,17 +16,17 @@
 <link rel="manifest" href="manifest.json" />
 <script>try{var t=localStorage.getItem("tema")||(localStorage.getItem("darkMode")==="true"?"oscuro":"auto");if(t==="oscuro"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}</script>
 <title>Centro Financiero</title>
-<script src="js/vendor/supabase-js-2.119.2.js?v=a948878852"></script>
+<script src="js/vendor/supabase-js-2.119.2.js?v=f53e2a1f4c"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=a948878852">
-<link rel="stylesheet" href="css/layout.css?v=a948878852">
-<link rel="stylesheet" href="css/hero.css?v=a948878852">
-<link rel="stylesheet" href="css/cards.css?v=a948878852">
-<link rel="stylesheet" href="css/forms.css?v=a948878852">
-<link rel="stylesheet" href="css/buttons.css?v=a948878852">
-<link rel="stylesheet" href="css/entries-list.css?v=a948878852">
-<link rel="stylesheet" href="css/presupuesto.css?v=a948878852">
-<link rel="stylesheet" href="css/metricas.css?v=a948878852">
+<link rel="stylesheet" href="css/tokens.css?v=f53e2a1f4c">
+<link rel="stylesheet" href="css/layout.css?v=f53e2a1f4c">
+<link rel="stylesheet" href="css/hero.css?v=f53e2a1f4c">
+<link rel="stylesheet" href="css/cards.css?v=f53e2a1f4c">
+<link rel="stylesheet" href="css/forms.css?v=f53e2a1f4c">
+<link rel="stylesheet" href="css/buttons.css?v=f53e2a1f4c">
+<link rel="stylesheet" href="css/entries-list.css?v=f53e2a1f4c">
+<link rel="stylesheet" href="css/presupuesto.css?v=f53e2a1f4c">
+<link rel="stylesheet" href="css/metricas.css?v=f53e2a1f4c">
 </head>
 <body data-tab="cuentas">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1122,38 +1122,38 @@
 <button id="fab-nuevo-movimiento" class="fab" onclick="abrirModalNuevoMovimiento()" aria-label="Agregar movimiento">
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/></svg>
 </button>
-<script src="js/constantes.js?v=a948878852"></script>
-<script src="js/filtros-busqueda.js?v=a948878852"></script>
-<script src="js/modales.js?v=a948878852"></script>
-<script src="js/guardado-core.js?v=a948878852"></script>
-<script src="js/metas.js?v=a948878852"></script>
-<script src="js/cuentas-carga.js?v=a948878852"></script>
-<script src="js/balances-formato.js?v=a948878852"></script>
-<script src="js/movimientos.js?v=a948878852"></script>
-<script src="js/render-metricas.js?v=a948878852"></script>
-<script src="js/pendientes-transferencias.js?v=a948878852"></script>
-<script src="js/movimiento-list-renderer.js?v=a948878852"></script>
-<script src="js/pendiente-list-renderer.js?v=a948878852"></script>
-<script src="js/swipe-delete.js?v=a948878852"></script>
-<script src="js/accesibilidad.js?v=a948878852"></script>
-<script src="js/respaldo.js?v=a948878852"></script>
-<script src="js/ajustes.js?v=a948878852"></script>
-<script src="js/verificacion-sync.js?v=a948878852"></script>
-<script src="js/offline-sync.js?v=a948878852"></script>
-<script src="js/prestamos.js?v=a948878852"></script>
-<script src="js/dolar-fisico.js?v=a948878852"></script>
-<script src="js/inversiones.js?v=a948878852"></script>
-<script src="js/bienes.js?v=a948878852"></script>
-<script src="js/tarjetas.js?v=a948878852"></script>
-<script src="js/categorias.js?v=a948878852"></script>
-<script src="js/en-que-se-va.js?v=a948878852"></script>
-<script src="js/aviso-saldo.js?v=a948878852"></script>
-<script src="js/bandeja.js?v=a948878852"></script>
-<script src="js/express-notif.js?v=a948878852"></script>
-<script src="js/demo-mode.js?v=a948878852"></script>
-<script src="js/selectores.js?v=a948878852"></script>
-<script src="js/experiencia.js?v=a948878852"></script>
-<script src="js/auth-arranque.js?v=a948878852"></script>
+<script src="js/constantes.js?v=f53e2a1f4c"></script>
+<script src="js/filtros-busqueda.js?v=f53e2a1f4c"></script>
+<script src="js/modales.js?v=f53e2a1f4c"></script>
+<script src="js/guardado-core.js?v=f53e2a1f4c"></script>
+<script src="js/metas.js?v=f53e2a1f4c"></script>
+<script src="js/cuentas-carga.js?v=f53e2a1f4c"></script>
+<script src="js/balances-formato.js?v=f53e2a1f4c"></script>
+<script src="js/movimientos.js?v=f53e2a1f4c"></script>
+<script src="js/render-metricas.js?v=f53e2a1f4c"></script>
+<script src="js/pendientes-transferencias.js?v=f53e2a1f4c"></script>
+<script src="js/movimiento-list-renderer.js?v=f53e2a1f4c"></script>
+<script src="js/pendiente-list-renderer.js?v=f53e2a1f4c"></script>
+<script src="js/swipe-delete.js?v=f53e2a1f4c"></script>
+<script src="js/accesibilidad.js?v=f53e2a1f4c"></script>
+<script src="js/respaldo.js?v=f53e2a1f4c"></script>
+<script src="js/ajustes.js?v=f53e2a1f4c"></script>
+<script src="js/verificacion-sync.js?v=f53e2a1f4c"></script>
+<script src="js/offline-sync.js?v=f53e2a1f4c"></script>
+<script src="js/prestamos.js?v=f53e2a1f4c"></script>
+<script src="js/dolar-fisico.js?v=f53e2a1f4c"></script>
+<script src="js/inversiones.js?v=f53e2a1f4c"></script>
+<script src="js/bienes.js?v=f53e2a1f4c"></script>
+<script src="js/tarjetas.js?v=f53e2a1f4c"></script>
+<script src="js/categorias.js?v=f53e2a1f4c"></script>
+<script src="js/en-que-se-va.js?v=f53e2a1f4c"></script>
+<script src="js/aviso-saldo.js?v=f53e2a1f4c"></script>
+<script src="js/bandeja.js?v=f53e2a1f4c"></script>
+<script src="js/express-notif.js?v=f53e2a1f4c"></script>
+<script src="js/demo-mode.js?v=f53e2a1f4c"></script>
+<script src="js/selectores.js?v=f53e2a1f4c"></script>
+<script src="js/experiencia.js?v=f53e2a1f4c"></script>
+<script src="js/auth-arranque.js?v=f53e2a1f4c"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centro-financiero/service-worker.js', { scope: '/centro-financiero/' })
