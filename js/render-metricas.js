@@ -186,7 +186,7 @@ function _render(){
       const capTotal=cats.reduce((s,c)=>s+CAPS[c],0);
       const nombre=cats.length===1&&!cats[0].includes(' · ')?cats[0]:llave;
       return `<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12px;color:var(--text3)">
-        <span>${nombre}</span><span style="font-family:var(--mono)">tope ${fmtCOP(capTotal)}</span>
+        <span>${esc(nombre)}</span><span style="font-family:var(--mono)">tope ${fmtCOP(capTotal)}</span>
       </div>`;
     }).join('');
     const n=gruposSinConsumo.length;
@@ -343,7 +343,7 @@ function renderRegla503020(){
       ultimaConDatos.basicasEntries.forEach(e=>{ porCat[e.cat]=(porCat[e.cat]||0)+entryCOP(e); });
       desgloseEl.innerHTML=Object.entries(porCat).sort((a,b)=>b[1]-a[1]).map(([cat,val])=>{
         const c=col(cat);
-        return `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0"><span style="color:${c}">${scat(cat)}</span><span style="font-family:var(--mono)">${fmtCOP(val)}</span></div>`;
+        return `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0"><span style="color:${c}">${esc(scat(cat))}</span><span style="font-family:var(--mono)">${fmtCOP(val)}</span></div>`;
       }).join('');
     }
   }
@@ -419,7 +419,7 @@ function renderGastoTarjetasCategoria(){
     const pct=Math.round(val/total*100);
     return `<div style="margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
-        <span style="color:${c}">${scat(cat)}</span>
+        <span style="color:${c}">${esc(scat(cat))}</span>
         <span style="font-family:var(--mono)">${fmtCOP(val)} · ${pct}%</span>
       </div>
       <div class="budget-track"><div class="budget-fill" style="width:${pct}%;background:${c}"></div></div>
@@ -466,7 +466,7 @@ function renderCreditoVsLiquidoPorCategoria(){
     const pctCredito=Math.round(f.credito/f.total*100);
     return `<div style="margin-bottom:12px">
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
-        <span style="color:${c}">${scat(f.cat)}</span>
+        <span style="color:${c}">${esc(scat(f.cat))}</span>
         <span style="font-family:var(--mono);color:var(--text2)">${pctCredito}% en tarjeta</span>
       </div>
       <div style="display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--surface2)">
@@ -790,7 +790,7 @@ function renderGastoHormiga(){
     return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
       <div style="min-width:0">
         <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.nombre)}</div>
-        <div style="font-size:12px;color:var(--text3)"><span style="color:${c}">${scat(g.cat)}</span> · ${g.compras} compras de ~${fmtCOP(g.promedioPorCompra)} · ${g.mesesCount} meses · ~${fmtCOP(g.promedioMensual)}/mes</div>
+        <div style="font-size:12px;color:var(--text3)"><span style="color:${c}">${esc(scat(g.cat))}</span> · ${g.compras} compras de ~${fmtCOP(g.promedioPorCompra)} · ${g.mesesCount} meses · ~${fmtCOP(g.promedioMensual)}/mes</div>
         <button type="button" class="hormiga-unir" onclick="abrirUnirGasto(${i})">Unir con otro</button>
         <button type="button" class="hormiga-unir" onclick="quitarHormiga(${i})">No es hormiga</button>
       </div>
@@ -899,7 +899,7 @@ function renderCategoryTrend(){
     }).join('');
     return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
       <div style="width:110px;min-width:0;flex-shrink:0">
-        <div style="font-size:12px;color:${c};line-height:1.25">${scat(cat)}</div>
+        <div style="font-size:12px;color:${c};line-height:1.25">${esc(scat(cat))}</div>
         <div style="font-size:12px;color:var(--text3);font-family:var(--mono)">${fmtCOP(totalPorCategoria[cat])}</div>
       </div>
       <div style="flex:1;display:flex;align-items:flex-end;gap:3px;height:40px">${barras}</div>

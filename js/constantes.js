@@ -99,7 +99,7 @@ let RECURRENTES=[]; // pagos fijos (fin_recurrentes): [{id,name,amount,acc,cat,d
 function cuentaDesdeFila(r){
   const num=v=>v===null||v===undefined||v===''?null:Number(v);
   return {label:r.label,currency:r.currency,type:r.account_type,rol:r.rol||'gasto',cupo:num(r.cupo),diaPago:num(r.dia_pago),
-    deudaPico:num(r.deuda_pico),color:r.color||null,saldoMinimo:num(r.saldo_minimo),orden:num(r.orden),dinamica:!!r.is_dynamic,archivada:!!r.archived};
+    deudaPico:num(r.deuda_pico),color:/^#[0-9a-f]{3,8}$/i.test(r.color||'')?r.color:null,saldoMinimo:num(r.saldo_minimo),orden:num(r.orden),dinamica:!!r.is_dynamic,archivada:!!r.archived};
 }
 /** Reemplaza las cuentas en memoria por las de estas filas, en el orden que el usuario tenga. */
 function registrarCuentas(filas){

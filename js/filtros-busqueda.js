@@ -210,7 +210,7 @@ function poblarFiltroCuentaBusqueda(){
   if(!sel)return;
   const valorActual=sel.value;
   sel.innerHTML='<option value="todas">Toda cuenta</option>'+
-    todasLasCuentas().map(slug=>`<option value="${slug}">${ACCOUNTS_META[slug].label}</option>`).join('');
+    todasLasCuentas().map(slug=>`<option value="${slug}">${esc(ACCOUNTS_META[slug].label)}</option>`).join('');
   if([...sel.options].some(o=>o.value===valorActual))sel.value=valorActual;
 }
 
@@ -329,7 +329,7 @@ function renderSearchResults(matches,q){
           <span class="entry-amount">${montoStr}</span>
         </div>
         <div class="entry-row-bottom">
-          <span class="entry-cat" style="background:${c}22;color:${c}">${scat(e.cat)}</span>
+          <span class="entry-cat" style="background:${c}22;color:${c}">${esc(scat(e.cat))}</span>
           <span class="entry-acc">${esc(meta.label)} · ${mes}</span>
         </div>
       </div>`;

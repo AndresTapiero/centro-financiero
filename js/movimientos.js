@@ -438,7 +438,7 @@ function openEditEntryModal(id){
   const tarjetas=Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].type==='credito');
   const dolares=Object.keys(ACCOUNTS_META).filter(k=>ACCOUNTS_META[k].currency==='USD'&&!dynamicAccounts[k]);
   const dinamicas=Object.keys(dynamicAccounts);
-  const opt=k=>`<option value="${k}">${ACCOUNTS_META[k].label}</option>`;
+  const opt=k=>`<option value="${k}">${esc(ACCOUNTS_META[k].label)}</option>`;
   accSel.innerHTML=
     (liquidas.length?`<optgroup label="Cuentas en pesos (COP)">${liquidas.map(opt).join('')}</optgroup>`:'')+
     (tarjetas.length?`<optgroup label="Tarjetas de crédito">${tarjetas.map(opt).join('')}</optgroup>`:'')+

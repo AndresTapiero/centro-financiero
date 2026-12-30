@@ -40,7 +40,10 @@ function correosDeMovimientos(dias, saltar) {
       // Gmail agrupa muchos avisos en un mismo hilo: se revisa correo por correo
       hilo.getMessages().forEach(m => {
         if (saltar && saltar(m, f)) return;
-        if (m.getFrom().toLowerCase().indexOf(f.remitente) < 0) return;
+        // La dirección exacta: que aparezca en el NOMBRE de quien envía no cuenta
+        const de = m.getFrom();
+        const direccion = (de.match(/<([^<>]*)>\s*$/) || [null, de])[1].trim().toLowerCase();
+        if (direccion !== f.remitente) return;
         const asunto = m.getSubject();
         if (!f.asunto.test(asunto)) return;
         const cuerpo = limpiar(m.getPlainBody());

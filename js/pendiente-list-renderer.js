@@ -77,7 +77,7 @@ class PendienteListRenderer {
           <span class="avatar-square" style="background:${colorPunto};width:44px;height:44px;font-size:18px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center">${iconoCategoria(p.cat,colorPunto)}</span>
           <div style="flex:1;min-width:0">
             <div class="entry-name">${prefijoNombre}${esc(p.name)}</div>
-            <span class="entry-cat" style="background:${c}22;color:${c}">${scat(p.cat)}</span>
+            <span class="entry-cat" style="background:${c}22;color:${c}">${esc(scat(p.cat))}</span>
           </div>
           <div class="entry-amount-group">
             <span class="entry-amount" style="color:${colorMonto}">${p.isIncome ? '+' : ''}${montoStr}</span>

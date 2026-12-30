@@ -787,7 +787,7 @@ function populateVehiculoSelect(){
   const sel=document.getElementById('inp-vehiculo');
   if(!sel)return;
   const actual=sel.value;
-  sel.innerHTML=(vehiculos.length?'':'<option value="">Sin especificar</option>')+vehiculos.map(v=>`<option value="${v}">${v}</option>`).join('')+'<option value="__nuevo__">Agregar otro vehículo…</option>';
+  sel.innerHTML=(vehiculos.length?'':'<option value="">Sin especificar</option>')+vehiculos.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')+'<option value="__nuevo__">Agregar otro vehículo…</option>';
   if(vehiculos.includes(actual))sel.value=actual;
 }
 
